@@ -10,6 +10,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useWeeklyPlan } from '../hooks/useWeeklyPlan';
+import { useToday, getDayOfWeek } from '../hooks/useToday';
 import { useStore } from '../store/useStore';
 import { DAYS_OF_WEEK } from '../lib/buildWeeklyPlan';
 import { loadReferenceData } from '../lib/loadData';
@@ -32,7 +33,9 @@ export const Week: React.FC = () => {
   const { plan } = useWeeklyPlan();
   const products = useStore((state) => state.products);
 
-  const [selectedDay, setSelectedDay] = useState<Day>('mon');
+  const todayDate = useToday();
+  // Open on today's weekday (the user can still pick any other day)
+  const [selectedDay, setSelectedDay] = useState<Day>(() => getDayOfWeek(todayDate));
   const [inspectProductId, setInspectProductId] = useState<string | null>(null);
 
   const ingredientNameMap = useMemo(() => {
@@ -61,13 +64,12 @@ export const Week: React.FC = () => {
         {/* Status Pill */}
         <div className="flex items-center gap-2 self-start sm:self-center">
           <span
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold ${
-              plan.status === 'ok'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold ${plan.status === 'ok'
                 ? 'bg-sage-100 text-sage-900 border border-sage-300'
                 : plan.status === 'ok-with-warnings'
-                ? 'bg-cream-200 text-cocoa-900 border border-cream-400'
-                : 'bg-rose-100 text-rose-900 border border-rose-300'
-            }`}
+                  ? 'bg-cream-200 text-cocoa-900 border border-cream-400'
+                  : 'bg-rose-100 text-rose-900 border border-rose-300'
+              }`}
           >
             {plan.status === 'ok' ? (
               <CheckCircle className="w-3.5 h-3.5 text-sage-600" />
@@ -187,9 +189,8 @@ export const Week: React.FC = () => {
               return (
                 <div
                   key={d}
-                  className={`p-3 border-r border-cream-100 last:border-r-0 min-h-[150px] flex flex-col justify-between transition-colors ${
-                    isRestNight ? 'bg-sage-50/40' : 'bg-white/40'
-                  }`}
+                  className={`p-3 border-r border-cream-100 last:border-r-0 min-h-[150px] flex flex-col justify-between transition-colors ${isRestNight ? 'bg-sage-50/40' : 'bg-white/40'
+                    }`}
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-lavender-700 mb-1">
@@ -248,11 +249,10 @@ export const Week: React.FC = () => {
               key={d}
               type="button"
               onClick={() => setSelectedDay(d)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                selectedDay === d
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${selectedDay === d
                   ? 'bg-rose-500 text-white shadow-2xs'
                   : 'bg-cream-100 text-cocoa-600'
-              }`}
+                }`}
             >
               {DAY_LABELS[d].short}
             </button>

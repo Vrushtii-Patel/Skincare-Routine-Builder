@@ -5,19 +5,19 @@ An editorial, evidence-informed web application and daily skincare journal desig
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict_Mode_(0_any)-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React_18-Vite-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Firebase](https://img.shields.io/badge/Firebase-Google_Auth_%26_Firestore_Sync-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
-[![Tests](https://img.shields.io/badge/Vitest-50%2F50_Passing-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
+[![Tests](https://img.shields.io/badge/Vitest-85%2F85_Passing-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
-## 🔗 Live Application & Demo
+## Live Application & Demo
 
 - **Live Application:** [https://skincare-routine-builder-jet.vercel.app](https://skincare-routine-builder-jet.vercel.app)
 - **Instant Demo:** [https://skincare-routine-builder-jet.vercel.app/welcome?demo=1](https://skincare-routine-builder-jet.vercel.app/welcome?demo=1)
 - **Source Repository:** [https://github.com/Vrushtii-Patel/Skincare-Routine-Builder](https://github.com/Vrushtii-Patel/Skincare-Routine-Builder)
 ---
 
-## 📸 Application Screenshots
+## Application Screenshots
 
 ### 1. Editorial 3D Landing Experience
 *Recreating the full-viewport scroll story with a realistic Three.js 3D cosmetic serum bottle, soft-pink skincare palette, and high-resolution skincare active botanicals (Damask Rose, Centella Asiatica / Cica, Rose Petal, and Hydrating Aloe).*
@@ -61,7 +61,7 @@ An editorial, evidence-informed web application and daily skincare journal desig
 
 ---
 
-## 🌸 Visual Aesthetic & Design Direction
+## Visual Aesthetic & Design Direction
 
 "Modern feminine skincare journal meets premium beauty editorials."
 
@@ -80,7 +80,7 @@ An editorial, evidence-informed web application and daily skincare journal desig
 
 ---
 
-## 🛠️ Architecture & Technology Stack
+## Architecture & Technology Stack
 
 | Layer | Technology |
 |---|---|
@@ -99,7 +99,7 @@ An editorial, evidence-informed web application and daily skincare journal desig
 
 ---
 
-## ☁️ Google Sign-In & Cloud Firestore Synchronization
+## Google Sign-In & Cloud Firestore Synchronization
 
 The application is built on a **Local-First, Cloud-Synced** architecture designed for resilience and privacy:
 
@@ -124,7 +124,7 @@ The application is built on a **Local-First, Cloud-Synced** architecture designe
 
 ---
 
-## 📁 Repository Structure & Separation of Concerns
+## Repository Structure & Separation of Concerns
 
 ```
 reference/       Foundational audit documentation, master context, and reference tools
@@ -166,7 +166,7 @@ src/
 
 ---
 
-## 🧠 Scheduling Engine Mechanics
+## Scheduling Engine Mechanics
 
 The TypeScript scheduling engine (`src/lib/buildWeeklyPlan.ts`) is deterministic, reproducible, and explainable:
 
@@ -188,7 +188,7 @@ The TypeScript scheduling engine (`src/lib/buildWeeklyPlan.ts`) is deterministic
 
 ---
 
-## 🧪 Scientific Evidence & Compatibility Decisions
+## Scientific Evidence & Compatibility Decisions
 
 - **Niacinamide + Vitamin C:** Deliberately left without a conflict warning in `conflicts.json` (`reviewedNoRule`). Quoted dermatological consensus describes the old "cannot mix" claim as a laboratory artifact of high temperatures and unformulated raw chemicals.
 - **Vitamin C + Retinoid:** Separated by default via `preferredTime` (Vitamin C in AM, Retinoid in PM) rather than claiming a chemical incompatibility.
@@ -198,7 +198,7 @@ The TypeScript scheduling engine (`src/lib/buildWeeklyPlan.ts`) is deterministic
 
 ---
 
-## 🛡️ Safety Disclaimers
+## Safety Disclaimers
 
 This application is an educational and organizational tool. It does not provide medical diagnoses, treatment plans, or drug dosage recommendations.
 
@@ -208,7 +208,7 @@ This application is an educational and organizational tool. It does not provide 
 
 ---
 
-## 🌐 Deployment
+## Deployment
 
 The application is deployed and hosted on **Vercel** with continuous deployment automatically triggered upon each push to the `main` branch.
 
@@ -232,7 +232,7 @@ To allow Google Sign-In to authenticate users on your Vercel deployment:
 
 ---
 
-## 🚀 Running the Application
+## Running the Application
 
 ### Prerequisites
 
@@ -278,6 +278,6 @@ npm run preview
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the [MIT License](LICENSE).

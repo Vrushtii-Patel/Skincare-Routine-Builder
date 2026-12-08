@@ -25,6 +25,9 @@ export function useAuth() {
     setLoading(true);
     try {
       await signOutService();
+      // The data stays in the account's cloud copy. Wiping it locally stops the
+      // next person on this browser from seeing it (or uploading it to their own account).
+      useStore.getState().resetLocalState();
     } finally {
       setLoading(false);
     }

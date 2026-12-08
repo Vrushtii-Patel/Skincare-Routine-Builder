@@ -1,0 +1,159 @@
+/**
+ * Validation for backup files imported in Settings.
+ *
+ * A backup is untrusted input: a hand-edited or corrupted file must never put
+ * malformed records in the store, because every page assumes a Product always
+ * has an `ingredients` array, a valid `type`, and so on. Bad records are
+ * skipped and counted; usable ones are normalised.
+ */
+
+import type {
+    BottleShape,
+    CheckInRecord,
+    Product,
+    ProductForm,
+    ProductType,
+    Profile,
+    SkinReactivity,
+    SkinType,
+} from '../types';
+
+export interface ValidatedImport {
+    profile?: Partial<Profile>;
+    products?: Product[];
+    checkIns?: Record<string, CheckInRecord>;
+    skippedProducts: number;
+    skippedCheckIns: number;
+}
+
+const PRODUCT_TYPES: ProductType[] = [
+    'cleanser',
+    'toner',
+    'serum',
+    'treatment',
+    'moisturizer',
+    'sunscreen',
+    'exfoliant',
+];
+const PRODUCT_FORMS: ProductForm[] = ['leave-on', 'rinse-off'];
+const BOTTLES: BottleShape[] = ['dropper', 'tube', 'jar', 'pump'];
+const SKIN_TYPES: SkinType[] = ['normal', 'dry', 'oily', 'combination'];
+const REACTIVITY: SkinReactivity[] = ['rarely', 'sometimes', 'easily'];
+const EXPERIENCE = ['beginner', 'intermediate', 'experienced'] as const;
+const SKIN_FEELS = ['great', 'good', 'neutral', 'tight', 'irritated'] as const;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+    typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const isOneOf = <T extends string>(list: readonly T[], v: unknown): v is T =>
+    typeof v === 'string' && (list as readonly string[]).includes(v);
+
+const isStringArray = (v: unknown): v is string[] =>
+    Array.isArray(v) && v.every((x) => typeof x === 'string');
+
+export function validateProduct(raw: unknown): Product | null {
+    if (!isRecord(raw)) return null;
+    const { id, name, type, ingredients } = raw;
+    if (typeof id !== 'string' || !id.trim()) return null;
+    if (typeof name !== 'string' || !name.trim()) return null;
+    if (!isOneOf(PRODUCT_TYPES, type)) return null;
+    if (!isStringArray(ingredients)) return null;
+
+    const openedOn = typeof raw.openedOn === 'string' && (raw.openedOn === '' || DATE_RE.test(raw.openedOn))
+        ? raw.openedOn
+        : '';
+    const months = typeof raw.monthsValid === 'number' && Number.isFinite(raw.monthsValid) && raw.monthsValid > 0
+        ? Math.min(raw.monthsValid, 120)
+        : 12;
+
+    const product: Product = {
+        id,
+        name,
+        type,
+        ingredients,
+        productForm: isOneOf(PRODUCT_FORMS, raw.productForm) ? raw.productForm : 'leave-on',
+        openedOn,
+        monthsValid: months,
+        bottle: isOneOf(BOTTLES, raw.bottle) ? raw.bottle : 'jar',
+        color: typeof raw.color === 'string' ? raw.color : '#C496A1',
+        isCombinationProduct: raw.isCombinationProduct === true,
+    };
+
+    if (isRecord(raw.directions) && typeof raw.directions.source === 'string') {
+        product.directions = raw.directions as unknown as Product['directions'];
+    }
+    if (typeof raw.notes === 'string') product.notes = raw.notes;
+    if (typeof raw.isArchived === 'boolean') product.isArchived = raw.isArchived;
+    if (typeof raw.imageUrl === 'string') product.imageUrl = raw.imageUrl;
+    if (typeof raw.productUrl === 'string') product.productUrl = raw.productUrl;
+    if (typeof raw.retailer === 'string') product.retailer = raw.retailer;
+    return product;
+}
+
+export function validateCheckIn(raw: unknown): CheckInRecord | null {
+    if (!isRecord(raw)) return null;
+    const record: CheckInRecord = { am: raw.am === true, pm: raw.pm === true };
+    if (isOneOf(SKIN_FEELS, raw.skinFeel)) record.skinFeel = raw.skinFeel;
+    if (typeof raw.notes === 'string') record.notes = raw.notes;
+    if (typeof raw.updatedAt === 'string') record.updatedAt = raw.updatedAt;
+    return record;
+}
+
+export function validateProfile(raw: unknown): Partial<Profile> | undefined {
+    if (!isRecord(raw)) return undefined;
+    const p: Partial<Profile> = {};
+    if (isOneOf(SKIN_TYPES, raw.skinType)) p.skinType = raw.skinType;
+    if (isStringArray(raw.concerns)) p.concerns = raw.concerns as Profile['concerns'];
+    if (typeof raw.sensitive === 'boolean') p.sensitive = raw.sensitive;
+    if (isOneOf(REACTIVITY, raw.skinReactivity)) p.skinReactivity = raw.skinReactivity;
+    if (isStringArray(raw.excludedIngredients)) p.excludedIngredients = raw.excludedIngredients;
+    if (isOneOf(EXPERIENCE, raw.experienceLevel)) p.experienceLevel = raw.experienceLevel;
+    if (typeof raw.pregnancyOrNursing === 'boolean') p.pregnancyOrNursing = raw.pregnancyOrNursing;
+    if (typeof raw.isOnboarded === 'boolean') p.isOnboarded = raw.isOnboarded;
+    return Object.keys(p).length > 0 ? p : undefined;
+}
+
+/** Returns null when the file has nothing importable at all. */
+export function validateImport(imported: unknown): ValidatedImport | null {
+    if (!isRecord(imported)) return null;
+
+    const result: ValidatedImport = { skippedProducts: 0, skippedCheckIns: 0 };
+
+    result.profile = validateProfile(imported.profile);
+
+    if (Array.isArray(imported.products)) {
+        const seen = new Set<string>();
+        const products: Product[] = [];
+        for (const raw of imported.products) {
+            const p = validateProduct(raw);
+            if (!p || seen.has(p.id)) {
+                result.skippedProducts += 1;
+                continue;
+            }
+            seen.add(p.id);
+            products.push(p);
+        }
+        // If every record was bad, keep the user's current shelf rather than wiping it.
+        if (products.length > 0 || result.skippedProducts === 0) result.products = products;
+    }
+
+    if (isRecord(imported.checkIns)) {
+        const checkIns: Record<string, CheckInRecord> = {};
+        for (const [date, raw] of Object.entries(imported.checkIns)) {
+            const rec = DATE_RE.test(date) ? validateCheckIn(raw) : null;
+            if (!rec) {
+                result.skippedCheckIns += 1;
+                continue;
+            }
+            checkIns[date] = rec;
+        }
+        result.checkIns = checkIns;
+    }
+
+    const hasAnything =
+        result.profile !== undefined ||
+        result.products !== undefined ||
+        (result.checkIns !== undefined && Object.keys(result.checkIns).length > 0);
+    return hasAnything ? result : null;
+}

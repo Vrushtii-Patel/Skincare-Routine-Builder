@@ -30,7 +30,8 @@ import {
   RetinoidPregnancyAdvisory,
 } from '../components/safety/SafetyNotices';
 import { CatalogProduct, Product, ProductType } from '../../src/types';
-import { format, differenceInCalendarDays, parseISO } from 'date-fns';
+import { differenceInCalendarDays, parseISO } from 'date-fns';
+import { useToday } from '../hooks/useToday';
 
 const PRICE_LABELS: Record<CatalogProduct['priceTier'], string> = {
   budget: '$ Budget-friendly',
@@ -57,7 +58,7 @@ export const Shelf: React.FC = () => {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProductId, setDeletingProductId] = useState<string | null>(null);
 
-  const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
+  const todayStr = useToday();
   const refData = useMemo(() => loadReferenceData(), []);
   const ingredientNameMap = useMemo(
     () => new Map(refData.ingredients.map((i) => [i.id, i.name])),
@@ -192,11 +193,10 @@ export const Shelf: React.FC = () => {
                 key={filterKey}
                 type="button"
                 onClick={() => setSelectedExpiryFilter(filterKey)}
-                className={`px-3 py-1 rounded-full whitespace-nowrap capitalize transition-all ${
-                  selectedExpiryFilter === filterKey
+                className={`px-3 py-1 rounded-full whitespace-nowrap capitalize transition-all ${selectedExpiryFilter === filterKey
                     ? 'bg-cocoa-900 text-white font-medium shadow-2xs'
                     : 'bg-cream-100 text-cocoa-600 hover:bg-cream-200'
-                }`}
+                  }`}
               >
                 {filterKey.replace('-', ' ')}
               </button>
@@ -211,11 +211,10 @@ export const Shelf: React.FC = () => {
               key={cat.id}
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all ${
-                selectedCategory === cat.id
+              className={`px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all ${selectedCategory === cat.id
                   ? 'bg-rose-500 text-white font-medium shadow-2xs'
                   : 'bg-cream-100 text-cocoa-600 hover:bg-cream-200'
-              }`}
+                }`}
             >
               {cat.label}
             </button>
@@ -282,9 +281,8 @@ export const Shelf: React.FC = () => {
             return (
               <div
                 key={prod.id}
-                className={`card-editorial p-5 flex flex-col justify-between transition-all relative ${
-                  prod.isArchived ? 'opacity-60 bg-cream-50' : 'card-hover'
-                }`}
+                className={`card-editorial p-5 flex flex-col justify-between transition-all relative ${prod.isArchived ? 'opacity-60 bg-cream-50' : 'card-hover'
+                  }`}
               >
                 <div className="space-y-4">
                   {/* Top Bar: Bottle/Image & Badges */}
@@ -300,19 +298,18 @@ export const Shelf: React.FC = () => {
                     <div className="flex flex-col items-end gap-1.5">
                       {/* Expiry Badge */}
                       <span
-                        className={`text-[10px] px-2.5 py-0.5 rounded-full font-semibold border ${
-                          expiry.isExpired
+                        className={`text-[10px] px-2.5 py-0.5 rounded-full font-semibold border ${expiry.isExpired
                             ? 'bg-rose-100 text-rose-800 border-rose-300'
                             : expiry.isExpiringSoon
-                            ? 'bg-cream-200 text-cocoa-900 border-cream-400'
-                            : 'bg-sage-100 text-sage-900 border-sage-300'
-                        }`}
+                              ? 'bg-cream-200 text-cocoa-900 border-cream-400'
+                              : 'bg-sage-100 text-sage-900 border-sage-300'
+                          }`}
                       >
                         {expiry.status === 'expired'
                           ? 'Expired'
                           : expiry.status === 'expiring-soon'
-                          ? `${expiry.daysRemaining}d left`
-                          : 'Fresh'}
+                            ? `${expiry.daysRemaining}d left`
+                            : 'Fresh'}
                       </span>
 
                       <span className="badge-cream text-[10px] capitalize">
@@ -451,11 +448,10 @@ export const Shelf: React.FC = () => {
                 setRecCategory(cat.id as ProductType | 'all');
                 setShowAllRecs(false);
               }}
-              className={`px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all cursor-pointer ${
-                recCategory === cat.id
+              className={`px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all cursor-pointer ${recCategory === cat.id
                   ? 'bg-lavender-700 text-white font-medium shadow-2xs'
                   : 'bg-white/80 border border-cream-200 text-cocoa-600 hover:border-cream-300 hover:bg-cream-50'
-              }`}
+                }`}
             >
               {cat.id === 'all' ? 'Top Picks' : cat.label}
             </button>
@@ -473,11 +469,10 @@ export const Shelf: React.FC = () => {
               {visibleRecommendations.map(({ catalogProduct, matchReasons, isOnShelf, shelfConflicts }) => (
                 <div
                   key={catalogProduct.id}
-                  className={`card-editorial p-5 flex flex-col justify-between transition-all ${
-                    isOnShelf
+                  className={`card-editorial p-5 flex flex-col justify-between transition-all ${isOnShelf
                       ? 'bg-lavender-50/40 border-lavender-300/80'
                       : 'hover:border-cream-300 hover:bg-cream-50/40'
-                  }`}
+                    }`}
                 >
                   <div className="space-y-3.5">
                     {/* Top Row */}

@@ -3,7 +3,7 @@
  * Pure TypeScript functions dealing with YYYY-MM-DD local strings.
  */
 
-import { addMonths, differenceInCalendarDays, parseISO, isValid } from 'date-fns';
+import { addMonths, differenceInCalendarDays, format, parseISO, isValid } from 'date-fns';
 import { Product } from '../types';
 
 export type ExpiryStatus = 'fresh' | 'expiring-soon' | 'expired' | 'unknown';
@@ -64,7 +64,8 @@ export function calculateProductExpiry(
 
   const months = product.monthsValid || 12;
   const expiryDate = addMonths(openedDate, months);
-  const expiryDateString = expiryDate.toISOString().split('T')[0];
+  // Format in local time: toISOString() converts to UTC and shifts the date by a day in zones ahead of UTC (e.g. IST).
+  const expiryDateString = format(expiryDate, 'yyyy-MM-dd');
 
   const daysRemaining = differenceInCalendarDays(expiryDate, todayDate);
 
@@ -99,4 +100,3 @@ export function calculateProductExpiry(
     message: `Fresh: ${daysRemaining} day(s) remaining.`,
   };
 }
-

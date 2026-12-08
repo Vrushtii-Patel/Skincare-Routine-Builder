@@ -1,9 +1,13 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, Link } from 'react-router-dom';
+import { useStore } from '../../store/useStore';
 import { Navbar } from './Navbar';
 import { AppDisclaimerFooter } from '../safety/SafetyNotices';
 
 export const AppLayout: React.FC = () => {
+  const isGuest = useStore((state) => state.isGuest);
+  const user = useStore((state) => state.user);
+
   return (
     <div className="min-h-screen flex flex-col relative overflow-x-hidden pb-20 md:pb-8">
       {/* Ambient dewy light spheres matching the landing page atmosphere */}
@@ -15,6 +19,15 @@ export const AppLayout: React.FC = () => {
 
       {/* Navigation */}
       <Navbar />
+
+      {isGuest && !user && (
+        <div className="relative z-10 bg-lavender-100/80 text-cocoa-800 text-xs sm:text-sm text-center px-4 py-2 border-b border-lavender-200">
+          You&apos;re viewing a demo with sample data.{' '}
+          <Link to="/settings" className="font-semibold underline underline-offset-2">
+            Sign in to save your own routine
+          </Link>
+        </div>
+      )}
 
       {/* Main Content Area */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 relative z-10">

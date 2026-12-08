@@ -63,3 +63,14 @@ describe('Expiry and PAO Calculator', () => {
   });
 });
 
+
+describe('calculateProductExpiry: timezone safety', () => {
+  it('returns the local calendar date of expiry (suite runs in Asia/Kolkata, see src/test/globalSetup.ts)', () => {
+    const result = calculateProductExpiry(
+      { openedOn: '2026-01-15', monthsValid: 6 } as Product,
+      '2026-02-01'
+    );
+    // toISOString() would give 2026-07-14 here when the local zone is ahead of UTC
+    expect(result.calculatedExpiryDate).toBe('2026-07-15');
+  });
+});

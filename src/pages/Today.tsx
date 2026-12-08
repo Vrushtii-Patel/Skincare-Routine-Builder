@@ -14,7 +14,7 @@ import {
   Plus,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { useStore } from '../store/useStore';
 import { useRoutineSlots } from '../hooks/useRoutineSlots';
 import { useStreak } from '../hooks/useStreak';
@@ -95,7 +95,7 @@ export const Today: React.FC = () => {
             <span>Today's Skincare Journal</span>
             <span className="text-cocoa-300">•</span>
             <span className="text-cocoa-500 font-medium">
-              {format(new Date(), 'EEEE, MMMM d')}
+              {format(parseISO(todayDate), 'EEEE, MMMM d')}
             </span>
           </span>
           <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-cocoa-900 mt-1">
@@ -159,11 +159,10 @@ export const Today: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleToggleCheckIn('am')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
-                  isTodayAmComplete
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${isTodayAmComplete
                     ? 'bg-sage-600 text-white shadow-2xs'
                     : 'bg-cream-100 text-cocoa-700 hover:bg-cream-200'
-                }`}
+                  }`}
               >
                 {isTodayAmComplete ? (
                   <>
@@ -279,11 +278,10 @@ export const Today: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleToggleCheckIn('pm')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
-                  isTodayPmComplete
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${isTodayPmComplete
                     ? 'bg-lavender-700 text-white shadow-2xs'
                     : 'bg-cream-100 text-cocoa-700 hover:bg-cream-200'
-                }`}
+                  }`}
               >
                 {isTodayPmComplete ? (
                   <>
@@ -404,11 +402,10 @@ export const Today: React.FC = () => {
               key={feel.id}
               type="button"
               onClick={() => handleFeelSelect(feel.id)}
-              className={`p-3 rounded-2xl border text-center transition-all ${
-                selectedFeel === feel.id
+              className={`p-3 rounded-2xl border text-center transition-all ${selectedFeel === feel.id
                   ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 text-lavender-950 font-semibold shadow-2xs'
                   : 'bg-white/80 border-cream-200 text-cocoa-700 hover:border-cream-300 hover:bg-cream-50'
-              }`}
+                }`}
             >
               <span className="text-lg block mb-0.5">{feel.emoji}</span>
               <span className="text-xs">{feel.label}</span>
@@ -458,11 +455,10 @@ export const Today: React.FC = () => {
                     {product.name}
                   </span>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-                      expiry.isExpired
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${expiry.isExpired
                         ? 'bg-rose-100 text-rose-800'
                         : 'bg-cream-200 text-cocoa-800'
-                    }`}
+                      }`}
                   >
                     {expiry.status === 'expired' ? 'Expired' : `${expiry.daysRemaining}d left`}
                   </span>

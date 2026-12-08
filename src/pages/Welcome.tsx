@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -148,6 +148,9 @@ export const Welcome: React.FC = () => {
   const navigate = useNavigate();
   const isOnboarded = useStore((state) => state.profile.isOnboarded);
   const user = useStore((state) => state.user);
+  const isGuest = useStore((state) => state.isGuest);
+  const enterGuestMode = useStore((state) => state.enterGuestMode);
+  const [searchParams] = useSearchParams();
 
   const [webGlFailed, setWebGlFailed] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -155,13 +158,35 @@ export const Welcome: React.FC = () => {
   const mainRef = useRef<HTMLElement | null>(null);
 
   const handleStart = () => {
-    // If not signed in or not onboarded, always navigate to the quiz
-    if (user && isOnboarded) {
+    // If not signed in (or exploring the demo) or not onboarded, go to the quiz
+    if ((user || isGuest) && isOnboarded) {
       navigate('/today');
     } else {
       navigate('/quiz');
     }
   };
+
+  // Opens the app with sample data and no sign-in. Never overwrites data the
+  // visitor already has: with their own onboarded profile it just opens the app.
+  const handleTryDemo = () => {
+    // Signed in, or has their own local data: don't replace anything, use the normal route
+    if (user || (isOnboarded && !isGuest)) {
+      handleStart();
+      return;
+    }
+    if (!isOnboarded) enterGuestMode();
+    navigate('/today');
+  };
+
+  // Deep link used in the README: /welcome?demo=1
+  useEffect(() => {
+    if (searchParams.get('demo') === '1' && !user && (!isOnboarded || isGuest)) {
+      if (!isOnboarded) enterGuestMode();
+      navigate('/today', { replace: true });
+    }
+    // run once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     // 1. Initial Loader Setup & Reveal
@@ -544,6 +569,9 @@ export const Welcome: React.FC = () => {
           <a href="#science">The Science</a>
           <a href="#contact">Get in Touch</a>
         </div>
+        <button onClick={handleTryDemo} className="nav__demo" aria-label="Try the demo without signing in">
+          Try demo
+        </button>
         <button onClick={handleStart} className="nav__cta" aria-label="Build My Routine">
           Build My Routine
         </button>
@@ -1065,6 +1093,11 @@ export const Welcome: React.FC = () => {
                   <li>
                     <button onClick={handleStart} className="foot__link-cta">
                       Build My Routine →
+                    </button>
+                  </li>
+                  <li>
+                    <button onClick={handleTryDemo} className="foot__link-cta">
+                      Try the demo (no sign-in) →
                     </button>
                   </li>
                 </ul>

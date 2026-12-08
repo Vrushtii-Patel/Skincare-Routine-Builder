@@ -5,7 +5,9 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { format, subDays } from 'date-fns';
 import { Product, Profile, CheckInRecord } from '../types';
+import { validateImport } from '../lib/validateImport';
 
 export const CURRENT_SCHEMA_VERSION = 1;
 
@@ -19,6 +21,8 @@ interface AuthUser {
 interface AppState {
   version: number;
   user: AuthUser | null;
+  /** True while exploring the demo with sample data and no account. */
+  isGuest: boolean;
   profile: Profile;
   products: Product[];
   checkIns: Record<string, CheckInRecord>;
@@ -27,6 +31,10 @@ interface AppState {
   setUser: (user: AuthUser | null) => void;
   updateProfile: (profile: Partial<Profile>) => void;
   resetOnboarding: () => void;
+  /** Start the no-sign-in demo: sample profile, shelf and check-ins. */
+  enterGuestMode: () => void;
+  /** Wipe all local user data and leave guest mode (used on sign-out / account switch). */
+  resetLocalState: () => void;
 
   addProduct: (product: Omit<Product, 'id'>) => string;
   updateProduct: (id: string, updates: Partial<Product>) => void;
@@ -52,6 +60,9 @@ const DEFAULT_PROFILE: Profile = {
   isOnboarded: false,
 };
 
+const daysAgo = (n: number): string => format(subDays(new Date(), n), 'yyyy-MM-dd');
+
+/** Sample dates are relative to today so the demo never goes stale. */
 export const SAMPLE_PRODUCTS: Product[] = [
   {
     id: 'prod-cleanser-1',
@@ -59,7 +70,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     type: 'cleanser',
     ingredients: ['ceramides', 'hyaluronic-acid', 'glycerin'],
     productForm: 'rinse-off',
-    openedOn: '2026-09-01',
+    openedOn: daysAgo(70),
     monthsValid: 12,
     bottle: 'pump',
     color: '#919D85',
@@ -76,7 +87,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     type: 'toner',
     ingredients: ['glycolic-acid', 'glycerin'],
     productForm: 'leave-on',
-    openedOn: '2026-09-15',
+    openedOn: daysAgo(55),
     monthsValid: 12,
     bottle: 'tube',
     color: '#C496A1',
@@ -91,7 +102,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     type: 'serum',
     ingredients: ['retinol', 'squalane'],
     productForm: 'leave-on',
-    openedOn: '2026-10-01',
+    openedOn: daysAgo(40),
     monthsValid: 6,
     bottle: 'dropper',
     color: '#8E88A3',
@@ -111,7 +122,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     type: 'serum',
     ingredients: ['niacinamide', 'hyaluronic-acid'],
     productForm: 'leave-on',
-    openedOn: '2026-08-20',
+    openedOn: daysAgo(340), // ~25 days left of its 12M PAO: shows the expiry warning,
     monthsValid: 12,
     bottle: 'dropper',
     color: '#DDD6EB',
@@ -127,7 +138,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     type: 'moisturizer',
     ingredients: ['ceramides', 'hyaluronic-acid', 'glycerin'],
     productForm: 'leave-on',
-    openedOn: '2026-08-10',
+    openedOn: daysAgo(95),
     monthsValid: 12,
     bottle: 'jar',
     color: '#919D85',
@@ -144,7 +155,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     type: 'sunscreen',
     ingredients: ['sunscreen-filters', 'niacinamide', 'glycerin'],
     productForm: 'leave-on',
-    openedOn: '2026-09-10',
+    openedOn: daysAgo(60),
     monthsValid: 12,
     bottle: 'tube',
     color: '#EBE1C6',
@@ -155,11 +166,33 @@ export const SAMPLE_PRODUCTS: Product[] = [
   },
 ];
 
+function buildSampleState(): Pick<AppState, 'profile' | 'products' | 'checkIns'> {
+  return {
+    profile: {
+      skinType: 'combination',
+      concerns: ['acne', 'barrier', 'dullness'],
+      sensitive: false,
+      excludedIngredients: [],
+      experienceLevel: 'intermediate',
+      pregnancyOrNursing: false,
+      isOnboarded: true,
+    },
+    products: SAMPLE_PRODUCTS.map((p) => ({ ...p })),
+    // A 3-day streak ending yesterday, so the streak flame has something to show
+    checkIns: {
+      [daysAgo(3)]: { am: true, pm: true, skinFeel: 'great' },
+      [daysAgo(2)]: { am: true, pm: true, skinFeel: 'good' },
+      [daysAgo(1)]: { am: true, pm: false, skinFeel: 'neutral' },
+    },
+  };
+}
+
 export const useStore = create<AppState>()(
   persist(
     (set, get) => ({
       version: CURRENT_SCHEMA_VERSION,
       user: null,
+      isGuest: false,
       profile: DEFAULT_PROFILE,
       products: [],
       checkIns: {},
@@ -250,32 +283,39 @@ export const useStore = create<AppState>()(
       },
 
       importData: (jsonString: string) => {
+        let parsed: unknown;
         try {
-          const parsed = JSON.parse(jsonString);
-          if (!parsed || typeof parsed !== 'object') {
-            return { success: false, message: 'Invalid JSON file.' };
-          }
-          const imported = parsed.data || parsed;
-          if (!imported.profile && !imported.products) {
-            return {
-              success: false,
-              message: 'JSON missing required profile or products structure.',
-            };
-          }
-
-          set((state) => ({
-            profile: imported.profile ? { ...state.profile, ...imported.profile } : state.profile,
-            products: Array.isArray(imported.products) ? imported.products : state.products,
-            checkIns: imported.checkIns && typeof imported.checkIns === 'object'
-              ? { ...state.checkIns, ...imported.checkIns }
-              : state.checkIns,
-          }));
-
-          return { success: true, message: 'Data imported successfully.' };
+          parsed = JSON.parse(jsonString);
         } catch (err: unknown) {
           const message = err instanceof Error ? err.message : String(err);
           return { success: false, message: `Failed to import data: ${message}` };
         }
+
+        const root = parsed as Record<string, unknown> | null;
+        const candidate =
+          root && typeof root === 'object' && 'data' in root && root.data ? root.data : parsed;
+        const valid = validateImport(candidate);
+        if (!valid) {
+          return {
+            success: false,
+            message: 'This file has no valid profile, products or check-ins to import.',
+          };
+        }
+
+        set((state) => ({
+          profile: valid.profile ? { ...state.profile, ...valid.profile } : state.profile,
+          products: valid.products ?? state.products,
+          checkIns: valid.checkIns ? { ...state.checkIns, ...valid.checkIns } : state.checkIns,
+        }));
+
+        const skipped = valid.skippedProducts + valid.skippedCheckIns;
+        return {
+          success: true,
+          message:
+            skipped > 0
+              ? `Data imported. ${skipped} invalid item(s) were skipped.`
+              : 'Data imported successfully.',
+        };
       },
 
       clearAllData: () =>
@@ -285,23 +325,16 @@ export const useStore = create<AppState>()(
           checkIns: {},
         }),
 
-      loadSampleData: () =>
+      loadSampleData: () => set(buildSampleState()),
+
+      enterGuestMode: () => set({ ...buildSampleState(), isGuest: true }),
+
+      resetLocalState: () =>
         set({
-          profile: {
-            skinType: 'combination',
-            concerns: ['acne', 'barrier', 'dullness'],
-            sensitive: false,
-            excludedIngredients: [],
-            experienceLevel: 'intermediate',
-            pregnancyOrNursing: false,
-            isOnboarded: true,
-          },
-          products: SAMPLE_PRODUCTS,
-          checkIns: {
-            '2026-10-27': { am: true, pm: true, skinFeel: 'great' },
-            '2026-10-28': { am: true, pm: true, skinFeel: 'good' },
-            '2026-10-29': { am: true, pm: false, skinFeel: 'neutral' },
-          },
+          isGuest: false,
+          profile: { ...DEFAULT_PROFILE },
+          products: [],
+          checkIns: {},
         }),
     }),
     {
@@ -309,18 +342,19 @@ export const useStore = create<AppState>()(
       version: CURRENT_SCHEMA_VERSION,
       storage: createJSONStorage(() =>
         typeof window !== 'undefined' &&
-        window.localStorage &&
-        typeof window.localStorage.setItem === 'function'
+          window.localStorage &&
+          typeof window.localStorage.setItem === 'function'
           ? window.localStorage
           : {
-              getItem: () => null,
-              setItem: () => {},
-              removeItem: () => {},
-            }
+            getItem: () => null,
+            setItem: () => { },
+            removeItem: () => { },
+          }
       ),
       // Don't persist `user`: it is set from Firebase auth on every load
       partialize: (state) => ({
         version: state.version,
+        isGuest: state.isGuest,
         profile: state.profile,
         products: state.products,
         checkIns: state.checkIns,

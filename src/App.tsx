@@ -16,9 +16,11 @@ import { useCloudSync } from './hooks/useCloudSync';
 export const App: React.FC = () => {
   const isOnboarded = useStore((state) => state.profile.isOnboarded);
   const user = useStore((state) => state.user);
+  const isGuest = useStore((state) => state.isGuest);
   useCloudSync();
 
-  const isAccessAllowed = Boolean(user && isOnboarded);
+  // Either a signed-in account or the no-sign-in demo, once onboarded
+  const isAccessAllowed = Boolean((user || isGuest) && isOnboarded);
 
   return (
     <Routes>

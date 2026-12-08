@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
 import {
   Settings as SettingsIcon,
   Download,
@@ -25,6 +26,8 @@ export const Settings: React.FC = () => {
   const importData = useStore((state) => state.importData);
   const clearAllData = useStore((state) => state.clearAllData);
   const loadSampleData = useStore((state) => state.loadSampleData);
+  const isGuest = useStore((state) => state.isGuest);
+  const resetLocalState = useStore((state) => state.resetLocalState);
   const { user, loading, error, loginWithGoogle, logout } = useAuth();
 
   const [skinType, setSkinType] = useState<SkinType>(profile.skinType || 'combination');
@@ -51,7 +54,7 @@ export const Settings: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `skincare-routine-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `skincare-routine-backup-${format(new Date(), 'yyyy-MM-dd')}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -89,7 +92,7 @@ export const Settings: React.FC = () => {
         </h1>
       </div>
 
-      {/* Account (temporary, for testing sync) */}
+      {/* Account */}
       <div className="card-editorial p-6 space-y-3">
         <h3 className="font-editorial text-xl font-semibold text-cocoa-900">Account</h3>
         {user ? (
@@ -100,9 +103,31 @@ export const Settings: React.FC = () => {
             </button>
           </div>
         ) : (
-          <button type="button" onClick={loginWithGoogle} disabled={loading} className="btn-outline text-xs">
-            Continue with Google
-          </button>
+          <div className="space-y-3">
+            {isGuest && (
+              <p className="text-sm text-cocoa-700">
+                You&apos;re exploring the demo with sample data. Sign in with Google to build and
+                save your own routine. The sample data won&apos;t be carried over.
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={loginWithGoogle} disabled={loading} className="btn-outline text-xs">
+                Continue with Google
+              </button>
+              {isGuest && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetLocalState();
+                    navigate('/welcome');
+                  }}
+                  className="btn-outline text-xs"
+                >
+                  Exit demo
+                </button>
+              )}
+            </div>
+          </div>
         )}
         {error && <p className="text-xs text-red-600">{error}</p>}
       </div>
@@ -184,8 +209,8 @@ export const Settings: React.FC = () => {
         {importStatus && (
           <div
             className={`p-3.5 rounded-2xl text-xs border ${importStatus.success
-                ? 'bg-sage-50 text-sage-900 border-sage-300'
-                : 'bg-rose-50 text-rose-900 border-rose-300'
+              ? 'bg-sage-50 text-sage-900 border-sage-300'
+              : 'bg-rose-50 text-rose-900 border-rose-300'
               }`}
           >
             {importStatus.message}
