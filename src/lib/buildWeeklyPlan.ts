@@ -412,6 +412,14 @@ export function buildWeeklyPlan(
           penalty += W.overMaxActives ?? 2;
         }
 
+        // Keep the configured number of PM rest nights when placing flexible actives.
+        if (u.time === 'PM' && currentSlot.length === 0) {
+          const currentRestNights = DAYS_OF_WEEK.filter((d) => grid.PM[d].length === 0).length;
+          if (currentRestNights <= data.scheduling.restNightsMin) {
+            penalty += W.restNightShortfall ?? 0;
+          }
+        }
+
         // Consecutive retinoid check across ALL retinoid products (Bugfix from Python prototype!)
         if (u.hasRetinoid && u.time === 'PM') {
           const prevDayIndex = (dayIndex - 1 + 7) % 7;

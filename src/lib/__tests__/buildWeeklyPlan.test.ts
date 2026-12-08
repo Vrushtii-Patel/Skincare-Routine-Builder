@@ -214,6 +214,52 @@ describe('Scheduling Engine Suite (buildWeeklyPlan)', () => {
     }
   });
 
+  it('consolidates flexible PM actives to preserve configured rest nights without reducing frequency', () => {
+    const shelf: Product[] = [
+      {
+        id: 'p-salicylic-rest-test',
+        name: 'Salicylic Acid',
+        type: 'exfoliant',
+        ingredients: ['salicylic-acid'],
+        productForm: 'leave-on',
+        openedOn: '2026-10-01',
+        monthsValid: 6,
+        bottle: 'dropper',
+        color: '#C496A1',
+        isCombinationProduct: false,
+      },
+      {
+        id: 'p-mandelic-rest-test',
+        name: 'Mandelic Acid',
+        type: 'treatment',
+        ingredients: ['mandelic-acid'],
+        productForm: 'leave-on',
+        openedOn: '2026-10-01',
+        monthsValid: 6,
+        bottle: 'tube',
+        color: '#8E88A3',
+        isCombinationProduct: false,
+      },
+    ];
+    const profile: Profile = {
+      skinType: 'normal',
+      concerns: [],
+      sensitive: false,
+      excludedIngredients: [],
+      isOnboarded: true,
+    };
+
+    const plan = buildWeeklyPlan(shelf, profile, data);
+    const activePmDays = Object.values(plan.grid.PM).filter((productIds) => productIds.length > 0);
+    const salicylicNights = activePmDays.filter((productIds) => productIds.includes('p-salicylic-rest-test')).length;
+    const mandelicNights = activePmDays.filter((productIds) => productIds.includes('p-mandelic-rest-test')).length;
+    const restNights = Object.values(plan.grid.PM).filter((productIds) => productIds.length === 0).length;
+
+    expect(salicylicNights).toBe(3);
+    expect(mandelicNights).toBe(3);
+    expect(restNights).toBe(data.scheduling.restNightsMin);
+  });
+
   it('prescription retinoid with no directions produces needs-decision, never silently dropped or invented schedule', () => {
     const rxShelf: Product[] = [
       {
