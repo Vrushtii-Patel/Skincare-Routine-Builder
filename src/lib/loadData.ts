@@ -7,7 +7,8 @@ import ingredientsJson from '../data/ingredients.json';
 import conflictsJson from '../data/conflicts.json';
 import frequenciesJson from '../data/frequencies.json';
 import sourcesJson from '../data/sources.json';
-import { ReferenceData } from '../types';
+import productCatalogJson from '../data/productCatalog.json';
+import { ReferenceData, CatalogProduct } from '../types';
 import { validateReferenceData, DataValidationError } from './validateData';
 
 let cachedData: ReferenceData | null = null;
@@ -35,4 +36,9 @@ export function loadReferenceData(): ReferenceData {
   cachedData = rawData;
   return cachedData;
 }
+
+export function loadProductCatalog(): CatalogProduct[] {
+  return productCatalogJson as unknown as CatalogProduct[];
+}
+
 

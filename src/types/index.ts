@@ -148,6 +148,9 @@ export interface Product {
   directions?: ProductDirections;
   notes?: string;
   isArchived?: boolean;
+  imageUrl?: string;
+  productUrl?: string;
+  retailer?: string;
 }
 
 export type SkinType = 'normal' | 'dry' | 'oily' | 'combination';
@@ -233,4 +236,40 @@ export interface RoutineSlotItem {
   isGap: boolean;
   guidance?: string;
 }
+
+export type PriceTier = 'budget' | 'mid' | 'premium';
+
+export interface CatalogProduct {
+  id: string;
+  brand: string;
+  name: string;
+  type: ProductType;
+  ingredients: string[];
+  productForm: ProductForm;
+  monthsValid: number;
+  bottle: BottleShape;
+  color: string;
+  isCombinationProduct: boolean;
+  skinTypes: SkinType[];
+  targetConcerns: SkinConcern[];
+  gentleSuitable: boolean;
+  ultraGentleSuitable: boolean;
+  beginnerFriendly: boolean;
+  priceTier: PriceTier;
+  summary: string;
+  fragranceFree: boolean;
+  directions?: ProductDirections;
+  imageUrl: string;
+  productUrl: string;
+  retailer: string;
+}
+
+export interface ProductRecommendation {
+  catalogProduct: CatalogProduct;
+  score: number;
+  matchReasons: string[];
+  isOnShelf: boolean;
+  shelfConflicts: { productName: string; severity: ConflictSeverity; tip: string }[];
+}
+
 

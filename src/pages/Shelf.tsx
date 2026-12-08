@@ -7,20 +7,39 @@ import {
   Clock,
   Sparkles,
   Layers,
+  Check,
+  AlertCircle,
+  Wand2,
+  ExternalLink,
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { calculateProductExpiry } from '../lib/expiry';
+import { loadReferenceData } from '../lib/loadData';
+import {
+  recommendProducts,
+  getStarterKitRecommendations,
+  catalogProductToNewProduct,
+  SKIN_TYPE_LABELS,
+} from '../lib/recommendProducts';
 import { BottleIllustration } from '../components/skincare/SkincareIllustrations';
+import { ProductVisual } from '../components/skincare/ProductVisual';
 import { ProductFormModal } from '../components/shelf/ProductFormModal';
 import { Modal } from '../components/ui/Modal';
 import {
   PatchTestGuidanceNotice,
   RetinoidPregnancyAdvisory,
 } from '../components/safety/SafetyNotices';
-import { Product } from '../../src/types';
+import { CatalogProduct, Product, ProductType } from '../../src/types';
 import { format, differenceInCalendarDays, parseISO } from 'date-fns';
 
+const PRICE_LABELS: Record<CatalogProduct['priceTier'], string> = {
+  budget: '$ Budget-friendly',
+  mid: '$$ Mid-range',
+  premium: '$$$ Premium',
+};
+
 export const Shelf: React.FC = () => {
+  const profile = useStore((state) => state.profile);
   const products = useStore((state) => state.products);
   const addProduct = useStore((state) => state.addProduct);
   const updateProduct = useStore((state) => state.updateProduct);
@@ -31,12 +50,42 @@ export const Shelf: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedExpiryFilter, setSelectedExpiryFilter] = useState<string>('all');
+  const [recCategory, setRecCategory] = useState<ProductType | 'all'>('all');
+  const [showAllRecs, setShowAllRecs] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProductId, setDeletingProductId] = useState<string | null>(null);
 
   const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
+  const refData = useMemo(() => loadReferenceData(), []);
+  const ingredientNameMap = useMemo(
+    () => new Map(refData.ingredients.map((i) => [i.id, i.name])),
+    [refData]
+  );
+
+  const recommendations = useMemo(
+    () =>
+      recommendProducts(profile, products, refData, {
+        category: recCategory,
+      }),
+    [profile, products, refData, recCategory]
+  );
+
+  const visibleRecommendations = showAllRecs
+    ? recommendations
+    : recommendations.slice(0, 6);
+
+  const handleAddRecommended = (catalogProd: CatalogProduct) => {
+    addProduct(catalogProductToNewProduct(catalogProd, todayStr));
+  };
+
+  const handleBuildStarterShelf = () => {
+    const starterPicks = getStarterKitRecommendations(profile, products, refData);
+    starterPicks.forEach((rec) => {
+      addProduct(catalogProductToNewProduct(rec.catalogProduct, todayStr));
+    });
+  };
 
   const categories: { id: string; label: string }[] = [
     { id: 'all', label: 'All Items' },
@@ -188,22 +237,30 @@ export const Shelf: React.FC = () => {
               Add the skincare products you currently use to begin building your personalised routine and weekly calendar.
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={handleBuildStarterShelf}
+              className="btn-primary text-xs w-full sm:w-auto"
+            >
+              <Wand2 className="w-3.5 h-3.5" />
+              <span>Build Suggested Starter Shelf</span>
+            </button>
             <button
               type="button"
               onClick={() => {
                 setEditingProduct(null);
                 setIsModalOpen(true);
               }}
-              className="btn-primary text-xs w-full sm:w-auto"
+              className="btn-outline text-xs w-full sm:w-auto text-cocoa-700"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Add First Product</span>
+              <span>Add Custom Product</span>
             </button>
             <button
               type="button"
               onClick={loadSampleData}
-              className="btn-outline text-xs w-full sm:w-auto text-cocoa-700"
+              className="btn-ghost text-xs w-full sm:w-auto text-cocoa-500"
             >
               <Sparkles className="w-3.5 h-3.5 text-rose-500" />
               <span>Load Sample Shelf</span>
@@ -230,9 +287,15 @@ export const Shelf: React.FC = () => {
                 }`}
               >
                 <div className="space-y-4">
-                  {/* Top Bar: Bottle & Badges */}
+                  {/* Top Bar: Bottle/Image & Badges */}
                   <div className="flex items-start justify-between">
-                    <BottleIllustration shape={prod.bottle} color={prod.color} size="md" />
+                    <ProductVisual
+                      imageUrl={prod.imageUrl}
+                      name={prod.name}
+                      bottle={prod.bottle}
+                      color={prod.color}
+                      size="md"
+                    />
 
                     <div className="flex flex-col items-end gap-1.5">
                       {/* Expiry Badge */}
@@ -279,7 +342,7 @@ export const Shelf: React.FC = () => {
                           key={ing}
                           className="px-2 py-0.5 rounded-md bg-cream-100 text-[10px] font-medium text-cocoa-700"
                         >
-                          {ing}
+                          {ingredientNameMap.get(ing) || ing}
                         </span>
                       ))}
                     </div>
@@ -311,19 +374,234 @@ export const Shelf: React.FC = () => {
                     </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => toggleArchiveProduct(prod.id)}
-                    className="text-[11px] text-cocoa-500 hover:text-cocoa-800 underline"
-                  >
-                    {prod.isArchived ? 'Unarchive' : 'Archive'}
-                  </button>
+                  <div className="flex items-center gap-3">
+                    {prod.productUrl && (
+                      <a
+                        href={prod.productUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-lavender-700 hover:text-lavender-900"
+                      >
+                        <span>{prod.retailer || 'View Product'}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => toggleArchiveProduct(prod.id)}
+                      className="text-[11px] text-cocoa-500 hover:text-cocoa-800 underline"
+                    >
+                      {prod.isArchived ? 'Unarchive' : 'Archive'}
+                    </button>
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
       )}
+
+      {/* Suggested Actual Products Section */}
+      <section id="suggested-products" className="pt-6 border-t border-cream-200 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Personalized Real-World Picks</span>
+            </span>
+            <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900 mt-1">
+              Suggested Products for Your Skin
+            </h2>
+            <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
+              Curated OTC options matched to your skin profile, sensitivity, and avoided ingredients.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {profile.skinType && (
+              <span className="badge-cream text-[11px] font-medium">
+                {SKIN_TYPE_LABELS[profile.skinType]}
+              </span>
+            )}
+            {profile.sensitive && (
+              <span className="badge-lavender text-[11px] font-medium">
+                {profile.skinReactivity === 'easily' ? 'Ultra-gentle filter' : 'Gentle filter'}
+              </span>
+            )}
+            {profile.pregnancyOrNursing && (
+              <span className="badge-rose text-[11px] font-medium">
+                Retinoid-free (Pregnancy safety)
+              </span>
+            )}
+            {profile.excludedIngredients.length > 0 && (
+              <span className="px-2.5 py-0.5 rounded-full bg-cream-100 border border-cream-200 text-[11px] font-medium text-cocoa-700">
+                Excludes {profile.excludedIngredients.length} ingredient{profile.excludedIngredients.length > 1 ? 's' : ''}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Category Filter Tabs for Recommendations */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
+          {categories.map((cat) => (
+            <button
+              key={`rec-${cat.id}`}
+              type="button"
+              onClick={() => {
+                setRecCategory(cat.id as ProductType | 'all');
+                setShowAllRecs(false);
+              }}
+              className={`px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all cursor-pointer ${
+                recCategory === cat.id
+                  ? 'bg-lavender-700 text-white font-medium shadow-2xs'
+                  : 'bg-white/80 border border-cream-200 text-cocoa-600 hover:border-cream-300 hover:bg-cream-50'
+              }`}
+            >
+              {cat.id === 'all' ? 'Top Picks' : cat.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Recommendations Grid */}
+        {recommendations.length === 0 ? (
+          <div className="card-editorial p-6 text-center text-xs text-cocoa-500">
+            No catalog products match all of your current exclusion filters in this category.
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {visibleRecommendations.map(({ catalogProduct, matchReasons, isOnShelf, shelfConflicts }) => (
+                <div
+                  key={catalogProduct.id}
+                  className={`card-editorial p-5 flex flex-col justify-between transition-all ${
+                    isOnShelf
+                      ? 'bg-lavender-50/40 border-lavender-300/80'
+                      : 'hover:border-cream-300 hover:bg-cream-50/40'
+                  }`}
+                >
+                  <div className="space-y-3.5">
+                    {/* Top Row */}
+                    <div className="flex items-start justify-between gap-2">
+                      <ProductVisual
+                        imageUrl={catalogProduct.imageUrl}
+                        name={catalogProduct.name}
+                        bottle={catalogProduct.bottle}
+                        color={catalogProduct.color}
+                        size="lg"
+                      />
+                      <div className="flex flex-col items-end gap-1">
+                        <span className="badge-cream text-[10px] capitalize">
+                          {catalogProduct.type}
+                        </span>
+                        <span className="text-[10px] font-medium text-cocoa-500 px-2 py-0.5 rounded-full bg-cream-100/80 border border-cream-200">
+                          {PRICE_LABELS[catalogProduct.priceTier]}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Brand & Name */}
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider font-semibold text-rose-600 block">
+                        {catalogProduct.brand}
+                      </span>
+                      <h3 className="font-editorial text-lg font-semibold text-cocoa-900 leading-snug mt-0.5">
+                        {catalogProduct.name}
+                      </h3>
+                      <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
+                        {catalogProduct.summary}
+                      </p>
+                    </div>
+
+                    {/* Key Ingredients */}
+                    <div className="flex flex-wrap gap-1">
+                      {catalogProduct.ingredients.map((ing) => (
+                        <span
+                          key={ing}
+                          className="px-2 py-0.5 rounded-md bg-cream-100 text-[10px] font-medium text-cocoa-700"
+                        >
+                          {ingredientNameMap.get(ing) || ing}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Match Reasons */}
+                    {matchReasons.length > 0 && (
+                      <div className="pt-2 border-t border-cream-100 flex flex-wrap gap-1.5">
+                        {matchReasons.map((reason) => (
+                          <span
+                            key={reason}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-lavender-50 border border-lavender-200/80 text-[10px] font-medium text-lavender-800"
+                          >
+                            <Check className="w-2.5 h-2.5 text-lavender-600" />
+                            {reason}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Shelf Compatibility Tip */}
+                    {shelfConflicts.length > 0 && !isOnShelf && (
+                      <div className="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-[11px] text-amber-900 flex items-start gap-1.5 leading-relaxed">
+                        <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                        <span>
+                          Pace separately from <strong>{shelfConflicts[0].productName}</strong> (alternate nights).
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Action Footer */}
+                  <div className="pt-4 mt-4 border-t border-cream-100 space-y-2">
+                    {isOnShelf ? (
+                      <div className="w-full py-2 px-3 rounded-full bg-lavender-50 border border-lavender-300 text-lavender-800 text-xs font-semibold flex items-center justify-center gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-lavender-700 stroke-[2.5]" />
+                        <span>On Your Shelf</span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleAddRecommended(catalogProduct)}
+                        className="w-full btn-primary text-xs py-2 justify-center"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add to Shelf</span>
+                      </button>
+                    )}
+
+                    <a
+                      href={catalogProduct.productUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-1 text-[11px] font-medium text-cocoa-500 hover:text-lavender-800 transition-colors pt-0.5"
+                    >
+                      <span>Verified on {catalogProduct.retailer}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {recommendations.length > 6 && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAllRecs(!showAllRecs)}
+                  className="btn-outline text-xs"
+                >
+                  {showAllRecs
+                    ? 'Show Fewer Suggestions'
+                    : `Show All ${recommendations.length} Matching Products`}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        <p className="text-[11px] text-cocoa-400 text-center pt-1">
+          Suggestions are based on your quiz profile and excluded ingredients. Formulations can change—always check product packaging and patch-test new additions.
+        </p>
+      </section>
 
       {/* Product Add / Edit Modal */}
       <ProductFormModal

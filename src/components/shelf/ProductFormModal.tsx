@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../ui/Modal';
 import { IngredientPicker } from './IngredientPicker';
-import { BottleIllustration } from '../skincare/SkincareIllustrations';
+import { ProductVisual } from '../skincare/ProductVisual';
 import { RetinoidPregnancyAdvisory, CombinationProductNotice } from '../safety/SafetyNotices';
 import { Product, ProductType, ProductForm, BottleShape, DirectionSource, Day } from '../../types';
 import { loadReferenceData } from '../../lib/loadData';
@@ -203,7 +203,13 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
         {/* Visual Preview Header */}
         <div className="flex items-center gap-4 p-4 rounded-3xl bg-cream-50 border border-cream-200">
-          <BottleIllustration shape={bottle} color={color} size="md" />
+          <ProductVisual
+            imageUrl={initialProduct?.imageUrl}
+            name={name || 'Your Product'}
+            bottle={bottle}
+            color={color}
+            size="md"
+          />
           <div className="flex-1">
             <h4 className="font-editorial text-lg font-semibold text-cocoa-900 leading-tight">
               {name || 'Your Product'}

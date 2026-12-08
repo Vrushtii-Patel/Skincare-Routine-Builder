@@ -11,6 +11,8 @@ import {
 import { Welcome } from '../../pages/Welcome';
 import { Quiz } from '../../pages/Quiz';
 import { Today } from '../../pages/Today';
+import { Shelf } from '../../pages/Shelf';
+import { Routine } from '../../pages/Routine';
 import { Navbar } from '../layout/Navbar';
 import { useStore } from '../../store/useStore';
 
@@ -147,7 +149,7 @@ describe('UI Components & Accessibility', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
     // Step 4: Profile Confirmation
-    expect(screen.getByText('Review your skin parameters')).toBeInTheDocument();
+    expect(screen.getByText('Review your skin profile')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /generate my ritual/i }));
 
     // Step 5: Personal Ritual Ready (Celebration & Google Sign-In)
@@ -317,10 +319,13 @@ describe('UI Components & Accessibility', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue/i })); // to exclusions
     fireEvent.click(screen.getByRole('button', { name: /continue/i })); // to confirmation
 
-    // Verify Confirmation review card shows updated reactivity and experience
-    expect(screen.getByText('Reactivity & Experience')).toBeInTheDocument();
-    expect(screen.getByText('Reacts Easily')).toBeInTheDocument();
-    expect(screen.getByText(/Ultra-gentle active pacing prioritizing barrier protection/i)).toBeInTheDocument();
+    // Verify Confirmation review shows updated reactivity and experience with individual edit actions
+    expect(screen.getByText('Skin Sensitivity')).toBeInTheDocument();
+    expect(screen.getByText('Reacts easily')).toBeInTheDocument();
+    expect(screen.getByText('Ingredient Experience')).toBeInTheDocument();
+    expect(screen.getByText('Some experience')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit Skin Sensitivity/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit Ingredient Experience/i })).toBeInTheDocument();
   });
 
   it('renders updated ingredients exclusion question, concise descriptions, and expandable explanations distinguishing preference from allergy', () => {
@@ -380,8 +385,73 @@ describe('UI Components & Accessibility', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
     // Confirmation shows Retinol excluded
-    expect(screen.getByText('1 Excluded')).toBeInTheDocument();
+    expect(screen.getByText('Ingredients to Avoid')).toBeInTheDocument();
     expect(screen.getByText('Retinol')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit Ingredients to Avoid/i })).toBeInTheDocument();
+  });
+
+  it('renders clean user-friendly labels with Edit actions and optional pregnancy guidance explanation', () => {
+    render(
+      <BrowserRouter>
+        <Quiz />
+      </BrowserRouter>
+    );
+
+    // Step 0: Select Oily
+    fireEvent.click(screen.getByText('Oily'));
+    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+
+    // Step 1: Select Breakouts and Dark spots
+    fireEvent.click(screen.getByText('Breakouts & clogged pores'));
+    fireEvent.click(screen.getByText('Dark spots & uneven tone'));
+    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+
+    // Step 2: Select Sometimes reacts and Some experience
+    fireEvent.click(screen.getByText('Sometimes reacts'));
+    fireEvent.click(screen.getByText('Some experience'));
+    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+
+    // Step 3: Select Colloidal Oatmeal to avoid
+    fireEvent.click(screen.getByText('Colloidal Oatmeal'));
+    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+
+    // Step 4: Profile Confirmation
+    expect(screen.getByText('Review your skin profile')).toBeInTheDocument();
+
+    // Verify all 5 user-facing fields and formatted display values (NO internal slugs like colloidal-oatmeal)
+    expect(screen.getByText('Skin Type')).toBeInTheDocument();
+    expect(screen.getByText('Oily')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit Skin Type/i })).toBeInTheDocument();
+
+    expect(screen.getByText('Skincare Goals')).toBeInTheDocument();
+    expect(screen.getByText('Breakouts & clogged pores, Dark spots & uneven tone')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit Skincare Goals/i })).toBeInTheDocument();
+
+    expect(screen.getByText('Skin Sensitivity')).toBeInTheDocument();
+    expect(screen.getByText('Sometimes reacts')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit Skin Sensitivity/i })).toBeInTheDocument();
+
+    expect(screen.getByText('Ingredient Experience')).toBeInTheDocument();
+    expect(screen.getByText('Some experience')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit Ingredient Experience/i })).toBeInTheDocument();
+
+    expect(screen.getByText('Ingredients to Avoid')).toBeInTheDocument();
+    expect(screen.getByText('Colloidal Oatmeal')).toBeInTheDocument();
+    expect(screen.queryByText('colloidal-oatmeal')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit Ingredients to Avoid/i })).toBeInTheDocument();
+
+    // Verify Pregnancy and Breastfeeding guidance explanation
+    expect(
+      screen.getByText(/Some skincare ingredients, including retinoids, may not be appropriate during pregnancy or breastfeeding/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/This helps us apply relevant ingredient safety guidance/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText('Optional')).toBeInTheDocument();
+
+    // Verify Edit jump action navigates directly back to that step without clicking back repeatedly
+    fireEvent.click(screen.getByRole('button', { name: /Edit Skin Type/i }));
+    expect(screen.getByText('How does your skin usually feel throughout the day?')).toBeInTheDocument();
   });
 
   it('does not display streak or skin type when user has not completed onboarding', () => {
@@ -402,5 +472,53 @@ describe('UI Components & Accessibility', () => {
     );
     expect(screen.queryByText(/combination skin/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/0 Day Streak/i)).not.toBeInTheDocument();
+  });
+
+  it('renders actual product suggestions on Shelf and Routine and adds them to shelf', () => {
+    useStore.getState().clearAllData();
+    useStore.getState().updateProfile({
+      skinType: 'oily',
+      concerns: ['acne'],
+      sensitive: false,
+      skinReactivity: 'rarely',
+      excludedIngredients: ['colloidal-oatmeal'],
+      experienceLevel: 'beginner',
+      pregnancyOrNursing: true,
+      isOnboarded: true,
+    });
+
+    const { unmount } = render(
+      <BrowserRouter>
+        <Shelf />
+      </BrowserRouter>
+    );
+
+    expect(screen.getByText('Suggested Products for Your Skin')).toBeInTheDocument();
+    expect(screen.getByText('Retinoid-free (Pregnancy safety)')).toBeInTheDocument();
+    expect(screen.getByText('Build Suggested Starter Shelf')).toBeInTheDocument();
+
+    // Add first suggested product to shelf
+    const images = document.querySelectorAll('img');
+    expect(images.length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Verified on /i).length).toBeGreaterThan(0);
+
+    const addButtons = screen.getAllByRole('button', { name: /add to shelf/i });
+    expect(addButtons.length).toBeGreaterThan(0);
+    fireEvent.click(addButtons[0]);
+
+    expect(useStore.getState().products).toHaveLength(1);
+    expect(useStore.getState().products[0].imageUrl).toMatch(/^https:\/\//);
+    expect(useStore.getState().products[0].productUrl).toMatch(/^https:\/\//);
+    expect(screen.getByText('On Your Shelf')).toBeInTheDocument();
+
+    unmount();
+
+    // Now render Routine and confirm missing slots show suggested real products
+    render(
+      <BrowserRouter>
+        <Routine />
+      </BrowserRouter>
+    );
+    expect(screen.getByText('Suggested Additions for Your Routine')).toBeInTheDocument();
   });
 });

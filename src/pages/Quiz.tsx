@@ -628,138 +628,166 @@ export const Quiz: React.FC = () => {
 
         {/* Step 4: Profile Review & Health Advisories */}
         {currentStep === 4 && (
-          <div className="space-y-4 animate-fade-in">
+          <div className="space-y-6 animate-fade-in">
             <div>
               <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
                 Profile Confirmation
               </span>
               <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900 mt-1">
-                Review your skin parameters
+                Review your skin profile
               </h2>
               <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
                 Review your profile before we formulate your customized morning and evening routine.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setCurrentStep(0)}
-                className="p-4 rounded-2xl text-left border bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50 transition-all cursor-pointer group"
-                title="Click to edit skin type"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-wider font-semibold text-rose-600">Skin Type</span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-lavender-700 bg-lavender-50 px-2 py-0.5 rounded-full border border-lavender-200">
-                    <Check className="w-3 h-3 text-lavender-600" />
-                    Confirmed
-                  </span>
+            {/* Profile Summary Fields */}
+            <div className="space-y-2.5">
+              {[
+                {
+                  field: 'Skin Type',
+                  display: skinType
+                    ? SKIN_TYPES.find((st) => st.type === skinType)?.label || skinType
+                    : 'Balanced / Normal',
+                  step: 0,
+                },
+                {
+                  field: 'Skincare Goals',
+                  display:
+                    selectedConcerns.length > 0
+                      ? selectedConcerns
+                          .map((c) => CONCERNS.find((co) => co.id === c)?.label || c.replace(/-/g, ' '))
+                          .join(', ')
+                      : 'General skin maintenance',
+                  step: 1,
+                },
+                {
+                  field: 'Skin Sensitivity',
+                  display:
+                    skinReactivity === 'easily'
+                      ? 'Reacts easily'
+                      : skinReactivity === 'sometimes'
+                      ? 'Sometimes reacts'
+                      : skinReactivity === 'rarely'
+                      ? 'Rarely reacts'
+                      : sensitive
+                      ? 'Sometimes reacts'
+                      : 'Rarely reacts',
+                  step: 2,
+                },
+                {
+                  field: 'Ingredient Experience',
+                  display:
+                    experience === 'beginner'
+                      ? 'Beginner'
+                      : experience === 'intermediate'
+                      ? 'Some experience'
+                      : 'Experienced',
+                  step: 2,
+                },
+                {
+                  field: 'Ingredients to Avoid',
+                  display:
+                    excludedIngredients.length > 0
+                      ? excludedIngredients
+                          .map((id) => {
+                            const found = commonAvoidableIngredients.find((i) => i.id === id);
+                            if (found) return found.label;
+                            return id
+                              .split('-')
+                              .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                              .join(' ');
+                          })
+                          .join(', ')
+                      : 'None',
+                  step: 3,
+                },
+              ].map((item) => (
+                <div
+                  key={item.field}
+                  className="p-4 rounded-2xl bg-white/85 border border-cream-200/90 hover:border-cream-300 transition-all flex items-center justify-between gap-3 shadow-2xs"
+                >
+                  <div className="flex-1 min-w-0">
+                    <span className="text-[11px] uppercase tracking-wider font-semibold text-rose-600 block">
+                      {item.field}
+                    </span>
+                    <div className="font-semibold text-sm sm:text-base text-cocoa-900 mt-0.5 break-words">
+                      {item.display}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentStep(item.step)}
+                    className="shrink-0 px-3 py-1 rounded-full text-xs font-semibold text-lavender-700 hover:text-lavender-900 bg-lavender-50 hover:bg-lavender-100 border border-lavender-200/90 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-lavender-400"
+                    aria-label={`Edit ${item.field}`}
+                  >
+                    Edit
+                  </button>
                 </div>
-                <div className="font-semibold text-sm text-cocoa-900 mt-1.5 capitalize">
-                  {skinType ? SKIN_TYPES.find((st) => st.type === skinType)?.label || skinType : 'Balanced / Normal'}
-                </div>
-                <p className="text-xs text-cocoa-500 mt-1 leading-relaxed">
-                  {SKIN_TYPES.find((st) => st.type === skinType)?.desc || 'Baseline sebum and hydration profile.'}
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCurrentStep(1)}
-                className="p-4 rounded-2xl text-left border bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50 transition-all cursor-pointer group"
-                title="Click to edit skincare goals"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-wider font-semibold text-rose-600">Focus Areas</span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-lavender-700 bg-lavender-50 px-2 py-0.5 rounded-full border border-lavender-200">
-                    {selectedConcerns.length} Selected
-                  </span>
-                </div>
-                <div className="font-semibold text-sm text-cocoa-900 mt-1.5">
-                  {selectedConcerns.length > 0
-                    ? selectedConcerns
-                        .map((c) => CONCERNS.find((co) => co.id === c)?.label || c.replace('-', ' '))
-                        .join(', ')
-                    : 'General Skin Maintenance'}
-                </div>
-                <p className="text-xs text-cocoa-500 mt-1 leading-relaxed">
-                  Targeted concerns calibrating active ingredients & barrier repair.
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCurrentStep(2)}
-                className="p-4 rounded-2xl text-left border bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50 transition-all cursor-pointer group"
-                title="Click to edit reactivity & experience"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-wider font-semibold text-rose-600">Reactivity & Experience</span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-lavender-700 bg-lavender-50 px-2 py-0.5 rounded-full border border-lavender-200 capitalize">
-                    {experience === 'intermediate' ? 'Some experience' : experience}
-                  </span>
-                </div>
-                <div className="font-semibold text-sm text-cocoa-900 mt-1.5 capitalize">
-                  {skinReactivity === 'rarely'
-                    ? 'Rarely Reacts'
-                    : skinReactivity === 'sometimes'
-                    ? 'Sometimes Reacts'
-                    : 'Reacts Easily'}
-                </div>
-                <p className="text-xs text-cocoa-500 mt-1 leading-relaxed">
-                  {skinReactivity === 'easily'
-                    ? 'Ultra-gentle active pacing prioritizing barrier protection.'
-                    : skinReactivity === 'sometimes'
-                    ? 'Gentle pacing defaults applied to avoid unnecessary barrier stress.'
-                    : 'Standard introductory progression for tolerated OTC actives.'}
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCurrentStep(3)}
-                className="p-4 rounded-2xl text-left border bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50 transition-all cursor-pointer group"
-                title="Click to edit exclusions"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-wider font-semibold text-rose-600">Excluded Ingredients</span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-lavender-700 bg-lavender-50 px-2 py-0.5 rounded-full border border-lavender-200">
-                    {excludedIngredients.length > 0 ? `${excludedIngredients.length} Excluded` : 'None'}
-                  </span>
-                </div>
-                <div className="font-semibold text-sm text-cocoa-900 mt-1.5">
-                  {excludedIngredients.length > 0
-                    ? excludedIngredients
-                        .map((id) => commonAvoidableIngredients.find((i) => i.id === id)?.label || id)
-                        .join(', ')
-                    : 'None specified'}
-                </div>
-                <p className="text-xs text-cocoa-500 mt-1 leading-relaxed">
-                  Strictly omitted from your daily and weekly routine formulations.
-                </p>
-              </button>
+              ))}
             </div>
 
-            {/* Pregnancy / Nursing Advisory Confirmation Card */}
-            <button
-              type="button"
-              onClick={() => setPregnancyOrNursing(!pregnancyOrNursing)}
-              className={`w-full p-4 rounded-2xl text-left border transition-all cursor-pointer ${
-                pregnancyOrNursing
-                  ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                  : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-sm text-cocoa-900">
-                  Pregnancy & Nursing Safety Filter
-                </span>
-                {pregnancyOrNursing && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+            {/* Pregnancy and Breastfeeding Guidance (Optional) */}
+            <div className="p-5 sm:p-6 rounded-2xl bg-white/90 border border-cream-200/90 shadow-2xs space-y-3">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
+                    Health Guidance
+                  </span>
+                  <span className="text-[11px] font-medium text-cocoa-500 bg-cream-100/80 px-2 py-0.5 rounded-full border border-cream-200">
+                    Optional
+                  </span>
+                </div>
+                <h3 className="font-editorial text-lg sm:text-xl font-semibold text-cocoa-900 mt-1">
+                  Are you currently pregnant, planning pregnancy, or breastfeeding?
+                </h3>
+                <p className="text-xs sm:text-sm text-cocoa-600 mt-1.5 leading-relaxed">
+                  Some skincare ingredients, including retinoids, may not be appropriate during pregnancy or breastfeeding. This helps us apply relevant ingredient safety guidance.
+                </p>
               </div>
-              <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
-                I am currently pregnant, planning a pregnancy, or breastfeeding (applies retinoid advisories across all views).
-              </p>
-            </button>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPregnancyOrNursing(true)}
+                  className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${
+                    pregnancyOrNursing
+                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-xs sm:text-sm text-cocoa-900">
+                      Yes, apply safety guidance
+                    </span>
+                    {pregnancyOrNursing && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                  </div>
+                  <p className="text-[11px] text-cocoa-500 mt-1 leading-relaxed">
+                    Applies retinoid advisories and prioritizes pregnancy-safe active alternatives.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPregnancyOrNursing(false)}
+                  className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${
+                    !pregnancyOrNursing
+                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-xs sm:text-sm text-cocoa-900">
+                      No / Not applicable
+                    </span>
+                    {!pregnancyOrNursing && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                  </div>
+                  <p className="text-[11px] text-cocoa-500 mt-1 leading-relaxed">
+                    Standard active formulations without pregnancy-specific exclusions.
+                  </p>
+                </button>
+              </div>
+            </div>
           </div>
         )}
 

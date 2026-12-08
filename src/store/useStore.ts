@@ -55,31 +55,39 @@ const DEFAULT_PROFILE: Profile = {
 export const SAMPLE_PRODUCTS: Product[] = [
   {
     id: 'prod-cleanser-1',
-    name: 'Gentle Hydrating Cleanser',
+    name: 'CeraVe Hydrating Facial Cleanser',
     type: 'cleanser',
-    ingredients: ['glycerin', 'ceramides', 'panthenol'],
+    ingredients: ['ceramides', 'hyaluronic-acid', 'glycerin'],
     productForm: 'rinse-off',
     openedOn: '2026-09-01',
     monthsValid: 12,
     bottle: 'pump',
     color: '#919D85',
     isCombinationProduct: false,
+    retailer: 'Flipkart',
+    productUrl:
+      'https://www.flipkart.com/cerave-hydrating-cleanser-dry-skin-ceramides-dermatologist-recommended-face-wash/p/itmdcdf7234d1ad5',
+    imageUrl:
+      'https://rukminim2.flixcart.com/image/480/640/xif0q/face-wash/x/9/l/-original-imahgnkfztqn5je4.jpeg',
   },
   {
     id: 'prod-toner-1',
-    name: 'Glycolic Resurfacing Toner',
+    name: 'Minimalist Glycolic Acid 8% Exfoliating Liquid',
     type: 'toner',
-    ingredients: ['glycolic-acid', 'allantoin'],
+    ingredients: ['glycolic-acid', 'glycerin'],
     productForm: 'leave-on',
     openedOn: '2026-09-15',
-    monthsValid: 6,
+    monthsValid: 12,
     bottle: 'tube',
     color: '#C496A1',
     isCombinationProduct: false,
+    retailer: 'Minimalist',
+    productUrl: 'https://beminimalist.co/products/glycolic-acid-08-exfoliating-liquid-toner',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0410/9608/5665/files/GlycolicNew.png',
   },
   {
     id: 'prod-serum-retinol',
-    name: 'Pure Retinol 0.2% Night Serum',
+    name: 'Minimalist Retinol 0.3% Face Serum',
     type: 'serum',
     ingredients: ['retinol', 'squalane'],
     productForm: 'leave-on',
@@ -93,42 +101,57 @@ export const SAMPLE_PRODUCTS: Product[] = [
       nightsPerWeek: 3,
       time: 'PM',
     },
+    retailer: 'Minimalist',
+    productUrl: 'https://beminimalist.co/products/retinol-0-3-q10',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0410/9608/5665/files/Reti3New.png',
   },
   {
     id: 'prod-serum-niacinamide',
-    name: 'Niacinamide 5% Balancing Serum',
+    name: 'Minimalist Niacinamide 5% Face Serum',
     type: 'serum',
-    ingredients: ['niacinamide', 'hyaluronic-acid', 'panthenol'],
+    ingredients: ['niacinamide', 'hyaluronic-acid'],
     productForm: 'leave-on',
     openedOn: '2026-08-20',
     monthsValid: 12,
     bottle: 'dropper',
-    color: '#EBE1C6',
+    color: '#DDD6EB',
     isCombinationProduct: false,
+    retailer: 'Minimalist',
+    productUrl: 'https://beminimalist.co/products/niacinamide-5-hyaluronic-acid-1',
+    imageUrl:
+      'https://cdn.shopify.com/s/files/1/0410/9608/5665/products/Niacinamide5_1200-1-min.png',
   },
   {
     id: 'prod-cream-1',
-    name: 'Ceramide Moisture Barrier Cream',
+    name: 'CeraVe Moisturising Cream',
     type: 'moisturizer',
-    ingredients: ['ceramides', 'hyaluronic-acid', 'glycerin', 'centella'],
+    ingredients: ['ceramides', 'hyaluronic-acid', 'glycerin'],
     productForm: 'leave-on',
     openedOn: '2026-08-10',
     monthsValid: 12,
     bottle: 'jar',
     color: '#919D85',
     isCombinationProduct: false,
+    retailer: 'Nykaa',
+    productUrl:
+      'https://www.nykaa.com/cerave-moisturizing-cream-for-dry-to-very-dry-skin-with-ceramides-hyaluronic-acid/p/13169472',
+    imageUrl:
+      'https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/4/8/480b2a7CERAV00000001_1.jpg',
   },
   {
     id: 'prod-spf-1',
-    name: 'Daily Dew Sunscreen Broad Spectrum SPF 50',
+    name: 'Beauty of Joseon Relief Sun: Rice + Niacinamide SPF 50+',
     type: 'sunscreen',
-    ingredients: ['sunscreen-filters', 'centella', 'allantoin'],
+    ingredients: ['sunscreen-filters', 'niacinamide', 'glycerin'],
     productForm: 'leave-on',
     openedOn: '2026-09-10',
     monthsValid: 12,
     bottle: 'tube',
     color: '#EBE1C6',
     isCombinationProduct: false,
+    retailer: 'Beauty of Joseon',
+    productUrl: 'https://beautyofjoseon.com/products/relief-sun-rice-probiotics',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0558/4135/7989/files/03_0805__-_ROW.jpg',
   },
 ];
 
@@ -284,7 +307,17 @@ export const useStore = create<AppState>()(
     {
       name: 'skincare-routine-builder-storage',
       version: CURRENT_SCHEMA_VERSION,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() =>
+        typeof window !== 'undefined' &&
+        window.localStorage &&
+        typeof window.localStorage.setItem === 'function'
+          ? window.localStorage
+          : {
+              getItem: () => null,
+              setItem: () => {},
+              removeItem: () => {},
+            }
+      ),
       // Don't persist `user`: it is set from Firebase auth on every load
       partialize: (state) => ({
         version: state.version,

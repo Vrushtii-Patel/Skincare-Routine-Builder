@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Sun,
@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Calendar,
   Sparkles,
+  Plus,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { format } from 'date-fns';
@@ -19,7 +20,12 @@ import { useRoutineSlots } from '../hooks/useRoutineSlots';
 import { useStreak } from '../hooks/useStreak';
 import { useWeeklyPlan } from '../hooks/useWeeklyPlan';
 import { calculateProductExpiry } from '../lib/expiry';
-import { BottleIllustration } from '../components/skincare/SkincareIllustrations';
+import { loadReferenceData } from '../lib/loadData';
+import {
+  getSlotRecommendations,
+  catalogProductToNewProduct,
+} from '../lib/recommendProducts';
+import { ProductVisual } from '../components/skincare/ProductVisual';
 import { IrritationGuidanceNotice } from '../components/safety/SafetyNotices';
 import { CheckInRecord } from '../types';
 
@@ -27,12 +33,14 @@ export const Today: React.FC = () => {
   const profile = useStore((state) => state.profile);
   const products = useStore((state) => state.products);
   const checkIns = useStore((state) => state.checkIns);
+  const addProduct = useStore((state) => state.addProduct);
   const recordRoutineCheckIn = useStore((state) => state.recordRoutineCheckIn);
   const recordSkinReaction = useStore((state) => state.recordSkinReaction);
 
   const { slots, todayDate } = useRoutineSlots();
   const { currentStreak, isTodayAmComplete, isTodayPmComplete } = useStreak(todayDate);
   const { plan } = useWeeklyPlan();
+  const refData = useMemo(() => loadReferenceData(), []);
 
   const todayRecord = checkIns[todayDate] || { am: false, pm: false };
   const [selectedFeel, setSelectedFeel] = useState<CheckInRecord['skinFeel']>(
@@ -173,35 +181,73 @@ export const Today: React.FC = () => {
 
             {/* Morning Steps */}
             <div className="space-y-3">
-              {slots.AM.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between p-3 rounded-2xl bg-white/70 border border-cream-100 hover:bg-white transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="w-5 h-5 rounded-full bg-cream-100 text-[11px] font-bold text-cocoa-500 flex items-center justify-center">
-                      {idx + 1}
-                    </span>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-xs sm:text-sm text-cocoa-900">
-                          {item.product ? item.product.name : `Missing ${item.slot}`}
-                        </span>
-                        <span className="badge-cream text-[10px] capitalize">
-                          {item.slot}
-                        </span>
+              {slots.AM.map((item, idx) => {
+                const topPick = item.isGap
+                  ? getSlotRecommendations(item.slot, profile, products, refData, 1)[0]
+                  : null;
+                return (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/70 border border-cream-100 hover:bg-white transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-5 h-5 rounded-full bg-cream-100 text-[11px] font-bold text-cocoa-500 flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-xs sm:text-sm text-cocoa-900 truncate">
+                            {item.product ? item.product.name : `Missing ${item.slot}`}
+                          </span>
+                          <span className="badge-cream text-[10px] capitalize shrink-0">
+                            {item.slot}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-cocoa-500 font-light mt-0.5 line-clamp-1">
+                          {item.isGap && topPick
+                            ? `Suggested: ${topPick.catalogProduct.name}`
+                            : item.guidance}
+                        </p>
                       </div>
-                      <p className="text-[11px] text-cocoa-500 font-light mt-0.5 line-clamp-1">
-                        {item.guidance}
-                      </p>
                     </div>
-                  </div>
 
-                  {item.product && (
-                    <BottleIllustration shape={item.product.bottle} color={item.product.color} size="sm" />
-                  )}
-                </div>
-              ))}
+                    {item.product ? (
+                      <ProductVisual
+                        imageUrl={item.product.imageUrl}
+                        name={item.product.name}
+                        bottle={item.product.bottle}
+                        color={item.product.color}
+                        size="sm"
+                      />
+                    ) : (
+                      topPick && (
+                        <div className="flex items-center gap-2 shrink-0">
+                          <ProductVisual
+                            imageUrl={topPick.catalogProduct.imageUrl}
+                            name={topPick.catalogProduct.name}
+                            bottle={topPick.catalogProduct.bottle}
+                            color={topPick.catalogProduct.color}
+                            size="sm"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              addProduct(
+                                catalogProductToNewProduct(topPick.catalogProduct, todayDate)
+                              )
+                            }
+                            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lavender-50 text-lavender-700 border border-lavender-200 hover:bg-lavender-100 transition-colors cursor-pointer"
+                            title={`Add ${topPick.catalogProduct.name} to Shelf`}
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Add</span>
+                          </button>
+                        </div>
+                      )
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -255,35 +301,73 @@ export const Today: React.FC = () => {
 
             {/* Evening Steps */}
             <div className="space-y-3">
-              {slots.PM.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between p-3 rounded-2xl bg-white/70 border border-cream-100 hover:bg-white transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="w-5 h-5 rounded-full bg-cream-100 text-[11px] font-bold text-cocoa-500 flex items-center justify-center">
-                      {idx + 1}
-                    </span>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-xs sm:text-sm text-cocoa-900">
-                          {item.product ? item.product.name : `Missing ${item.slot}`}
-                        </span>
-                        <span className="badge-lavender text-[10px] capitalize">
-                          {item.slot}
-                        </span>
+              {slots.PM.map((item, idx) => {
+                const topPick = item.isGap
+                  ? getSlotRecommendations(item.slot, profile, products, refData, 1)[0]
+                  : null;
+                return (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/70 border border-cream-100 hover:bg-white transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-5 h-5 rounded-full bg-cream-100 text-[11px] font-bold text-cocoa-500 flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-xs sm:text-sm text-cocoa-900 truncate">
+                            {item.product ? item.product.name : `Missing ${item.slot}`}
+                          </span>
+                          <span className="badge-lavender text-[10px] capitalize shrink-0">
+                            {item.slot}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-cocoa-500 font-light mt-0.5 line-clamp-1">
+                          {item.isGap && topPick
+                            ? `Suggested: ${topPick.catalogProduct.name}`
+                            : item.guidance}
+                        </p>
                       </div>
-                      <p className="text-[11px] text-cocoa-500 font-light mt-0.5 line-clamp-1">
-                        {item.guidance}
-                      </p>
                     </div>
-                  </div>
 
-                  {item.product && (
-                    <BottleIllustration shape={item.product.bottle} color={item.product.color} size="sm" />
-                  )}
-                </div>
-              ))}
+                    {item.product ? (
+                      <ProductVisual
+                        imageUrl={item.product.imageUrl}
+                        name={item.product.name}
+                        bottle={item.product.bottle}
+                        color={item.product.color}
+                        size="sm"
+                      />
+                    ) : (
+                      topPick && (
+                        <div className="flex items-center gap-2 shrink-0">
+                          <ProductVisual
+                            imageUrl={topPick.catalogProduct.imageUrl}
+                            name={topPick.catalogProduct.name}
+                            bottle={topPick.catalogProduct.bottle}
+                            color={topPick.catalogProduct.color}
+                            size="sm"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              addProduct(
+                                catalogProductToNewProduct(topPick.catalogProduct, todayDate)
+                              )
+                            }
+                            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lavender-50 text-lavender-700 border border-lavender-200 hover:bg-lavender-100 transition-colors cursor-pointer"
+                            title={`Add ${topPick.catalogProduct.name} to Shelf`}
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Add</span>
+                          </button>
+                        </div>
+                      )
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Calendar as CalendarIcon,
   AlertCircle,
@@ -12,8 +12,9 @@ import {
 import { useWeeklyPlan } from '../hooks/useWeeklyPlan';
 import { useStore } from '../store/useStore';
 import { DAYS_OF_WEEK } from '../lib/buildWeeklyPlan';
+import { loadReferenceData } from '../lib/loadData';
 import { Day } from '../types';
-import { BottleIllustration } from '../components/skincare/SkincareIllustrations';
+import { ProductVisual } from '../components/skincare/ProductVisual';
 import { Modal } from '../components/ui/Modal';
 import { DefaultsDisclosureNotice } from '../components/safety/SafetyNotices';
 
@@ -33,6 +34,11 @@ export const Week: React.FC = () => {
 
   const [selectedDay, setSelectedDay] = useState<Day>('mon');
   const [inspectProductId, setInspectProductId] = useState<string | null>(null);
+
+  const ingredientNameMap = useMemo(() => {
+    const refData = loadReferenceData();
+    return new Map(refData.ingredients.map((i) => [i.id, i.name]));
+  }, []);
 
   const productMap = new Map(products.map((p) => [p.id, p]));
 
@@ -350,7 +356,13 @@ export const Week: React.FC = () => {
         >
           <div className="space-y-4">
             <div className="flex items-center gap-3 p-3 rounded-2xl bg-cream-50 border border-cream-200">
-              <BottleIllustration shape={inspectedProduct.bottle} color={inspectedProduct.color} size="md" />
+              <ProductVisual
+                imageUrl={inspectedProduct.imageUrl}
+                name={inspectedProduct.name}
+                bottle={inspectedProduct.bottle}
+                color={inspectedProduct.color}
+                size="md"
+              />
               <div>
                 <span className="badge-sage capitalize text-xs">{inspectedProduct.type}</span>
                 <p className="text-xs text-cocoa-500 mt-1">
@@ -366,7 +378,7 @@ export const Week: React.FC = () => {
               <div className="flex flex-wrap gap-1.5">
                 {inspectedProduct.ingredients.map((ing) => (
                   <span key={ing} className="badge-cream text-xs">
-                    {ing}
+                    {ingredientNameMap.get(ing) || ing}
                   </span>
                 ))}
               </div>
