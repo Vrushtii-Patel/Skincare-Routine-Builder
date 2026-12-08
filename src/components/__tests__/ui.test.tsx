@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { BottleIllustration } from '../skincare/SkincareIllustrations';
 import { Modal } from '../ui/Modal';
@@ -11,6 +11,7 @@ import {
 import { Welcome } from '../../pages/Welcome';
 import { Quiz } from '../../pages/Quiz';
 import { Today } from '../../pages/Today';
+import { Week } from '../../pages/Week';
 import { Shelf } from '../../pages/Shelf';
 import { Routine } from '../../pages/Routine';
 import { Navbar } from '../layout/Navbar';
@@ -76,6 +77,42 @@ describe('UI Components & Accessibility', () => {
         'Use broad-spectrum SPF 30+ and water-resistant sunscreen, and reapply about every 2 hours when outdoors. Follow the label.'
       )
     ).toBeInTheDocument();
+  });
+
+  it('shows pregnancy and breastfeeding schedule guidance on Today and Week only when selected', () => {
+    const originalPregnancySetting = useStore.getState().profile.pregnancyOrNursing;
+    useStore.getState().updateProfile({ pregnancyOrNursing: true });
+
+    const { unmount } = render(
+      <BrowserRouter>
+        <Today />
+      </BrowserRouter>
+    );
+
+    expect(screen.getByRole('note', { name: 'Pregnancy and breastfeeding safety' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Pregnancy or planning pregnancy:', { exact: false })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Breastfeeding:', { exact: false })).toBeInTheDocument();
+    expect(
+      screen.getByText(/not a safety review or endorsement to use any product/i)
+    ).toBeInTheDocument();
+
+    unmount();
+    render(
+      <BrowserRouter>
+        <Week />
+      </BrowserRouter>
+    );
+    expect(screen.getByRole('note', { name: 'Pregnancy and breastfeeding safety' })).toBeInTheDocument();
+
+    act(() => {
+      useStore.getState().updateProfile({ pregnancyOrNursing: false });
+    });
+    expect(screen.queryByRole('note', { name: 'Pregnancy and breastfeeding safety' })).not.toBeInTheDocument();
+    act(() => {
+      useStore.getState().updateProfile({ pregnancyOrNursing: originalPregnancySetting });
+    });
   });
 
   it('renders Welcome landing page with call to action', () => {

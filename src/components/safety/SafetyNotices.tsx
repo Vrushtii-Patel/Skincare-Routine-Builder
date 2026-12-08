@@ -29,6 +29,33 @@ export const RetinoidPregnancyAdvisory: React.FC = () => (
 );
 
 /**
+ * Profile-specific safety context for generated schedules.
+ */
+export const PregnancyProfilePlanAdvisory: React.FC = () => (
+  <div
+    role="note"
+    aria-labelledby="pregnancy-plan-advisory-title"
+    className="flex items-start gap-3 p-4 sm:p-5 rounded-3xl bg-rose-50 border-2 border-rose-300 text-sm text-rose-950 leading-relaxed"
+  >
+    <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+    <div className="space-y-2">
+      <h2 id="pregnancy-plan-advisory-title" className="font-semibold">
+        Pregnancy and breastfeeding safety
+      </h2>
+      <p>
+        <strong>Pregnancy or planning pregnancy:</strong> Do not use topical retinoids without medical advice.
+      </p>
+      <p>
+        <strong>Breastfeeding:</strong> Ask your clinician whether your specific product is appropriate.
+      </p>
+      <p className="font-medium">
+        This generated schedule is an organizer, not a safety review or endorsement to use any product. It may still include products with ingredient advisories. Check product ingredients and consult your clinician before use.
+      </p>
+    </div>
+  </div>
+);
+
+/**
  * Clinician Directions Following Banner
  */
 export const ClinicianPrescriberNotice: React.FC = () => (

@@ -17,7 +17,10 @@ import { loadReferenceData } from '../lib/loadData';
 import { Day } from '../types';
 import { ProductVisual } from '../components/skincare/ProductVisual';
 import { Modal } from '../components/ui/Modal';
-import { DefaultsDisclosureNotice } from '../components/safety/SafetyNotices';
+import {
+  DefaultsDisclosureNotice,
+  PregnancyProfilePlanAdvisory,
+} from '../components/safety/SafetyNotices';
 
 const DAY_LABELS: Record<Day, { short: string; full: string }> = {
   mon: { short: 'Mon', full: 'Monday' },
@@ -32,6 +35,7 @@ const DAY_LABELS: Record<Day, { short: string; full: string }> = {
 export const Week: React.FC = () => {
   const { plan } = useWeeklyPlan();
   const products = useStore((state) => state.products);
+  const profile = useStore((state) => state.profile);
 
   const todayDate = useToday();
   // Open on today's weekday (the user can still pick any other day)
@@ -83,6 +87,8 @@ export const Week: React.FC = () => {
 
       {/* Defaults Planning Disclosure Banner */}
       <DefaultsDisclosureNotice />
+
+      {profile.pregnancyOrNursing && <PregnancyProfilePlanAdvisory />}
 
       {/* Warnings & Decisions Notice Banner */}
       {plan.warnings.length > 0 && (

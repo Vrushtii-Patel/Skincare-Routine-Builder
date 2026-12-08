@@ -22,7 +22,11 @@
     --color-cocoa-muted: #886875;
   }
 
-  html, body, *, *::before, *::after {
+  html,
+  body,
+  *,
+  *::before,
+  *::after {
     font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
@@ -34,11 +38,18 @@
     min-height: 100vh;
   }
 
-  button, input, select, textarea {
+  button,
+  input,
+  select,
+  textarea {
     font-family: inherit;
   }
 
-  h1, h2, h3, h4, .font-editorial {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-editorial {
     font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     letter-spacing: -0.025em;
     font-weight: 700;
@@ -47,6 +58,7 @@
 }
 
 @layer components {
+
   /* Signature Landing-Page Primary CTA Pill */
   .btn-primary {
     display: inline-flex;

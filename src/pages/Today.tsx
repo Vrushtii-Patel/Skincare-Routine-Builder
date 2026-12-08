@@ -26,7 +26,10 @@ import {
   catalogProductToNewProduct,
 } from '../lib/recommendProducts';
 import { ProductVisual } from '../components/skincare/ProductVisual';
-import { IrritationGuidanceNotice } from '../components/safety/SafetyNotices';
+import {
+  IrritationGuidanceNotice,
+  PregnancyProfilePlanAdvisory,
+} from '../components/safety/SafetyNotices';
 import { CheckInRecord } from '../types';
 
 export const Today: React.FC = () => {
@@ -123,6 +126,8 @@ export const Today: React.FC = () => {
           </div>
         )}
       </div>
+
+      {profile.pregnancyOrNursing && <PregnancyProfilePlanAdvisory />}
 
       {/* Plan Status Notice (if warnings or decisions exist) */}
       {plan.status === 'needs-decision' && (
