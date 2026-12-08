@@ -1,6 +1,6 @@
 # Skincare Routine Builder
 
-An editorial, evidence-informed web application and daily skincare journal designed to help users organize their skincare shelf, understand ingredient interactions, build morning and evening routines, and generate a deterministic 7-day schedule for strong active ingredients.
+An evidence-informed web application and daily skincare journal designed to help users organize their skincare shelf, understand ingredient interactions, build morning and evening routines, and generate a deterministic 7-day schedule for strong active ingredients.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict_Mode_(0_any)-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React_18-Vite-61DAFB?logo=react&logoColor=black)](https://react.dev/)
@@ -15,69 +15,6 @@ An editorial, evidence-informed web application and daily skincare journal desig
 - **Live Application:** [https://skincare-routine-builder-jet.vercel.app](https://skincare-routine-builder-jet.vercel.app)
 - **Instant Demo:** [https://skincare-routine-builder-jet.vercel.app/welcome?demo=1](https://skincare-routine-builder-jet.vercel.app/welcome?demo=1)
 - **Source Repository:** [https://github.com/Vrushtii-Patel/Skincare-Routine-Builder](https://github.com/Vrushtii-Patel/Skincare-Routine-Builder)
----
-
-## Application Screenshots
-
-### 1. Editorial 3D Landing Experience
-*Recreating the full-viewport scroll story with a realistic Three.js 3D cosmetic serum bottle, soft-pink skincare palette, and high-resolution skincare active botanicals (Damask Rose, Centella Asiatica / Cica, Rose Petal, and Hydrating Aloe).*
-
-![Landing Hero Screenshot](public/screenshots/landing-hero.png)
-
----
-
-### 2. Today's Skincare Journal & Routine Tracker
-*Interactive morning and evening step completion, daily skin-feel logger, routine completion streaks, and contextual safety notices.*
-
-![Today Dashboard Screenshot](public/screenshots/today-dashboard.png)
-
----
-
-### 3. Product Shelf & PAO Expiry Tracker
-*Visual skincare vanity inventory tracking custom packaging forms (droppers, tubes, jars, pumps), active ingredient tags, open dates, Period After Opening (PAO), and batch expiration dates.*
-
-![Shelf Inventory Screenshot](public/screenshots/shelf-inventory.png)
-
----
-
-### 4. Deterministic 7-Day Active Planner
-*Explainable weekly schedule generator balancing potent actives, enforcing rest nights, separating time-of-day incompatibilities, and preventing consecutive retinoid use.*
-
-![Weekly Planner Screenshot](public/screenshots/weekly-planner.png)
-
----
-
-### 5. Evidence-Based Ingredient Compatibility Matrix
-*Interactive active pairing validator citing dermatology consensus, clinical evidence tiers, and conservative planning notes.*
-
-![Compatibility Matrix Screenshot](public/screenshots/compatibility-matrix.png)
-
----
-
-### 6. Google Sign-In & Cloud Firestore Sync
-*One-click Google authentication with real-time bidirectional Firestore cloud synchronization, manual sync triggers, and offline-first JSON export/import.*
-
-![Settings & Cloud Sync Screenshot](public/screenshots/settings-cloud-sync.png)
-
----
-
-## Visual Aesthetic & Design Direction
-
-"Modern feminine skincare journal meets premium beauty editorials."
-
-- **Soft-Pink & Botanical Color Palette:**
-  - Soft Blush / Pink Background: `#FBE8EE` (Hero: `#FFF1F4`, Light transition: `#F6DCE5`)
-  - Dusty Rose: `#B96F87` (Contrast dark section & primary accent)
-  - Cocoa Plum Ink: `#3D2630` (High-contrast typography)
-  - Muted Plum: `#886875` (Editorial subtitles & metadata)
-  - Rose Accent / Numbers: `#D88FA6` (Oversized section numerals & focus glows)
-  - Muted Sage: `#919D85` (Balancing botanical green & completion state)
-  - Warm Cream / White: `#FFF8F9` / `#FFFFFF` (Surface card backgrounds)
-- **Typography:** Refined editorial headers (*Playfair Display*) and headline display typography (*Poppins*, weights 300 to 800) paired with clean, accessible interface typography (*Plus Jakarta Sans*).
-- **Custom Illustrations & 3D:**
-  - Realistic Three.js WebGL 3D glass serum bottle with physical volume transmission, internal dropper pipette, rose-gold metallic collar, silicone bulb, and luxury label.
-  - Custom SVG illustrations for skincare packaging: droppers, jars, tubes, pumps, essence droplets, and botanical twigs.
-
 ---
 
 ## Architecture & Technology Stack
@@ -135,8 +72,6 @@ reference/       Foundational audit documentation, master context, and reference
                  - reference_scheduler_prototype.py: Illustrative Python scheduling prototype
                  - ingredients.json, conflicts.json, frequencies.json, sources.json: Original research files
 public/          Static public assets
-                 - assets/skincare/: Transparent skincare botanicals (damask-rose, cica-sprig, rose-petal, aloe-chamomile)
-                 - screenshots/: Real, high-resolution application screenshots for documentation
 src/
   data/          Static bundled JSON files (primary source of truth for the web app)
                  - ingredients.json, conflicts.json, frequencies.json, sources.json
@@ -157,11 +92,11 @@ src/
   hooks/         React hooks deriving reactive state from lib/ and managing cloud synchronization
   components/    Presentation components
                  - layout/: Navbar, AppLayout
-                 - skincare/: SerumBottle3D Three.js model & custom packaging SVGs
+                 - skincare/: Skincare visualization components
                  - safety/: Contextual medical disclaimers & caution banners
                  - shelf/: IngredientPicker, ProductFormModal
                  - ui/: Modal, Toast
-  pages/         Welcome (3D Landing Experience), Quiz, Today, Routine, Shelf, Week, Compatibility, Settings
+  pages/         Welcome, Quiz, Today, Routine, Shelf, Week, Compatibility, Settings
 ```
 
 ---
