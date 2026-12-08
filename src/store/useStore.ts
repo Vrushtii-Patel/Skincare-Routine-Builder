@@ -11,6 +11,8 @@ import { validateImport } from '../lib/validateImport';
 
 export const CURRENT_SCHEMA_VERSION = 1;
 
+export type CloudSyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
+
 interface AuthUser {
   uid: string;
   displayName: string;
@@ -26,9 +28,14 @@ interface AppState {
   profile: Profile;
   products: Product[];
   checkIns: Record<string, CheckInRecord>;
+  cloudSyncStatus: CloudSyncStatus;
+  cloudSyncError: string | null;
+  lastCloudSyncAt: number | null;
+  cloudSyncRequest: number;
 
   // Actions
   setUser: (user: AuthUser | null) => void;
+  requestCloudSync: () => void;
   updateProfile: (profile: Partial<Profile>) => void;
   resetOnboarding: () => void;
   /** Start the no-sign-in demo: sample profile, shelf and check-ins. */
@@ -196,8 +203,14 @@ export const useStore = create<AppState>()(
       profile: DEFAULT_PROFILE,
       products: [],
       checkIns: {},
+      cloudSyncStatus: 'idle',
+      cloudSyncError: null,
+      lastCloudSyncAt: null,
+      cloudSyncRequest: 0,
 
       setUser: (user) => set({ user }),
+      requestCloudSync: () =>
+        set((state) => ({ cloudSyncRequest: state.cloudSyncRequest + 1 })),
 
       updateProfile: (updates) =>
         set((state) => ({
@@ -335,6 +348,9 @@ export const useStore = create<AppState>()(
           profile: { ...DEFAULT_PROFILE },
           products: [],
           checkIns: {},
+          cloudSyncStatus: 'idle',
+          cloudSyncError: null,
+          lastCloudSyncAt: null,
         }),
     }),
     {

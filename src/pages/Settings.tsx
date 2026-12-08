@@ -10,6 +10,10 @@ import {
   Sparkles,
   BookOpen,
   ExternalLink,
+  AlertCircle,
+  CheckCircle2,
+  Cloud,
+  CloudOff,
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { useAuth } from '../hooks/useAuth';
@@ -27,6 +31,10 @@ export const Settings: React.FC = () => {
   const clearAllData = useStore((state) => state.clearAllData);
   const loadSampleData = useStore((state) => state.loadSampleData);
   const isGuest = useStore((state) => state.isGuest);
+  const cloudSyncStatus = useStore((state) => state.cloudSyncStatus);
+  const cloudSyncError = useStore((state) => state.cloudSyncError);
+  const lastCloudSyncAt = useStore((state) => state.lastCloudSyncAt);
+  const requestCloudSync = useStore((state) => state.requestCloudSync);
   const resetLocalState = useStore((state) => state.resetLocalState);
   const { user, loading, error, loginWithGoogle, logout } = useAuth();
 
@@ -96,11 +104,72 @@ export const Settings: React.FC = () => {
       <div className="card-editorial p-6 space-y-3">
         <h3 className="font-editorial text-xl font-semibold text-cocoa-900">Account</h3>
         {user ? (
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-cocoa-700">Signed in as {user.email}</p>
-            <button type="button" onClick={logout} disabled={loading} className="btn-outline text-xs">
-              Sign out
-            </button>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-cocoa-700">Signed in as {user.email}</p>
+              <button type="button" onClick={logout} disabled={loading} className="btn-outline text-xs">
+                Sign out
+              </button>
+            </div>
+            <div
+              role={cloudSyncStatus === 'error' ? 'alert' : 'status'}
+              aria-live="polite"
+              className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl border text-xs ${
+                cloudSyncStatus === 'error'
+                  ? 'bg-rose-50 border-rose-300 text-rose-900'
+                  : cloudSyncStatus === 'offline'
+                  ? 'bg-cream-50 border-cream-300 text-cocoa-800'
+                  : cloudSyncStatus === 'synced'
+                  ? 'bg-sage-50 border-sage-200 text-sage-900'
+                  : 'bg-lavender-50 border-lavender-200 text-lavender-900'
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                {cloudSyncStatus === 'offline' ? (
+                  <CloudOff className="w-4 h-4 shrink-0 mt-0.5" />
+                ) : cloudSyncStatus === 'error' ? (
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                ) : cloudSyncStatus === 'synced' ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                ) : (
+                  <Cloud className="w-4 h-4 shrink-0 mt-0.5" />
+                )}
+                <div>
+                  <p className="font-semibold">
+                    {cloudSyncStatus === 'syncing'
+                      ? 'Syncing with Cloud...'
+                      : cloudSyncStatus === 'synced'
+                      ? 'Synced with Cloud'
+                      : cloudSyncStatus === 'offline'
+                      ? 'Offline — changes will sync when reconnected'
+                      : cloudSyncStatus === 'error'
+                      ? 'Sync failed — your changes remain saved locally'
+                      : 'Preparing cloud sync...'}
+                  </p>
+                  {cloudSyncStatus === 'error' && cloudSyncError && (
+                    <p className="mt-1 break-words">{cloudSyncError}</p>
+                  )}
+                  {cloudSyncStatus === 'synced' && lastCloudSyncAt && (
+                    <p className="mt-1">
+                      Last synced {format(new Date(lastCloudSyncAt), 'MMM d, p')}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={requestCloudSync}
+                disabled={cloudSyncStatus === 'syncing'}
+                className="btn-outline text-xs shrink-0"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>
+                  {cloudSyncStatus === 'error' || cloudSyncStatus === 'offline'
+                    ? 'Retry Sync'
+                    : 'Sync Now'}
+                </span>
+              </button>
+            </div>
           </div>
         ) : (
           <div className="space-y-3">
@@ -202,7 +271,9 @@ export const Settings: React.FC = () => {
             Data Portability & Storage
           </h3>
           <p className="text-xs text-cocoa-500">
-            Your data is stored securely in your browser's local storage. Export to backup or transfer between devices.
+            {user
+              ? 'Your data is stored in this browser and synced to your Firestore account. Offline changes remain on this device until a connection is available. Export a backup or transfer data with JSON.'
+              : "Your data is stored in this browser's local storage. Sign in to sync it with your Firestore account, or export a backup to transfer it between devices."}
           </p>
         </div>
 

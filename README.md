@@ -27,7 +27,7 @@ An evidence-informed web application and daily skincare journal designed to help
 | **Styling** | Tailwind CSS + bespoke CSS modules (`melli.css`) with custom design tokens |
 | **State Management** | Zustand with versioned `localStorage` persistence |
 | **Authentication** | Firebase Authentication (One-click Google Sign-in popup) |
-| **Cloud Synchronization** | Cloud Firestore (Real-time bidirectional document & subcollection sync) |
+| **Cloud Synchronization** | Cloud Firestore snapshot listeners and debounced bidirectional sync |
 | **Date Arithmetic** | `date-fns` |
 | **Icons** | Lucide Icons |
 | **Celebration Motion**| `canvas-confetti` |
@@ -43,7 +43,7 @@ The application is built on a **Local-First, Cloud-Synced** architecture designe
 ### 1. One-Click Google Authentication
 - Users can sign in instantly using their Google account via `signInWithPopup` (`src/services/auth.ts`).
 - User profile data (name, email, avatar) is automatically surfaced in the navigation and settings pane.
-- Signing out cleanly detaches the cloud listener while keeping the local shelf intact.
+- Signing out detaches the cloud listener; account data remains in local storage unless a different account signs in.
 
 ### 2. Bidirectional Cloud Firestore Sync
 - Handled automatically via the `useCloudSync` hook (`src/hooks/useCloudSync.ts`) and Firestore services (`src/services/db.ts`):
@@ -53,10 +53,11 @@ The application is built on a **Local-First, Cloud-Synced** architecture designe
     - `users/{uid}`: Profile data, experience level, skin concerns, and `updatedAt` server timestamp.
     - `users/{uid}/products/{productId}`: Individual skincare products with ingredient IDs, expiration dates, and custom directions.
     - `users/{uid}/checkins/{YYYY-MM-DD}`: Daily AM/PM routine check-off history and skin feel records.
-  - **Manual Trigger & Status:** Real-time sync status ("Synced with Cloud", "Syncing...", or "Cloud sync paused") with a manual "Sync Now" button and timestamp in [Settings](file:///Users/vrushti/Downloads/Skincare%20Routine%20Builder/src/pages/Settings.tsx).
+  - **Live Updates:** Firestore snapshot listeners apply remote profile, product, and check-in changes while signed in.
+  - **Manual Trigger & Status:** Settings shows syncing, synced, offline, and failed states, the last successful sync time, and a manual retry action.
 
 ### 3. Graceful Offline Fallback & Data Portability
-- **Zero Runtime Cloud Lock-in:** If `.env` credentials are not supplied or the device is offline, the entire application operates seamlessly with zero broken buttons or errors.
+- **Local-First Offline Use:** Without Firebase configuration, the app continues using browser storage. While offline, changes remain local and sync is retried when connectivity returns; failures are surfaced in Settings.
 - **JSON Import / Export:** Users can export their complete skincare shelf, routines, and check-in history to a single human-readable `.json` file at any time, or restore it on any machine.
 
 ---
