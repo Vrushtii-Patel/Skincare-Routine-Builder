@@ -105,7 +105,7 @@ export const Compatibility: React.FC = () => {
                           {conflict.kind.replace('-', ' ')}
                         </span>
                         <span className="text-[10px] text-cocoa-400">
-                          Evidence: {conflict.evidence}
+                          Evidence: {conflict.evidence === 'not-applicable' ? 'not applicable' : conflict.evidence}
                         </span>
                       </div>
 

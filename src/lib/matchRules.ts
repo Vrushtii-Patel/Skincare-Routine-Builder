@@ -121,6 +121,7 @@ export function matchProductConflicts(
   const activeProducts = products.filter((p) => !p.isArchived);
   const matchedConflicts: MatchedConflict[] = [];
   const seenPairKeys = new Set<string>();
+  const ingredientMap = new Map(data.ingredients.map((ingredient) => [ingredient.id, ingredient]));
 
   // Compare each pair of products
   for (let i = 0; i < activeProducts.length; i++) {
@@ -137,7 +138,31 @@ export function matchProductConflicts(
 
       for (const ingAId of prodA.ingredients) {
         for (const ingBId of prodB.ingredients) {
-          if (ingAId === ingBId) continue; // Same ingredient in both products handled separately if needed
+          if (ingAId === ingBId) {
+            const sortedProds = [prodA.id, prodB.id].sort();
+            const dedupKey = `duplicate-ingredient__${sortedProds.join(':')}__${ingAId}`;
+            if (seenPairKeys.has(dedupKey)) continue;
+            seenPairKeys.add(dedupKey);
+
+            const ingredientName = ingredientMap.get(ingAId)?.name || ingAId;
+            matchedConflicts.push({
+              ruleId: 'duplicate-ingredient',
+              aIngredientId: ingAId,
+              bIngredientId: ingBId,
+              productAId: sortedProds[0],
+              productBId: sortedProds[1],
+              kind: 'duplicate-ingredient',
+              severity: 'info',
+              enforcement: 'none',
+              resolutionOrder: [],
+              evidence: 'not-applicable',
+              title: 'Same ingredient in multiple products',
+              explanation: `Both products contain ${ingredientName}. This informational notice does not mean the combination is unsafe. Check product directions to avoid unintended repeated use.`,
+              tip: 'Review the labels and directions for both products.',
+              sourceIds: [],
+            });
+            continue;
+          }
 
           const rule = findRuleForIngredientPair(ingAId, ingBId, data);
           if (!rule) continue;

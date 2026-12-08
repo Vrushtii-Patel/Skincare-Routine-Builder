@@ -218,11 +218,11 @@ export interface MatchedConflict {
   bIngredientId: string;
   productAId: string;
   productBId: string;
-  kind: ConflictKind;
+  kind: ConflictKind | 'duplicate-ingredient';
   severity: ConflictSeverity;
   enforcement: ConflictEnforcement;
   resolutionOrder: ResolutionTactic[];
-  evidence: ConflictEvidence;
+  evidence: ConflictEvidence | 'not-applicable';
   title: string;
   explanation: string;
   tip: string;

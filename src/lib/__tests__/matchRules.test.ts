@@ -77,6 +77,43 @@ describe('Match Rules Compatibility Engine', () => {
     expect(findRuleForIngredientPair('vitamin-c', 'benzoyl-peroxide', data)).toBeNull();
   });
 
+  it('reports the same ingredient across products as an informational, non-danger notice', () => {
+    const productA: Product = {
+      id: 'p-niacinamide-a',
+      name: 'Niacinamide Serum',
+      type: 'serum',
+      ingredients: ['niacinamide'],
+      productForm: 'leave-on',
+      openedOn: '2026-10-01',
+      monthsValid: 12,
+      bottle: 'dropper',
+      color: '#C496A1',
+      isCombinationProduct: false,
+    };
+    const productB: Product = {
+      ...productA,
+      id: 'p-niacinamide-b',
+      name: 'Niacinamide Moisturizer',
+      type: 'moisturizer',
+    };
+
+    const conflicts = matchProductConflicts([productA, productB], data);
+
+    expect(conflicts).toHaveLength(1);
+    expect(conflicts[0]).toMatchObject({
+      ruleId: 'duplicate-ingredient',
+      aIngredientId: 'niacinamide',
+      bIngredientId: 'niacinamide',
+      productAId: 'p-niacinamide-a',
+      productBId: 'p-niacinamide-b',
+      kind: 'duplicate-ingredient',
+      severity: 'info',
+      enforcement: 'none',
+      evidence: 'not-applicable',
+    });
+    expect(conflicts[0].explanation).toMatch(/does not mean the combination is unsafe/i);
+  });
+
   it('suppresses warnings when clinician directs products together', () => {
     const prodRetinol: Product = {
       id: 'p-retinol',
