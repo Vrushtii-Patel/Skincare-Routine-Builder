@@ -282,13 +282,13 @@ export function buildWeeklyPlan(
     }
   }
 
-  // Step 3: Compute soft rule pairs between units to schedule
+  // Step 3: Compute soft rule pairs across all units, including clinician-fixed units
   const softPairs = new Map<string, ConflictRule>();
 
-  for (let i = 0; i < unitsToSchedule.length; i++) {
-    for (let j = i + 1; j < unitsToSchedule.length; j++) {
-      const uA = unitsToSchedule[i];
-      const uB = unitsToSchedule[j];
+  for (let i = 0; i < candidateUnits.length; i++) {
+    for (let j = i + 1; j < candidateUnits.length; j++) {
+      const uA = candidateUnits[i];
+      const uB = candidateUnits[j];
 
       // Check clinician-directed together suppression
       const aDirectsB = uA.product.directions?.directedTogetherWith?.includes(uB.id);
@@ -335,13 +335,23 @@ export function buildWeeklyPlan(
   for (const pairKey of sortedPairKeys) {
     const rule = softPairs.get(pairKey)!;
     const [id1, id2] = pairKey.split('::');
-    const u1 = unitsToSchedule.find((u) => u.id === id1);
-    const u2 = unitsToSchedule.find((u) => u.id === id2);
+    const u1 = candidateUnits.find((u) => u.id === id1);
+    const u2 = candidateUnits.find((u) => u.id === id2);
 
     if (!u1 || !u2) continue;
 
     if (rule.resolutionOrder && rule.resolutionOrder[0] === 'time-of-day') {
-      if (u1.time === 'any' && (u2.time === 'AM' || u2.time === 'PM')) {
+      const fixedUnit = u1.isFixed ? u1 : u2.isFixed ? u2 : null;
+      if (fixedUnit) {
+        const otherUnit = fixedUnit === u1 ? u2 : u1;
+        if (otherUnit.isFixed || otherUnit.time !== 'any') continue;
+
+        const fixedTime = fixedUnit.time === 'AM' ? 'AM' : 'PM';
+        otherUnit.time = fixedTime === 'PM' ? 'AM' : 'PM';
+        explanations.push(
+          `${otherUnit.product.name} moved to ${otherUnit.time === 'AM' ? 'morning' : 'evening'} (separated from ${fixedUnit.product.name} by time of day, rule ${rule.id}).`
+        );
+      } else if (u1.time === 'any' && (u2.time === 'AM' || u2.time === 'PM')) {
         u1.time = u2.time === 'PM' ? 'AM' : 'PM';
         explanations.push(
           `${u1.product.name} moved to ${u1.time === 'AM' ? 'morning' : 'evening'} (separated from ${u2.product.name} by time of day, rule ${rule.id}).`

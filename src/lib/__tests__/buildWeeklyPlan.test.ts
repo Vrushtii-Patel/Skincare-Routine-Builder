@@ -317,6 +317,60 @@ describe('Scheduling Engine Suite (buildWeeklyPlan)', () => {
     expect(plan.grid.PM.thu).toEqual([]);
   });
 
+  it('resolves a soft conflict against clinician fixed days without changing those days', () => {
+    const shelf: Product[] = [
+      {
+        id: 'p-benzoyl-peroxide',
+        name: 'Benzoyl Peroxide',
+        type: 'treatment',
+        ingredients: ['benzoyl-peroxide'],
+        productForm: 'leave-on',
+        openedOn: '2026-10-01',
+        monthsValid: 6,
+        bottle: 'tube',
+        color: '#919D85',
+        isCombinationProduct: false,
+      },
+      {
+        id: 'p-fixed-tretinoin',
+        name: 'Clinician-Directed Tretinoin',
+        type: 'treatment',
+        ingredients: ['tretinoin'],
+        productForm: 'leave-on',
+        openedOn: '2026-10-01',
+        monthsValid: 6,
+        bottle: 'tube',
+        color: '#C496A1',
+        isCombinationProduct: false,
+        directions: {
+          source: 'clinician',
+          time: 'PM',
+          fixedDays: ['mon', 'wed'],
+        },
+      },
+    ];
+    const profile: Profile = {
+      skinType: 'normal',
+      concerns: [],
+      sensitive: false,
+      excludedIngredients: [],
+      isOnboarded: true,
+    };
+
+    const plan = buildWeeklyPlan(shelf, profile, data);
+    const fixedDays = Object.entries(plan.grid.PM)
+      .filter(([, productIds]) => productIds.includes('p-fixed-tretinoin'))
+      .map(([day]) => day);
+
+    expect(fixedDays).toEqual(['mon', 'wed']);
+    expect(plan.explanations).toContain(
+      'Benzoyl Peroxide moved to morning (separated from Clinician-Directed Tretinoin by time of day, rule c02).'
+    );
+    expect(
+      Object.values(plan.grid.AM).some((productIds) => productIds.includes('p-benzoyl-peroxide'))
+    ).toBe(true);
+  });
+
   it('multi-active product uses the lowest applicable nights among its scheduled ingredients', () => {
     // Product contains glycolic-acid (normalNights: 2) and benzoyl-peroxide (normalNights: 4)
     const multiActiveProduct: Product[] = [

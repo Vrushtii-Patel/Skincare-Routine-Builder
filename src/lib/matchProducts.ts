@@ -18,7 +18,10 @@ export function buildDailyRoutineSlots(
   weekPlan: WeekPlan,
   currentDay: Day
 ): RoutineSteps {
-  const activeProducts = products.filter((p) => !p.isArchived);
+  const unavailableProductIds = new Set(weekPlan.decisions.map((decision) => decision.productId));
+  const activeProducts = products.filter(
+    (p) => !p.isArchived && !unavailableProductIds.has(p.id)
+  );
 
   // Active product IDs scheduled for this day
   const amActiveIds = new Set([
