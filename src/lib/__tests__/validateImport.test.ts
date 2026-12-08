@@ -35,6 +35,41 @@ describe('validateProduct', () => {
         const p = validateProduct({ ...goodProduct, bottle: 'barrel', monthsValid: -3, openedOn: 'yesterday' });
         expect(p).toMatchObject({ bottle: 'jar', monthsValid: 12, openedOn: '' });
     });
+
+    it('accepts valid nested direction fields', () => {
+        const p = validateProduct({
+            ...goodProduct,
+            directions: {
+                source: 'clinician',
+                nightsPerWeek: 2,
+                fixedDays: ['mon', 'thu'],
+                time: 'PM',
+                directedTogetherWith: ['p2'],
+            },
+        });
+
+        expect(p?.directions).toEqual({
+            source: 'clinician',
+            nightsPerWeek: 2,
+            fixedDays: ['mon', 'thu'],
+            time: 'PM',
+            directedTogetherWith: ['p2'],
+        });
+    });
+
+    it.each([
+        ['invalid source', { source: 'prescriber' }],
+        ['negative frequency', { source: 'label', nightsPerWeek: -1 }],
+        ['frequency above seven', { source: 'label', nightsPerWeek: 8 }],
+        ['fractional frequency', { source: 'label', nightsPerWeek: 1.5 }],
+        ['invalid fixed weekday', { source: 'clinician', fixedDays: ['monday'] }],
+        ['duplicate fixed weekdays', { source: 'clinician', fixedDays: ['mon', 'mon'] }],
+        ['fixed days without clinician source', { source: 'label', fixedDays: ['mon'] }],
+        ['invalid time', { source: 'label', time: 'night' }],
+        ['invalid directed-together list', { source: 'clinician', directedTogetherWith: [1] }],
+    ])('rejects product with %s directions', (_label, directions) => {
+        expect(validateProduct({ ...goodProduct, directions })).toBeNull();
+    });
 });
 
 describe('validateImport', () => {
@@ -48,6 +83,19 @@ describe('validateImport', () => {
         const r = validateImport({ products: [goodProduct, {}, goodProduct, null] });
         expect(r?.products).toHaveLength(1);
         expect(r?.skippedProducts).toBe(3);
+    });
+
+    it('skips products with invalid scheduling directions', () => {
+        const r = validateImport({
+            products: [
+                goodProduct,
+                { ...goodProduct, id: 'p2', directions: { source: 'clinician', fixedDays: ['funday'] } },
+            ],
+        });
+
+        expect(r?.products).toHaveLength(1);
+        expect(r?.products?.[0].id).toBe('p1');
+        expect(r?.skippedProducts).toBe(1);
     });
 
     it('ignores check-ins that are arrays or have non-date keys', () => {

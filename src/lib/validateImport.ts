@@ -10,7 +10,10 @@
 import type {
     BottleShape,
     CheckInRecord,
+    Day,
+    DirectionSource,
     Product,
+    ProductDirections,
     ProductForm,
     ProductType,
     Profile,
@@ -41,6 +44,8 @@ const SKIN_TYPES: SkinType[] = ['normal', 'dry', 'oily', 'combination'];
 const REACTIVITY: SkinReactivity[] = ['rarely', 'sometimes', 'easily'];
 const EXPERIENCE = ['beginner', 'intermediate', 'experienced'] as const;
 const SKIN_FEELS = ['great', 'good', 'neutral', 'tight', 'irritated'] as const;
+const DIRECTION_SOURCES: DirectionSource[] = ['default', 'label', 'clinician'];
+const DAYS: Day[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -51,6 +56,54 @@ const isOneOf = <T extends string>(list: readonly T[], v: unknown): v is T =>
 
 const isStringArray = (v: unknown): v is string[] =>
     Array.isArray(v) && v.every((x) => typeof x === 'string');
+
+function validateProductDirections(raw: unknown): ProductDirections | null {
+    if (!isRecord(raw) || !isOneOf(DIRECTION_SOURCES, raw.source)) return null;
+
+    const directions: ProductDirections = { source: raw.source };
+
+    if (raw.nightsPerWeek !== undefined) {
+        if (
+            typeof raw.nightsPerWeek !== 'number' ||
+            !Number.isInteger(raw.nightsPerWeek) ||
+            raw.nightsPerWeek < 1 ||
+            raw.nightsPerWeek > 7
+        ) {
+            return null;
+        }
+        directions.nightsPerWeek = raw.nightsPerWeek;
+    }
+
+    if (raw.fixedDays !== undefined) {
+        if (
+            !Array.isArray(raw.fixedDays) ||
+            !raw.fixedDays.every((day) => isOneOf(DAYS, day)) ||
+            new Set(raw.fixedDays).size !== raw.fixedDays.length ||
+            (raw.fixedDays.length > 0 && raw.source !== 'clinician')
+        ) {
+            return null;
+        }
+        directions.fixedDays = raw.fixedDays;
+    }
+
+    if (raw.time !== undefined) {
+        if (raw.time !== 'AM' && raw.time !== 'PM') return null;
+        directions.time = raw.time;
+    }
+
+    if (raw.directedTogetherWith !== undefined) {
+        if (
+            !isStringArray(raw.directedTogetherWith) ||
+            raw.directedTogetherWith.some((id) => !id.trim()) ||
+            new Set(raw.directedTogetherWith).size !== raw.directedTogetherWith.length
+        ) {
+            return null;
+        }
+        directions.directedTogetherWith = raw.directedTogetherWith;
+    }
+
+    return directions;
+}
 
 export function validateProduct(raw: unknown): Product | null {
     if (!isRecord(raw)) return null;
@@ -80,8 +133,10 @@ export function validateProduct(raw: unknown): Product | null {
         isCombinationProduct: raw.isCombinationProduct === true,
     };
 
-    if (isRecord(raw.directions) && typeof raw.directions.source === 'string') {
-        product.directions = raw.directions as unknown as Product['directions'];
+    if (raw.directions !== undefined) {
+        const directions = validateProductDirections(raw.directions);
+        if (!directions) return null;
+        product.directions = directions;
     }
     if (typeof raw.notes === 'string') product.notes = raw.notes;
     if (typeof raw.isArchived === 'boolean') product.isArchived = raw.isArchived;
