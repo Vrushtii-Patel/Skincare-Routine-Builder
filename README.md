@@ -1,4 +1,4 @@
-# 🌸 Skincare Routine Builder
+# Skincare Routine Builder
 
 An editorial, evidence-informed web application and daily skincare journal designed to help users organize their skincare shelf, understand ingredient interactions, build morning and evening routines, and generate a deterministic 7-day schedule for strong active ingredients.
 
