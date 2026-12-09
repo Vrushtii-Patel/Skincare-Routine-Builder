@@ -417,6 +417,53 @@ describe('Scheduling Engine Suite (buildWeeklyPlan)', () => {
     ).toBe(true);
   });
 
+  it('identifies both products when a soft conflict remains in the same scheduled slot', () => {
+    const shelf: Product[] = [
+      {
+        id: 'p-retinol',
+        name: 'Retinol Serum',
+        type: 'serum',
+        ingredients: ['retinol'],
+        productForm: 'leave-on',
+        openedOn: '2026-10-01',
+        monthsValid: 6,
+        bottle: 'dropper',
+        color: '#C496A1',
+        isCombinationProduct: false,
+        directions: { source: 'clinician', time: 'PM', nightsPerWeek: 4 },
+      },
+      {
+        id: 'p-glycolic',
+        name: 'Glycolic Toner',
+        type: 'toner',
+        ingredients: ['glycolic-acid'],
+        productForm: 'leave-on',
+        openedOn: '2026-10-01',
+        monthsValid: 6,
+        bottle: 'tube',
+        color: '#919D85',
+        isCombinationProduct: false,
+        directions: { source: 'clinician', time: 'PM', nightsPerWeek: 4 },
+      },
+    ];
+    const profile: Profile = {
+      skinType: 'normal',
+      concerns: [],
+      sensitive: false,
+      excludedIngredients: [],
+      isOnboarded: true,
+    };
+
+    const plan = buildWeeklyPlan(shelf, profile, data);
+
+    expect(plan.warnings.some(
+      (warning) =>
+        warning.code === 'UNRESOLVED_SOFT_PENALTY' &&
+        warning.productIds.includes('p-retinol') &&
+        warning.productIds.includes('p-glycolic')
+    )).toBe(true);
+  });
+
   it('multi-active product uses the lowest applicable nights among its scheduled ingredients', () => {
     // Product contains glycolic-acid (normalNights: 2) and benzoyl-peroxide (normalNights: 4)
     const multiActiveProduct: Product[] = [

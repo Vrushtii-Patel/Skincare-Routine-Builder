@@ -29,6 +29,7 @@ import { ProductVisual } from '../components/skincare/ProductVisual';
 import {
   IrritationGuidanceNotice,
   PregnancyProfilePlanAdvisory,
+  RoutineRetinoidAdvisory,
 } from '../components/safety/SafetyNotices';
 import { CheckInRecord } from '../types';
 
@@ -44,6 +45,10 @@ export const Today: React.FC = () => {
   const { currentStreak, isTodayAmComplete, isTodayPmComplete } = useStreak(todayDate);
   const { plan } = useWeeklyPlan();
   const refData = useMemo(() => loadReferenceData(), []);
+  const retinoidIngredientIds = useMemo(
+    () => new Set(refData.ingredients.filter((ingredient) => ingredient.tags.includes('retinoid')).map((ingredient) => ingredient.id)),
+    [refData]
+  );
 
   const todayRecord = checkIns[todayDate] || { am: false, pm: false };
   const [selectedFeel, setSelectedFeel] = useState<CheckInRecord['skinFeel']>(
@@ -135,7 +140,28 @@ export const Today: React.FC = () => {
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="flex-1">
             <span className="font-semibold block mb-0.5">Plan requires your decision</span>
-            <p>{plan.decisions[0]?.reason}</p>
+            <div className="space-y-2 mt-1">
+              {plan.decisions.map((decision) => {
+                const product = products.find((candidate) => candidate.id === decision.productId);
+                return (
+                  <div key={`${decision.code}-${decision.productId}`}>
+                    <p>
+                      <strong>{product?.name ?? 'Product'}:</strong> {decision.reason}
+                    </p>
+                    {product && (
+                      <Link
+                        to={`/shelf?edit=${encodeURIComponent(product.id)}`}
+                        className="underline font-semibold mt-0.5 inline-block text-rose-800"
+                      >
+                        {decision.code === 'NEEDS_CLINICIAN_DIRECTIONS'
+                          ? 'Edit product directions'
+                          : 'Review product on shelf'}
+                      </Link>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
             <Link to="/week" className="underline font-semibold mt-1 inline-block text-rose-800">
               Review Week Plan →
             </Link>
@@ -212,6 +238,10 @@ export const Today: React.FC = () => {
                             ? `Suggested: ${topPick.catalogProduct.name}`
                             : item.guidance}
                         </p>
+                        {profile.pregnancyOrNursing &&
+                          item.product?.ingredients.some((id) => retinoidIngredientIds.has(id)) && (
+                            <RoutineRetinoidAdvisory productName={item.product.name} />
+                          )}
                       </div>
                     </div>
 
@@ -331,6 +361,10 @@ export const Today: React.FC = () => {
                             ? `Suggested: ${topPick.catalogProduct.name}`
                             : item.guidance}
                         </p>
+                        {profile.pregnancyOrNursing &&
+                          item.product?.ingredients.some((id) => retinoidIngredientIds.has(id)) && (
+                            <RoutineRetinoidAdvisory productName={item.product.name} />
+                          )}
                       </div>
                     </div>
 

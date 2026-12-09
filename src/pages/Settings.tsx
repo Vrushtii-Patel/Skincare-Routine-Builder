@@ -29,7 +29,6 @@ export const Settings: React.FC = () => {
   const exportData = useStore((state) => state.exportData);
   const importData = useStore((state) => state.importData);
   const clearAllData = useStore((state) => state.clearAllData);
-  const loadSampleData = useStore((state) => state.loadSampleData);
   const isGuest = useStore((state) => state.isGuest);
   const cloudSyncStatus = useStore((state) => state.cloudSyncStatus);
   const cloudSyncError = useStore((state) => state.cloudSyncError);
@@ -43,9 +42,17 @@ export const Settings: React.FC = () => {
     profile.skinReactivity || (profile.sensitive ? 'sometimes' : 'rarely')
   );
   const [isClearModalOpen, setIsClearModalOpen] = useState(false);
+  const [isSampleResetModalOpen, setIsSampleResetModalOpen] = useState(false);
   const [importStatus, setImportStatus] = useState<{ success: boolean; message: string } | null>(null);
 
   const refData = loadReferenceData();
+  const canLoadSampleData = isGuest && !user;
+
+  const handleLoadSampleData = () => {
+    const state = useStore.getState();
+    if (state.isGuest && !state.user) state.loadSampleData();
+    setIsSampleResetModalOpen(false);
+  };
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -309,14 +316,16 @@ export const Settings: React.FC = () => {
             />
           </label>
 
-          <button
-            type="button"
-            onClick={loadSampleData}
-            className="btn-ghost text-xs text-cocoa-600"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-            <span>Reset with Sample Shelf</span>
-          </button>
+          {canLoadSampleData && (
+            <button
+              type="button"
+              onClick={() => setIsSampleResetModalOpen(true)}
+              className="btn-ghost text-xs text-cocoa-600"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-rose-500" />
+              <span>Reset with Sample Shelf</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -401,6 +410,37 @@ export const Settings: React.FC = () => {
               className="btn-primary text-xs bg-rose-600 hover:bg-rose-700"
             >
               Yes, Reset Everything
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Sample Shelf Confirmation Modal */}
+      <Modal
+        isOpen={isSampleResetModalOpen && canLoadSampleData}
+        onClose={() => setIsSampleResetModalOpen(false)}
+        title="Replace Data with Sample Shelf"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-cocoa-600 leading-relaxed">
+            This will replace your current profile, product shelf, and check-in history with the
+            sample data. This action is only available in demo mode.
+          </p>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsSampleResetModalOpen(false)}
+              className="btn-ghost text-xs"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleLoadSampleData}
+              className="btn-primary text-xs"
+            >
+              Replace with Sample Shelf
             </button>
           </div>
         </div>

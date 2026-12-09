@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Calendar as CalendarIcon,
   AlertCircle,
@@ -8,6 +9,8 @@ import {
   Moon,
   Sparkles,
   ShieldAlert,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { useWeeklyPlan } from '../hooks/useWeeklyPlan';
 import { useToday, getDayOfWeek } from '../hooks/useToday';
@@ -20,6 +23,7 @@ import { Modal } from '../components/ui/Modal';
 import {
   DefaultsDisclosureNotice,
   PregnancyProfilePlanAdvisory,
+  RoutineRetinoidAdvisory,
 } from '../components/safety/SafetyNotices';
 
 const DAY_LABELS: Record<Day, { short: string; full: string }> = {
@@ -40,16 +44,59 @@ export const Week: React.FC = () => {
   const todayDate = useToday();
   // Open on today's weekday (the user can still pick any other day)
   const [selectedDay, setSelectedDay] = useState<Day>(() => getDayOfWeek(todayDate));
+  const [expandedDay, setExpandedDay] = useState<Day | null>(null);
   const [inspectProductId, setInspectProductId] = useState<string | null>(null);
 
-  const ingredientNameMap = useMemo(() => {
+  const ingredientMap = useMemo(() => {
     const refData = loadReferenceData();
-    return new Map(refData.ingredients.map((i) => [i.id, i.name]));
+    return new Map(refData.ingredients.map((ingredient) => [ingredient.id, ingredient]));
   }, []);
 
   const productMap = new Map(products.map((p) => [p.id, p]));
 
   const inspectedProduct = inspectProductId ? productMap.get(inspectProductId) : null;
+  const hasBasicSteps =
+    plan.everyRoutine.AM.length > 0 || plan.everyRoutine.PM.length > 0;
+  const hasRetinoid = (productId: string) =>
+    productMap
+      .get(productId)
+      ?.ingredients.some((ingredientId) =>
+        ingredientMap.get(ingredientId)?.tags.includes('retinoid')
+      ) ?? false;
+
+  const toggleDayRoutine = (day: Day) => {
+    setExpandedDay((current) => (current === day ? null : day));
+  };
+
+  const renderBasicSteps = (productIds: string[], period: 'AM' | 'PM') => {
+    const basicProducts = productIds
+      .map((id) => productMap.get(id))
+      .filter((product) => product !== undefined);
+    const colors =
+      period === 'AM'
+        ? 'bg-rose-50/80 border-rose-200/80 hover:bg-rose-100/80'
+        : 'bg-lavender-50/90 border-lavender-200 hover:bg-lavender-100';
+
+    return basicProducts.length > 0 ? (
+      <div className="space-y-1" aria-label={`${period} basic routine steps`}>
+        {basicProducts.map((product) => (
+          <button
+            key={product.id}
+            type="button"
+            onClick={() => setInspectProductId(product.id)}
+            className={`w-full text-left p-2 rounded-xl border transition-all text-[11px] text-cocoa-900 block ${colors}`}
+          >
+            <span className="font-semibold block">{product.name}</span>
+            <span className={`text-[10px] capitalize ${period === 'AM' ? 'text-rose-700' : 'text-lavender-700'}`}>
+              {product.type}
+            </span>
+          </button>
+        ))}
+      </div>
+    ) : (
+      <p className="text-[11px] text-cocoa-400 italic">No basic products in your shelf.</p>
+    );
+  };
 
   return (
     <div className="space-y-8 animate-fade-in max-w-7xl mx-auto">
@@ -98,12 +145,23 @@ export const Week: React.FC = () => {
             <span>Scheduling Diagnostics ({plan.warnings.length}):</span>
           </span>
           <div className="space-y-1.5">
-            {plan.warnings.map((w, idx) => (
-              <p key={idx} className="text-xs text-cocoa-700 leading-relaxed pl-5 relative">
-                <span className="absolute left-1.5 top-1.5 w-1.5 h-1.5 rounded-full bg-rose-400" />
-                {w.message}
-              </p>
-            ))}
+            {plan.warnings.map((w, idx) => {
+              const affectedProducts = w.productIds
+                .map((id) => productMap.get(id))
+                .filter((product) => product !== undefined);
+              return (
+                <div key={`${w.code}-${idx}`} className="text-xs text-cocoa-700 leading-relaxed pl-5 relative">
+                  <span className="absolute left-1.5 top-1.5 w-1.5 h-1.5 rounded-full bg-rose-400" />
+                  <p>{w.message}</p>
+                  {affectedProducts.length > 0 && (
+                    <p className="mt-1 text-[11px] text-cocoa-600">
+                      Involved products: {affectedProducts.map((product) => product.name).join(' and ')}.
+                    </p>
+                  )}
+                  {w.tip && <p className="mt-1 text-[11px] text-cocoa-600">Tip: {w.tip}</p>}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -116,8 +174,10 @@ export const Week: React.FC = () => {
             <span>Action Required:</span>
           </span>
           {plan.decisions.map((d, idx) => (
-            <div key={idx} className="text-xs text-rose-800 pl-5 space-y-1">
-              <p className="font-semibold">{d.reason}</p>
+            <div key={`${d.code}-${d.productId}-${idx}`} className="text-xs text-rose-800 pl-5 space-y-1">
+              <p className="font-semibold">
+                {productMap.get(d.productId)?.name ?? 'Product'}: {d.reason}
+              </p>
               <div className="flex gap-2">
                 {d.resolutionOptions.map((opt, oIdx) => (
                   <span key={oIdx} className="badge-cream text-[10px]">
@@ -125,6 +185,16 @@ export const Week: React.FC = () => {
                   </span>
                 ))}
               </div>
+              {productMap.has(d.productId) && (
+                <Link
+                  to={`/shelf?edit=${encodeURIComponent(d.productId)}`}
+                  className="inline-flex items-center gap-1 mt-1 underline font-semibold text-rose-900 hover:text-rose-700"
+                >
+                  {d.code === 'NEEDS_CLINICIAN_DIRECTIONS'
+                    ? 'Edit product directions'
+                    : 'Review product on shelf'}
+                </Link>
+              )}
             </div>
           ))}
         </div>
@@ -136,8 +206,32 @@ export const Week: React.FC = () => {
           {/* Header row: Day Names */}
           <div className="grid grid-cols-7 border-b border-cream-200 bg-cream-50/70 text-center">
             {DAYS_OF_WEEK.map((d) => (
-              <div key={d} className="p-3.5 font-editorial text-sm font-semibold text-cocoa-900 border-r border-cream-100 last:border-r-0">
+              <div
+                key={d}
+                className="p-3.5 flex flex-col items-center gap-1 font-editorial text-sm font-semibold text-cocoa-900 border-r border-cream-100 last:border-r-0"
+              >
                 <span>{DAY_LABELS[d].full}</span>
+                {hasBasicSteps && (
+                  <button
+                    type="button"
+                    onClick={() => toggleDayRoutine(d)}
+                    aria-expanded={expandedDay === d}
+                    aria-label={`${expandedDay === d ? 'Hide' : 'Show'} ${DAY_LABELS[d].full}'s full routine`}
+                    className="inline-flex items-center gap-1 text-[10px] font-medium text-cocoa-500 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-400 rounded"
+                  >
+                    {expandedDay === d ? (
+                      <>
+                        <ChevronUp className="w-3 h-3" />
+                        <span>Hide steps</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="w-3 h-3" />
+                        <span>Show steps</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -147,6 +241,7 @@ export const Week: React.FC = () => {
             {DAYS_OF_WEEK.map((d) => {
               const actives = plan.grid.AM[d] || [];
               const every = plan.everyRoutine.AM || [];
+              const isExpanded = expandedDay === d;
               return (
                 <div key={d} className="p-3 border-r border-cream-100 last:border-r-0 min-h-[140px] flex flex-col justify-between bg-white/40">
                   <div className="space-y-1.5">
@@ -164,22 +259,33 @@ export const Week: React.FC = () => {
                         const prod = productMap.get(pId);
                         if (!prod) return null;
                         return (
-                          <button
-                            key={pId}
-                            type="button"
-                            onClick={() => setInspectProductId(pId)}
-                            className="w-full text-left p-2 rounded-xl bg-rose-50/80 border border-rose-200/80 hover:bg-rose-100/80 transition-all text-[11px] text-cocoa-900 block"
-                          >
-                            <span className="font-semibold block truncate">{prod.name}</span>
-                            <span className="text-[10px] text-rose-700 capitalize">{prod.type}</span>
-                          </button>
+                          <div key={pId} className="space-y-1">
+                            <button
+                              type="button"
+                              onClick={() => setInspectProductId(pId)}
+                              className="w-full text-left p-2 rounded-xl bg-rose-50/80 border border-rose-200/80 hover:bg-rose-100/80 transition-all text-[11px] text-cocoa-900 block"
+                            >
+                              <span className="font-semibold block truncate">{prod.name}</span>
+                              <span className="text-[10px] text-rose-700 capitalize">{prod.type}</span>
+                            </button>
+                            {profile.pregnancyOrNursing && hasRetinoid(pId) && (
+                              <RoutineRetinoidAdvisory productName={prod.name} />
+                            )}
+                          </div>
                         );
                       })
                     )}
                   </div>
-                  <span className="text-[10px] text-cocoa-400 block pt-1">
-                    +{every.length} basic step(s)
-                  </span>
+                  {isExpanded ? (
+                    <div className="pt-2 space-y-1">
+                      <span className="text-[10px] font-semibold text-cocoa-500 block">Basic steps</span>
+                      {renderBasicSteps(every, 'AM')}
+                    </div>
+                  ) : (
+                    <span className="text-[10px] text-cocoa-400 block pt-1">
+                      +{every.length} basic step(s)
+                    </span>
+                  )}
                 </div>
               );
             })}
@@ -191,6 +297,7 @@ export const Week: React.FC = () => {
               const actives = plan.grid.PM[d] || [];
               const every = plan.everyRoutine.PM || [];
               const isRestNight = actives.length === 0;
+              const isExpanded = expandedDay === d;
 
               return (
                 <div
@@ -223,22 +330,33 @@ export const Week: React.FC = () => {
                         const prod = productMap.get(pId);
                         if (!prod) return null;
                         return (
-                          <button
-                            key={pId}
-                            type="button"
-                            onClick={() => setInspectProductId(pId)}
-                            className="w-full text-left p-2 rounded-xl bg-lavender-50/90 border border-lavender-200 hover:bg-lavender-100 transition-all text-[11px] text-cocoa-900 block"
-                          >
-                            <span className="font-semibold block truncate">{prod.name}</span>
-                            <span className="text-[10px] text-lavender-700 capitalize">{prod.type}</span>
-                          </button>
+                            <div key={pId} className="space-y-1">
+                              <button
+                                type="button"
+                                onClick={() => setInspectProductId(pId)}
+                                className="w-full text-left p-2 rounded-xl bg-lavender-50/90 border border-lavender-200 hover:bg-lavender-100 transition-all text-[11px] text-cocoa-900 block"
+                              >
+                                <span className="font-semibold block truncate">{prod.name}</span>
+                                <span className="text-[10px] text-lavender-700 capitalize">{prod.type}</span>
+                              </button>
+                              {profile.pregnancyOrNursing && hasRetinoid(pId) && (
+                                <RoutineRetinoidAdvisory productName={prod.name} />
+                              )}
+                            </div>
                         );
                       })
                     )}
                   </div>
-                  <span className="text-[10px] text-cocoa-400 block pt-1">
-                    +{every.length} basic step(s)
-                  </span>
+                  {isExpanded ? (
+                    <div className="pt-2 space-y-1">
+                      <span className="text-[10px] font-semibold text-cocoa-500 block">Basic steps</span>
+                      {renderBasicSteps(every, 'PM')}
+                    </div>
+                  ) : (
+                    <span className="text-[10px] text-cocoa-400 block pt-1">
+                      +{every.length} basic step(s)
+                    </span>
+                  )}
                 </div>
               );
             })}
@@ -267,12 +385,32 @@ export const Week: React.FC = () => {
 
         {/* Selected Day View Card */}
         <div className="card-editorial p-5 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-cream-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cream-200">
             <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
               {DAY_LABELS[selectedDay].full}
             </h3>
             {plan.grid.PM[selectedDay].length === 0 && (
               <span className="badge-sage">Rest Night</span>
+            )}
+            {hasBasicSteps && (
+              <button
+                type="button"
+                onClick={() => toggleDayRoutine(selectedDay)}
+                aria-expanded={expandedDay === selectedDay}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-cocoa-600 hover:text-rose-700"
+              >
+                {expandedDay === selectedDay ? (
+                  <>
+                    <ChevronUp className="w-3.5 h-3.5" />
+                    <span>Hide full routine</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="w-3.5 h-3.5" />
+                    <span>Show full routine</span>
+                  </>
+                )}
+              </button>
             )}
           </div>
 
@@ -288,12 +426,23 @@ export const Week: React.FC = () => {
               plan.grid.AM[selectedDay].map((pId) => {
                 const prod = productMap.get(pId);
                 return (
-                  <div key={pId} className="p-2.5 rounded-xl bg-white border border-rose-200 text-xs">
-                    <span className="font-semibold block text-cocoa-900">{prod?.name}</span>
-                    <span className="text-[10px] text-cocoa-500 capitalize">{prod?.type}</span>
+                  <div key={pId} className="space-y-1.5">
+                    <div className="p-2.5 rounded-xl bg-white border border-rose-200 text-xs">
+                      <span className="font-semibold block text-cocoa-900">{prod?.name}</span>
+                      <span className="text-[10px] text-cocoa-500 capitalize">{prod?.type}</span>
+                    </div>
+                    {profile.pregnancyOrNursing && hasRetinoid(pId) && prod && (
+                      <RoutineRetinoidAdvisory productName={prod.name} />
+                    )}
                   </div>
                 );
               })
+            )}
+            {expandedDay === selectedDay && (
+              <div className="pt-2 border-t border-cream-200 space-y-1.5">
+                <span className="text-[11px] font-semibold text-cocoa-600">Basic steps</span>
+                {renderBasicSteps(plan.everyRoutine.AM, 'AM')}
+              </div>
             )}
           </div>
 
@@ -311,12 +460,23 @@ export const Week: React.FC = () => {
               plan.grid.PM[selectedDay].map((pId) => {
                 const prod = productMap.get(pId);
                 return (
-                  <div key={pId} className="p-2.5 rounded-xl bg-white border border-lavender-200 text-xs">
-                    <span className="font-semibold block text-cocoa-900">{prod?.name}</span>
-                    <span className="text-[10px] text-cocoa-500 capitalize">{prod?.type}</span>
+                  <div key={pId} className="space-y-1.5">
+                    <div className="p-2.5 rounded-xl bg-white border border-lavender-200 text-xs">
+                      <span className="font-semibold block text-cocoa-900">{prod?.name}</span>
+                      <span className="text-[10px] text-cocoa-500 capitalize">{prod?.type}</span>
+                    </div>
+                    {profile.pregnancyOrNursing && hasRetinoid(pId) && prod && (
+                      <RoutineRetinoidAdvisory productName={prod.name} />
+                    )}
                   </div>
                 );
               })
+            )}
+            {expandedDay === selectedDay && (
+              <div className="pt-2 border-t border-cream-200 space-y-1.5">
+                <span className="text-[11px] font-semibold text-cocoa-600">Basic steps</span>
+                {renderBasicSteps(plan.everyRoutine.PM, 'PM')}
+              </div>
             )}
           </div>
         </div>
@@ -384,7 +544,7 @@ export const Week: React.FC = () => {
               <div className="flex flex-wrap gap-1.5">
                 {inspectedProduct.ingredients.map((ing) => (
                   <span key={ing} className="badge-cream text-xs">
-                    {ingredientNameMap.get(ing) || ing}
+                    {ingredientMap.get(ing)?.name || ing}
                   </span>
                 ))}
               </div>

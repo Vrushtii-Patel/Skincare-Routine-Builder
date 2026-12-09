@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Search,
@@ -40,6 +41,7 @@ const PRICE_LABELS: Record<CatalogProduct['priceTier'], string> = {
 };
 
 export const Shelf: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const profile = useStore((state) => state.profile);
   const products = useStore((state) => state.products);
   const addProduct = useStore((state) => state.addProduct);
@@ -47,6 +49,8 @@ export const Shelf: React.FC = () => {
   const deleteProduct = useStore((state) => state.deleteProduct);
   const toggleArchiveProduct = useStore((state) => state.toggleArchiveProduct);
   const loadSampleData = useStore((state) => state.loadSampleData);
+  const isGuest = useStore((state) => state.isGuest);
+  const user = useStore((state) => state.user);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -55,6 +59,7 @@ export const Shelf: React.FC = () => {
   const [showAllRecs, setShowAllRecs] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSampleShelfModalOpen, setIsSampleShelfModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProductId, setDeletingProductId] = useState<string | null>(null);
 
@@ -86,6 +91,12 @@ export const Shelf: React.FC = () => {
     starterPicks.forEach((rec) => {
       addProduct(catalogProductToNewProduct(rec.catalogProduct, todayStr));
     });
+  };
+
+  const handleLoadSampleShelf = () => {
+    const state = useStore.getState();
+    if (state.isGuest && !state.user) loadSampleData();
+    setIsSampleShelfModalOpen(false);
   };
 
   const categories: { id: string; label: string }[] = [
@@ -124,6 +135,18 @@ export const Shelf: React.FC = () => {
     setEditingProduct(prod);
     setIsModalOpen(true);
   };
+
+  useEffect(() => {
+    const productId = searchParams.get('edit');
+    if (!productId) return;
+    const product = products.find((candidate) => candidate.id === productId);
+    if (!product) return;
+
+    handleEdit(product);
+    const remainingParams = new URLSearchParams(searchParams);
+    remainingParams.delete('edit');
+    setSearchParams(remainingParams, { replace: true });
+  }, [products, searchParams, setSearchParams]);
 
   const handleSaveProduct = (prodData: Omit<Product, 'id'>) => {
     if (editingProduct) {
@@ -256,14 +279,16 @@ export const Shelf: React.FC = () => {
               <Plus className="w-3.5 h-3.5" />
               <span>Add Custom Product</span>
             </button>
-            <button
-              type="button"
-              onClick={loadSampleData}
-              className="btn-ghost text-xs w-full sm:w-auto text-cocoa-500"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-              <span>Load Sample Shelf</span>
-            </button>
+            {isGuest && !user && (
+              <button
+                type="button"
+                onClick={() => setIsSampleShelfModalOpen(true)}
+                className="btn-ghost text-xs w-full sm:w-auto text-cocoa-500"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-rose-500" />
+                <span>Load Sample Shelf</span>
+              </button>
+            )}
           </div>
         </div>
       ) : (
@@ -631,6 +656,37 @@ export const Shelf: React.FC = () => {
               className="btn-primary text-xs bg-rose-600 hover:bg-rose-700"
             >
               Yes, Remove
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Sample Shelf Confirmation Dialog */}
+      <Modal
+        isOpen={isSampleShelfModalOpen && isGuest && !user}
+        onClose={() => setIsSampleShelfModalOpen(false)}
+        title="Replace Data with Sample Shelf"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-cocoa-600 leading-relaxed">
+            This will replace your current profile, product shelf, and check-in history with the
+            sample data. This action is only available in demo mode.
+          </p>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsSampleShelfModalOpen(false)}
+              className="btn-ghost text-xs"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleLoadSampleShelf}
+              className="btn-primary text-xs"
+            >
+              Replace with Sample Shelf
             </button>
           </div>
         </div>

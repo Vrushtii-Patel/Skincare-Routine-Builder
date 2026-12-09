@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { act, render, screen, fireEvent, within } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+import { act, render, screen, fireEvent, within, waitFor } from '@testing-library/react';
+import { BrowserRouter, MemoryRouter } from 'react-router-dom';
 import { BottleIllustration } from '../skincare/SkincareIllustrations';
 import { Modal } from '../ui/Modal';
 import {
@@ -13,9 +13,11 @@ import { Quiz } from '../../pages/Quiz';
 import { Today } from '../../pages/Today';
 import { Week } from '../../pages/Week';
 import { Shelf } from '../../pages/Shelf';
+import { Settings } from '../../pages/Settings';
 import { Routine } from '../../pages/Routine';
 import { Navbar } from '../layout/Navbar';
 import { useStore } from '../../store/useStore';
+import { Product } from '../../types';
 
 describe('UI Components & Accessibility', () => {
   it('renders custom SVG bottle illustrations in each shape', () => {
@@ -54,6 +56,84 @@ describe('UI Components & Accessibility', () => {
       </Modal>
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('only lets demo users replace their Settings data with the sample shelf after confirmation', () => {
+    act(() => {
+      useStore.setState({
+        user: { uid: 'signed-in-user', displayName: 'User', email: 'user@example.com' },
+        isGuest: false,
+      });
+    });
+    const signedInView = render(
+      <BrowserRouter>
+        <Settings />
+      </BrowserRouter>
+    );
+    expect(screen.queryByRole('button', { name: 'Reset with Sample Shelf' })).not.toBeInTheDocument();
+    signedInView.unmount();
+
+    act(() => {
+      useStore.getState().setUser(null);
+      useStore.getState().enterGuestMode();
+      useStore.getState().updateProfile({ concerns: ['dryness'] });
+    });
+    const guestView = render(
+      <BrowserRouter>
+        <Settings />
+      </BrowserRouter>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Reset with Sample Shelf' }));
+    expect(screen.getByText(/replace your current profile, product shelf, and check-in history/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(useStore.getState().profile.concerns).toEqual(['dryness']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset with Sample Shelf' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Replace with Sample Shelf' }));
+    expect(useStore.getState().profile.concerns).toEqual(['acne', 'barrier', 'dullness']);
+    expect(useStore.getState().products.length).toBeGreaterThan(0);
+    guestView.unmount();
+    act(() => {
+      useStore.getState().resetLocalState();
+      useStore.getState().setUser(null);
+    });
+  });
+
+  it('only exposes the Shelf sample loader in demo mode and confirms replacement', () => {
+    act(() => {
+      useStore.setState({
+        user: { uid: 'signed-in-user', displayName: 'User', email: 'user@example.com' },
+        isGuest: false,
+        products: [],
+      });
+    });
+    const signedInView = render(
+      <BrowserRouter>
+        <Shelf />
+      </BrowserRouter>
+    );
+    expect(screen.queryByRole('button', { name: 'Load Sample Shelf' })).not.toBeInTheDocument();
+    signedInView.unmount();
+
+    act(() => {
+      useStore.getState().setUser(null);
+      useStore.getState().enterGuestMode();
+      useStore.setState({ products: [] });
+    });
+    const guestView = render(
+      <BrowserRouter>
+        <Shelf />
+      </BrowserRouter>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Load Sample Shelf' }));
+    expect(screen.getByText(/replace your current profile, product shelf, and check-in history/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Replace with Sample Shelf' }));
+    expect(useStore.getState().products.length).toBeGreaterThan(0);
+    guestView.unmount();
+    act(() => {
+      useStore.getState().resetLocalState();
+      useStore.getState().setUser(null);
+    });
   });
 
   it('renders exact safety notice copy verbatim', () => {
@@ -112,6 +192,195 @@ describe('UI Components & Accessibility', () => {
     expect(screen.queryByRole('note', { name: 'Pregnancy and breastfeeding safety' })).not.toBeInTheDocument();
     act(() => {
       useStore.getState().updateProfile({ pregnancyOrNursing: originalPregnancySetting });
+    });
+  });
+
+  it('connects plan decisions and retinoid advisories to routine products and editing actions', () => {
+    const originalState = useStore.getState();
+    const retinoidProduct: Product = {
+      id: 'routine-retinoid',
+      name: 'Routine Retinol',
+      type: 'serum' as const,
+      ingredients: ['retinol'],
+      productForm: 'leave-on' as const,
+      openedOn: '2026-10-01',
+      monthsValid: 6,
+      bottle: 'dropper' as const,
+      color: '#C496A1',
+      isCombinationProduct: false,
+      directions: {
+        source: 'clinician' as const,
+        time: 'PM' as const,
+        nightsPerWeek: 7,
+      },
+    };
+    const conflictingProduct: Product = {
+      id: 'routine-glycolic',
+      name: 'Glycolic Exfoliant',
+      type: 'exfoliant',
+      ingredients: ['glycolic-acid'],
+      productForm: 'leave-on',
+      openedOn: '2026-10-01',
+      monthsValid: 6,
+      bottle: 'tube',
+      color: '#919D85',
+      isCombinationProduct: false,
+      directions: {
+        source: 'clinician',
+        time: 'PM',
+        nightsPerWeek: 7,
+      },
+    };
+    const excludedProduct = {
+      id: 'excluded-product',
+      name: 'Excluded BHA',
+      type: 'treatment' as const,
+      ingredients: ['salicylic-acid'],
+      productForm: 'leave-on' as const,
+      openedOn: '2026-10-01',
+      monthsValid: 6,
+      bottle: 'tube' as const,
+      color: '#919D85',
+      isCombinationProduct: false,
+    };
+    const prescriptionProduct = {
+      id: 'prescription-product',
+      name: 'Prescription Tretinoin',
+      type: 'treatment' as const,
+      ingredients: ['tretinoin'],
+      productForm: 'leave-on' as const,
+      openedOn: '2026-10-01',
+      monthsValid: 6,
+      bottle: 'tube' as const,
+      color: '#C496A1',
+      isCombinationProduct: false,
+    };
+
+    act(() => {
+      useStore.setState({
+        profile: {
+          ...originalState.profile,
+          isOnboarded: true,
+          pregnancyOrNursing: true,
+          excludedIngredients: ['salicylic-acid'],
+        },
+        products: [retinoidProduct, conflictingProduct, excludedProduct, prescriptionProduct],
+        checkIns: {},
+      });
+    });
+
+    const weekView = render(
+      <BrowserRouter>
+        <Week />
+      </BrowserRouter>
+    );
+    expect(screen.getByText(/Excluded BHA: Contains excluded ingredient/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Edit product directions' })).toHaveAttribute(
+      'href',
+      '/shelf?edit=prescription-product'
+    );
+    expect(screen.getByRole('link', { name: 'Review product on shelf' })).toHaveAttribute(
+      'href',
+      '/shelf?edit=excluded-product'
+    );
+    expect(
+      screen.getAllByText((content) =>
+        content.includes('Involved products:') &&
+        content.includes('Routine Retinol') &&
+        content.includes('Glycolic Exfoliant')
+      ).length
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole('note').some((note) =>
+        note.textContent?.includes('Routine Retinol') &&
+        note.textContent.includes('contains a topical retinoid')
+      )
+    ).toBe(true);
+    weekView.unmount();
+
+    render(
+      <BrowserRouter>
+        <Today />
+      </BrowserRouter>
+    );
+    expect(screen.getByRole('link', { name: 'Edit product directions' })).toHaveAttribute(
+      'href',
+      '/shelf?edit=prescription-product'
+    );
+    expect(
+      screen.getAllByRole('note').some((note) =>
+        note.textContent?.includes('Routine Retinol') &&
+        note.textContent.includes('contains a topical retinoid')
+      )
+    ).toBe(true);
+    act(() => {
+      useStore.setState({
+        profile: originalState.profile,
+        products: originalState.products,
+        checkIns: originalState.checkIns,
+        isGuest: originalState.isGuest,
+        user: originalState.user,
+      });
+    });
+  });
+
+  it('opens the requested product editor from a shelf edit link', async () => {
+    act(() => {
+      useStore.getState().loadSampleData();
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/shelf?edit=prod-serum-retinol']}>
+        <Shelf />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByText('Edit Skincare Product')).toBeInTheDocument();
+    });
+    expect(screen.getByDisplayValue('Minimalist Retinol 0.3% Face Serum')).toBeInTheDocument();
+
+    act(() => {
+      useStore.getState().resetLocalState();
+    });
+  });
+
+  it('expands a weekly day to show its basic product steps while keeping them compact by default', () => {
+    const originalState = useStore.getState();
+    act(() => {
+      useStore.getState().enterGuestMode();
+    });
+
+    const { unmount } = render(
+      <BrowserRouter>
+        <Week />
+      </BrowserRouter>
+    );
+    expect(screen.queryByText('CeraVe Hydrating Facial Cleanser')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show full routine' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show full routine' }));
+    expect(screen.getAllByText('CeraVe Hydrating Facial Cleanser').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('CeraVe Moisturising Cream').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Beauty of Joseon Relief Sun/).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Hide full routine' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+
+    unmount();
+    act(() => {
+      useStore.setState({
+        profile: originalState.profile,
+        products: originalState.products,
+        checkIns: originalState.checkIns,
+        isGuest: originalState.isGuest,
+        user: originalState.user,
+      });
     });
   });
 

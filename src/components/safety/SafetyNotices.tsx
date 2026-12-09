@@ -55,6 +55,21 @@ export const PregnancyProfilePlanAdvisory: React.FC = () => (
   </div>
 );
 
+export const RoutineRetinoidAdvisory: React.FC<{ productName: string }> = ({ productName }) => (
+  <div
+    role="note"
+    className="flex items-start gap-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900 leading-relaxed"
+  >
+    <ShieldAlert className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
+    <p>
+      <strong>{productName}</strong> contains a topical retinoid. During pregnancy or when
+      planning pregnancy, do not use without medical advice. While breastfeeding, ask your
+      clinician whether this specific product is appropriate. Its place in this schedule is not
+      an endorsement of use.
+    </p>
+  </div>
+);
+
 /**
  * Clinician Directions Following Banner
  */

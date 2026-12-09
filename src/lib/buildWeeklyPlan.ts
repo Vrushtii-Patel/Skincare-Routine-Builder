@@ -390,6 +390,7 @@ export function buildWeeklyPlan(
     for (let step = 0; step < needed; step++) {
       let bestScore: [number, number, number] | null = null;
       let bestDay: Day | null = null;
+      let bestConflictProductIds: string[] = [];
 
       for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
         const day = DAYS_OF_WEEK[dayIndex];
@@ -397,6 +398,7 @@ export function buildWeeklyPlan(
 
         let penalty = 0;
         const currentSlot = grid[u.time as 'AM' | 'PM'][day];
+        const overlappingConflictIds = new Set<string>();
 
         // Soft rule penalties with units already in that slot-night
         for (const existingId of currentSlot) {
@@ -404,6 +406,7 @@ export function buildWeeklyPlan(
           const rule = softPairs.get(pairKey);
           if (rule && rule.resolutionOrder.includes('night')) {
             penalty += getSeverityWeight(rule.severity, W);
+            overlappingConflictIds.add(existingId);
           }
         }
 
@@ -447,6 +450,7 @@ export function buildWeeklyPlan(
         if (bestScore === null) {
           bestScore = score;
           bestDay = day;
+          bestConflictProductIds = Array.from(overlappingConflictIds);
         } else if (
           score[0] < bestScore[0] ||
           (score[0] === bestScore[0] && score[1] < bestScore[1]) ||
@@ -454,6 +458,7 @@ export function buildWeeklyPlan(
         ) {
           bestScore = score;
           bestDay = day;
+          bestConflictProductIds = Array.from(overlappingConflictIds);
         }
       }
 
@@ -465,7 +470,7 @@ export function buildWeeklyPlan(
           warnings.push({
             code: 'UNRESOLVED_SOFT_PENALTY',
             severity: 'notice',
-            productIds: [u.id],
+            productIds: [u.id, ...bestConflictProductIds],
             message: `${u.product.name} on ${bestDay.toUpperCase()} (${u.time}): scheduled with soft overlap penalty of ${bestScore[0]}.`,
           });
         }
@@ -504,10 +509,18 @@ export function buildWeeklyPlan(
     if (dayHasRetinoid && nextDayHasRetinoid) {
       const existingWarning = warnings.some((w) => w.code === 'CONSECUTIVE_RETINOID_WARNING');
       if (!existingWarning) {
+        const consecutiveRetinoidIds = new Set([
+          ...grid.PM[day].filter((pId) =>
+            candidateUnits.find((unit) => unit.id === pId)?.hasRetinoid
+          ),
+          ...grid.PM[nextDay].filter((pId) =>
+            candidateUnits.find((unit) => unit.id === pId)?.hasRetinoid
+          ),
+        ]);
         warnings.push({
           code: 'CONSECUTIVE_RETINOID_WARNING',
           severity: 'caution',
-          productIds: [],
+          productIds: Array.from(consecutiveRetinoidIds),
           message: `Retinoids are scheduled on consecutive nights (${day.toUpperCase()} & ${nextDay.toUpperCase()}).`,
           tip: 'Alternating retinoids still exposes skin to vitamin A every night. Consider reducing days to allow skin recovery.',
         });
