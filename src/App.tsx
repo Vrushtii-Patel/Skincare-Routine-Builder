@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useStore } from './store/useStore';
 import { AppLayout } from './components/layout/AppLayout';
-import { Welcome } from './pages/Welcome';
 import { Quiz } from './pages/Quiz';
 import { Today } from './pages/Today';
 import { Routine } from './pages/Routine';
@@ -13,6 +12,12 @@ import { Settings } from './pages/Settings';
 import { NotFound } from './pages/NotFound';
 import { useCloudSync } from './hooks/useCloudSync';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
+
+// Welcome is the only page that uses Three.js (its 3D hero bottle). Loading it lazily keeps
+// Three.js out of the main bundle, so returning users who land on /today never download it.
+const Welcome = React.lazy(() =>
+  import('./pages/Welcome').then((module) => ({ default: module.Welcome }))
+);
 
 export const App: React.FC = () => {
   const isOnboarded = useStore((state) => state.profile.isOnboarded);
@@ -31,51 +36,59 @@ export const App: React.FC = () => {
 
   return (
     <ErrorBoundary>
-      <Routes>
-        {/* Root redirect */}
-        <Route
-          path="/"
-          element={
-            isRestoringSession ? (
-              <SessionSplash />
-            ) : isAccessAllowed ? (
-              <Navigate to="/today" replace />
-            ) : (
-              <Navigate to="/welcome" replace />
-            )
-          }
-        />
+      <Suspense fallback={<PageLoading />}>
+        <Routes>
+          {/* Root redirect */}
+          <Route
+            path="/"
+            element={
+              isRestoringSession ? (
+                <SessionSplash />
+              ) : isAccessAllowed ? (
+                <Navigate to="/today" replace />
+              ) : (
+                <Navigate to="/welcome" replace />
+              )
+            }
+          />
 
-        {/* Onboarding pages */}
-        <Route path="/welcome" element={<Welcome />} />
-        <Route path="/quiz" element={<Quiz />} />
+          {/* Onboarding pages */}
+          <Route path="/welcome" element={<Welcome />} />
+          <Route path="/quiz" element={<Quiz />} />
 
-        {/* Main app wrapped in editorial layout: requires sign in and completed onboarding */}
-        <Route
-          element={
-            isAccessAllowed ? (
-              <AppLayout />
-            ) : isRestoringSession ? (
-              <SessionSplash />
-            ) : (
-              <Navigate to="/welcome" replace />
-            )
-          }
-        >
-          <Route path="/today" element={<Today />} />
-          <Route path="/routine" element={<Routine />} />
-          <Route path="/shelf" element={<Shelf />} />
-          <Route path="/week" element={<Week />} />
-          <Route path="/compatibility" element={<Compatibility />} />
-          <Route path="/settings" element={<Settings />} />
-        </Route>
+          {/* Main app wrapped in editorial layout: requires sign in and completed onboarding */}
+          <Route
+            element={
+              isAccessAllowed ? (
+                <AppLayout />
+              ) : isRestoringSession ? (
+                <SessionSplash />
+              ) : (
+                <Navigate to="/welcome" replace />
+              )
+            }
+          >
+            <Route path="/today" element={<Today />} />
+            <Route path="/routine" element={<Routine />} />
+            <Route path="/shelf" element={<Shelf />} />
+            <Route path="/week" element={<Week />} />
+            <Route path="/compatibility" element={<Compatibility />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
 
-        {/* 404 handler */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+          {/* 404 handler */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </ErrorBoundary>
   );
 };
+
+const PageLoading: React.FC = () => (
+  <div role="status" aria-live="polite" className="min-h-screen flex items-center justify-center text-sm text-cocoa-500">
+    Loading…
+  </div>
+);
 
 const SessionSplash: React.FC = () => (
   <div
