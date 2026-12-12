@@ -12,6 +12,7 @@ const base = (over: Partial<MergeablePayload> = {}): MergeablePayload => ({
     profile: { concerns: [], sensitive: false, excludedIngredients: [], isOnboarded: true },
     products: [product('p1', 'One')],
     checkIns: { '2026-12-01': { am: true, pm: false } },
+    productDeletions: {},
     ...over,
 });
 
@@ -63,5 +64,20 @@ describe('getChanges', () => {
             profile: { concerns: ['acne'], sensitive: false, excludedIngredients: [], isOnboarded: true },
         }));
         expect(changed.profile?.concerns).toEqual(['acne']);
+    });
+
+    it('records a new product deletion with its timestamp', () => {
+        const changes = getChanges(base(), base({ products: [], productDeletions: { p1: '2026-12-05T00:00:00Z' } }));
+        expect(changes.upsertDeletions).toEqual({ p1: '2026-12-05T00:00:00Z' });
+        expect(changes.deleteProductIds).toEqual(['p1']);
+        expect(hasChanges(changes)).toBe(true);
+    });
+
+    it('reports a cleared tombstone so it is removed from the cloud', () => {
+        const changes = getChanges(
+            base({ productDeletions: { p1: '2026-12-05T00:00:00Z' } }),
+            base({ productDeletions: {} })
+        );
+        expect(changes.removeDeletionIds).toEqual(['p1']);
     });
 });

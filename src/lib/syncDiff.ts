@@ -25,9 +25,13 @@ export function getChanges(previous: MergeablePayload, next: MergeablePayload): 
     const previousProducts = new Map(previous.products.map((product) => [product.id, product]));
     const nextProductIds = new Set(next.products.map((product) => product.id));
     const upsertCheckIns: MergeableChanges['upsertCheckIns'] = {};
+    const upsertDeletions: MergeableChanges['upsertDeletions'] = {};
 
     for (const [date, record] of Object.entries(next.checkIns)) {
         if (!sameValue(previous.checkIns[date], record)) upsertCheckIns[date] = record;
+    }
+    for (const [id, deletedAt] of Object.entries(next.productDeletions)) {
+        if (previous.productDeletions[id] !== deletedAt) upsertDeletions[id] = deletedAt;
     }
 
     return {
@@ -35,9 +39,13 @@ export function getChanges(previous: MergeablePayload, next: MergeablePayload): 
         upsertProducts: next.products.filter(
             (product) => !sameValue(previousProducts.get(product.id), product)
         ),
+        upsertDeletions,
         deleteProductIds: previous.products
             .filter((product) => !nextProductIds.has(product.id))
             .map((product) => product.id),
+        removeDeletionIds: Object.keys(previous.productDeletions).filter(
+            (id) => !(id in next.productDeletions)
+        ),
         upsertCheckIns,
         deleteCheckInDates: Object.keys(previous.checkIns).filter(
             (date) => !(date in next.checkIns)
@@ -50,6 +58,8 @@ export function hasChanges(changes: MergeableChanges): boolean {
         changes.profile !== undefined ||
         changes.upsertProducts.length > 0 ||
         changes.deleteProductIds.length > 0 ||
+        Object.keys(changes.upsertDeletions).length > 0 ||
+        changes.removeDeletionIds.length > 0 ||
         Object.keys(changes.upsertCheckIns).length > 0 ||
         changes.deleteCheckInDates.length > 0
     );

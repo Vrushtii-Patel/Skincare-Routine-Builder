@@ -40,7 +40,12 @@ function writeLastUid(uid: string): void {
 }
 
 function pickData(state: ReturnType<typeof useStore.getState>): UserDataPayload {
-    return { profile: state.profile, products: state.products, checkIns: state.checkIns };
+    return {
+        profile: state.profile,
+        products: state.products,
+        checkIns: state.checkIns,
+        productDeletions: state.productDeletions,
+    };
 }
 
 function isOnline(): boolean {
@@ -105,6 +110,7 @@ export function startCloudSync(uid: string, previousUid: string | null): () => v
             profile: merged.profile,
             products: merged.products,
             checkIns: merged.checkIns,
+            productDeletions: merged.productDeletions,
         });
         applyingRemote = false;
         last = remote;

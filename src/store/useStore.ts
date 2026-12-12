@@ -35,6 +35,8 @@ interface AppState {
   profile: Profile;
   products: Product[];
   checkIns: Record<string, CheckInRecord>;
+  /** Deleted product ids mapped to the ISO time of deletion (tombstones, synced to the cloud). */
+  productDeletions: Record<string, string>;
   cloudSyncStatus: CloudSyncStatus;
   cloudSyncError: string | null;
   lastCloudSyncAt: number | null;
@@ -223,6 +225,12 @@ export function mergePersistedState(persistedState: unknown, currentState: AppSt
       if (valid) checkIns[date] = valid;
     }
   }
+  const productDeletions: Record<string, string> = {};
+  if (persisted.productDeletions && typeof persisted.productDeletions === 'object') {
+    for (const [id, deletedAt] of Object.entries(persisted.productDeletions)) {
+      if (typeof deletedAt === 'string') productDeletions[id] = deletedAt;
+    }
+  }
   const profile: Profile = {
     ...currentState.profile,
     ...(validateProfile(persisted.profile) ?? {}),
@@ -234,6 +242,7 @@ export function mergePersistedState(persistedState: unknown, currentState: AppSt
     profile,
     products,
     checkIns,
+    productDeletions,
   };
 }
 
@@ -248,6 +257,7 @@ export const useStore = create<AppState>()(
       profile: DEFAULT_PROFILE,
       products: [],
       checkIns: {},
+      productDeletions: {},
       cloudSyncStatus: 'idle',
       cloudSyncError: null,
       lastCloudSyncAt: null,
@@ -289,6 +299,7 @@ export const useStore = create<AppState>()(
       deleteProduct: (id) =>
         set((state) => ({
           products: state.products.filter((p) => p.id !== id),
+          productDeletions: { ...state.productDeletions, [id]: new Date().toISOString() },
         })),
 
       toggleArchiveProduct: (id) =>
@@ -394,10 +405,15 @@ export const useStore = create<AppState>()(
       },
 
       clearAllData: () =>
-        set({
-          profile: DEFAULT_PROFILE,
-          products: [],
-          checkIns: {},
+        set((state) => {
+          const now = new Date().toISOString();
+          const tombstones = Object.fromEntries(state.products.map((p) => [p.id, now]));
+          return {
+            profile: DEFAULT_PROFILE,
+            products: [],
+            checkIns: {},
+            productDeletions: { ...state.productDeletions, ...tombstones },
+          };
         }),
 
       loadSampleData: () => set(buildSampleState()),
@@ -411,6 +427,7 @@ export const useStore = create<AppState>()(
           profile: { ...DEFAULT_PROFILE },
           products: [],
           checkIns: {},
+          productDeletions: {},
           cloudSyncStatus: 'idle',
           cloudSyncError: null,
           lastCloudSyncAt: null,
@@ -438,6 +455,7 @@ export const useStore = create<AppState>()(
         profile: state.profile,
         products: state.products,
         checkIns: state.checkIns,
+        productDeletions: state.productDeletions,
       }),
       merge: (persistedState, currentState) => mergePersistedState(persistedState, currentState),
       migrate: (persistedState: unknown, version: number) => {

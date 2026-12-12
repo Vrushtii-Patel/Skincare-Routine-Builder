@@ -11,11 +11,17 @@ const remote = (over: Partial<MergeablePayload> = {}): MergeablePayload => ({
     profile: { concerns: ['barrier'], sensitive: false, excludedIngredients: [], isOnboarded: true },
     products: [],
     checkIns: {},
+    productDeletions: {},
     ...over,
 });
 
 const noChanges: MergeableChanges = {
-    upsertProducts: [], deleteProductIds: [], upsertCheckIns: {}, deleteCheckInDates: [],
+    upsertProducts: [],
+    upsertDeletions: {},
+    deleteProductIds: [],
+    removeDeletionIds: [],
+    upsertCheckIns: {},
+    deleteCheckInDates: [],
 };
 
 describe('mergeRemoteData: newer edit wins', () => {
@@ -60,15 +66,54 @@ describe('mergeRemoteData: newer edit wins', () => {
     });
 });
 
-describe('mergeRemoteData: other behaviour is unchanged', () => {
-    it('still applies a local deletion', () => {
+describe('mergeRemoteData: deletions carry timestamps', () => {
+    it('applies a local deletion that is newer than the remote copy', () => {
         const merged = mergeRemoteData(
             remote({ products: [product('p1', 'Gone', '2026-12-01T10:00:00Z')] }),
-            { ...noChanges, deleteProductIds: ['p1'] }
+            { ...noChanges, upsertDeletions: { p1: '2026-12-02T10:00:00Z' } }
         );
         expect(merged.products).toEqual([]);
+        expect(merged.productDeletions).toEqual({ p1: '2026-12-02T10:00:00Z' });
     });
 
+    it('does not let a local delete overwrite a newer remote edit (the lost-delete case)', () => {
+        const merged = mergeRemoteData(
+            remote({ products: [product('p1', 'Renamed on laptop', '2026-12-03T09:00:00Z')] }),
+            { ...noChanges, upsertDeletions: { p1: '2026-12-02T10:00:00Z' } }
+        );
+        expect(merged.products.map((p) => p.name)).toEqual(['Renamed on laptop']);
+        expect(merged.productDeletions).toEqual({});
+    });
+
+    it('does not resurrect a product that a newer remote deletion removed', () => {
+        const merged = mergeRemoteData(
+            remote({ productDeletions: { p1: '2026-12-03T09:00:00Z' } }),
+            { ...noChanges, upsertProducts: [product('p1', 'Edited offline', '2026-12-02T10:00:00Z')] }
+        );
+        expect(merged.products).toEqual([]);
+        expect(merged.productDeletions).toEqual({ p1: '2026-12-03T09:00:00Z' });
+    });
+
+    it('brings back a product when a local edit is newer than the remote deletion', () => {
+        const merged = mergeRemoteData(
+            remote({ productDeletions: { p1: '2026-12-02T10:00:00Z' } }),
+            { ...noChanges, upsertProducts: [product('p1', 'Edited after deleting', '2026-12-03T10:00:00Z')] }
+        );
+        expect(merged.products.map((p) => p.name)).toEqual(['Edited after deleting']);
+        expect(merged.productDeletions).toEqual({});
+    });
+
+    it('applies a remote deletion to a product this device has not changed', () => {
+        const merged = mergeRemoteData(
+            remote({ productDeletions: { p1: '2026-12-03T09:00:00Z' } }),
+            noChanges
+        );
+        expect(merged.products).toEqual([]);
+        expect(merged.productDeletions).toEqual({ p1: '2026-12-03T09:00:00Z' });
+    });
+});
+
+describe('mergeRemoteData: other behaviour is unchanged', () => {
     it('keeps remote products that this device did not touch', () => {
         const merged = mergeRemoteData(
             remote({ products: [product('p1', 'Untouched', '2026-12-01T10:00:00Z'), product('p2', 'Other')] }),
