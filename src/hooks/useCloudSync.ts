@@ -204,7 +204,10 @@ export function useCloudSync(): void {
       unsubscribeRemote = subscribeToUserData(
         uid,
         (remote) => {
-          if (!cancelled && last) applyRemote(remote, last);
+          const base = last;
+          if (cancelled || !base) return;
+          // A missing profile document keeps the profile this device already has.
+          applyRemote({ ...remote, profile: remote.profile ?? base.profile }, base);
         },
         (error) => {
           unsubscribeRemote?.();

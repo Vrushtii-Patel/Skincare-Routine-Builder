@@ -55,15 +55,26 @@ export interface UserDataPayload {
   checkIns: Record<string, CheckInRecord>;
 }
 
+/**
+ * A live snapshot. `profile` is null when the users/{uid} document is missing or
+ * malformed, which must not stop products and check-ins from reaching the app.
+ * The caller keeps its current profile in that case.
+ */
+export interface RemoteSnapshot {
+  profile: Profile | null;
+  products: Product[];
+  checkIns: Record<string, CheckInRecord>;
+}
+
 export function subscribeToUserData(
   uid: string,
-  onData: (data: UserDataPayload) => void,
+  onData: (data: RemoteSnapshot) => void,
   onError: (error: Error) => void
 ): () => void {
   const fb = getFirebase();
   if (!fb || !uid) return () => undefined;
 
-  let profile: Profile | undefined;
+  let profile: Profile | null | undefined;
   let products: Product[] | undefined;
   let checkIns: Record<string, CheckInRecord> | undefined;
   let hasProfileSnapshot = false;
@@ -71,7 +82,7 @@ export function subscribeToUserData(
   let hasCheckInsSnapshot = false;
 
   const publish = () => {
-    if (!hasProfileSnapshot || !hasProductsSnapshot || !hasCheckInsSnapshot || !profile || !products || !checkIns) {
+    if (!hasProfileSnapshot || !hasProductsSnapshot || !hasCheckInsSnapshot || profile === undefined || !products || !checkIns) {
       return;
     }
     onData({ profile, products, checkIns });
@@ -81,7 +92,7 @@ export function subscribeToUserData(
     onSnapshot(
       doc(fb.db, 'users', uid),
       (snapshot) => {
-        profile = validateRemoteProfile(snapshot.data()?.profile);
+        profile = validateRemoteProfile(snapshot.data()?.profile) ?? null;
         hasProfileSnapshot = true;
         publish();
       },

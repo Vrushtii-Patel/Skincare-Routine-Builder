@@ -43,7 +43,7 @@ The application is built on a **Local-First, Cloud-Synced** architecture designe
 ### 1. One-Click Google Authentication
 - Users can sign in instantly using their Google account via `signInWithPopup` (`src/services/auth.ts`).
 - User profile data (name, email, avatar) is automatically surfaced in the navigation and settings pane.
-- Signing out detaches the cloud listener; account data remains in local storage unless a different account signs in.
+- Signing out detaches the cloud listener and clears this browser's copy of the data (`useAuth.logout` calls `resetLocalState`). The account's data stays in the cloud and returns on the next sign-in.
 
 ### 2. Bidirectional Cloud Firestore Sync
 - Handled automatically via the `useCloudSync` hook (`src/hooks/useCloudSync.ts`) and Firestore services (`src/services/db.ts`):
@@ -53,7 +53,7 @@ The application is built on a **Local-First, Cloud-Synced** architecture designe
     - `users/{uid}`: Profile data, experience level, skin concerns, and `updatedAt` server timestamp.
     - `users/{uid}/products/{productId}`: Individual skincare products with ingredient IDs, expiration dates, and custom directions.
     - `users/{uid}/checkins/{YYYY-MM-DD}`: Daily AM/PM routine check-off history and skin feel records.
-  - **Live Updates:** Firestore snapshot listeners apply remote profile, product, and check-in changes while signed in.
+  - **Live Updates:** Firestore snapshot listeners apply remote product and check-in changes while signed in. If the profile document is missing, the device keeps its current profile rather than stopping updates.
   - **Manual Trigger & Status:** Settings shows syncing, synced, offline, and failed states, the last successful sync time, and a manual retry action.
 
 ### Session restore, validation and safety nets
@@ -103,7 +103,7 @@ src/
                  - skincare/: Skincare visualization components
                  - safety/: Contextual medical disclaimers & caution banners
                  - shelf/: IngredientPicker, ProductFormModal
-                 - ui/: Modal, Toast
+                 - ui/: Modal, ErrorBoundary
   pages/         Welcome, Quiz, Today, Routine, Shelf, Week, Compatibility, Settings
 ```
 
@@ -202,7 +202,7 @@ npm run dev
 ### Running Automated Tests & Validation
 
 ```bash
-# Run Vitest test suite (50 tests covering scheduler, rules, expiry, streak, and UI)
+# Run Vitest test suite (141 tests covering scheduler, rules, expiry, streak, sync, and UI)
 npm test
 
 # Run Python reference data consistency validator
