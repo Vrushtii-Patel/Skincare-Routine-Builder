@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '../store/useStore';
+import { mergeRemoteData } from '../lib/mergeRemote';
 import { subscribeToAuth } from '../services/auth';
 import {
   fetchUserDataFromRemote,
@@ -81,25 +82,6 @@ function hasChanges(changes: UserDataChanges): boolean {
     Object.keys(changes.upsertCheckIns).length > 0 ||
     changes.deleteCheckInDates.length > 0
   );
-}
-
-function mergeRemoteData(
-  remote: UserDataPayload,
-  localChanges: UserDataChanges
-): UserDataPayload {
-  const products = new Map(remote.products.map((product) => [product.id, product]));
-  localChanges.deleteProductIds.forEach((id) => products.delete(id));
-  localChanges.upsertProducts.forEach((product) => products.set(product.id, product));
-
-  const checkIns = { ...remote.checkIns };
-  localChanges.deleteCheckInDates.forEach((date) => delete checkIns[date]);
-  Object.assign(checkIns, localChanges.upsertCheckIns);
-
-  return {
-    profile: localChanges.profile ?? remote.profile,
-    products: Array.from(products.values()),
-    checkIns,
-  };
 }
 
 function isOnline(): boolean {

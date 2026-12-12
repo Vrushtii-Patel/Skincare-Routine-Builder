@@ -151,6 +151,8 @@ export interface Product {
   imageUrl?: string;
   productUrl?: string;
   retailer?: string;
+  /** ISO timestamp of the last local edit. Decides which copy wins when devices conflict. */
+  updatedAt?: string;
 }
 
 export type SkinType = 'normal' | 'dry' | 'oily' | 'combination';
@@ -271,5 +273,3 @@ export interface ProductRecommendation {
   isOnShelf: boolean;
   shelfConflicts: { productName: string; severity: ConflictSeverity; tip: string }[];
 }
-
-

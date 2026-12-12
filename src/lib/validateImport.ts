@@ -145,6 +145,8 @@ export function validateProduct(raw: unknown): Product | null {
         isCombinationProduct: raw.isCombinationProduct === true,
     };
 
+    if (typeof raw.updatedAt === 'string') product.updatedAt = raw.updatedAt;
+
     if (raw.directions !== undefined) {
         const directions = validateProductDirections(raw.directions);
         if (!directions) return null;

@@ -272,7 +272,7 @@ export const useStore = create<AppState>()(
 
       addProduct: (productData) => {
         const id = `prod_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-        const newProduct: Product = { ...productData, id };
+        const newProduct: Product = { ...productData, id, updatedAt: new Date().toISOString() };
         set((state) => ({
           products: [...state.products, newProduct],
         }));
@@ -281,7 +281,9 @@ export const useStore = create<AppState>()(
 
       updateProduct: (id, updates) =>
         set((state) => ({
-          products: state.products.map((p) => (p.id === id ? { ...p, ...updates } : p)),
+          products: state.products.map((p) =>
+            p.id === id ? { ...p, ...updates, updatedAt: new Date().toISOString() } : p
+          ),
         })),
 
       deleteProduct: (id) =>
@@ -292,7 +294,9 @@ export const useStore = create<AppState>()(
       toggleArchiveProduct: (id) =>
         set((state) => ({
           products: state.products.map((p) =>
-            p.id === id ? { ...p, isArchived: !p.isArchived } : p
+            p.id === id
+              ? { ...p, isArchived: !p.isArchived, updatedAt: new Date().toISOString() }
+              : p
           ),
         })),
 
