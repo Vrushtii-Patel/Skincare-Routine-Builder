@@ -402,7 +402,7 @@ export const Welcome: React.FC = () => {
       let prevY = cur.y;
       let curScienceTurn = 0;
       let curSciencePitch = 0;
-      const clock = new THREE.Clock();
+      const timer = new THREE.Timer();
 
       canvas.classList.add('ready');
       canvas.style.opacity = '1';
@@ -426,8 +426,9 @@ export const Welcome: React.FC = () => {
       const renderLoop = () => {
         animId = requestAnimationFrame(renderLoop);
 
-        const dt = Math.min(clock.getDelta(), 0.05);
-        const t = clock.getElapsedTime();
+        timer.update();
+        const dt = Math.min(timer.getDelta(), 0.05);
+        const t = timer.getElapsed();
 
         const vh = window.innerHeight || 1;
         const p = computeScrollProgress(vh);
