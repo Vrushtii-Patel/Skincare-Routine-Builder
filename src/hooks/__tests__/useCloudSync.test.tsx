@@ -20,6 +20,7 @@ vi.mock('../../services/db', () => ({
   syncUserDataToRemote: mocks.syncUserDataToRemote,
 }));
 
+import type { RemoteSnapshot } from '../../services/db';
 import { useCloudSync } from '../useCloudSync';
 import { useStore } from '../../store/useStore';
 
@@ -202,6 +203,60 @@ describe('useCloudSync account switching', () => {
         checkIns: {},
       });
     });
+    expect(useStore.getState().profile.concerns).toEqual(['barrier']);
+    expect(useStore.getState().cloudSyncStatus).toBe('synced');
+    unmount();
+  });
+
+  it('keeps syncing products and check-ins when the remote profile document is missing', async () => {
+    let publishRemote: ((data: RemoteSnapshot) => void) | undefined;
+    mocks.subscribeToUserData.mockImplementation((_uid, onData) => {
+      publishRemote = onData;
+      return () => undefined;
+    });
+    mocks.fetchUserDataFromRemote.mockResolvedValue({
+      profile: {
+        concerns: ['barrier'],
+        sensitive: false,
+        excludedIngredients: [],
+        isOnboarded: true,
+      },
+      products: [],
+      checkIns: {},
+    });
+    act(() => {
+      useStore.setState({
+        user: { uid: 'user-b', displayName: 'User B', email: 'b@example.com' },
+      });
+    });
+
+    const { unmount } = renderHook(() => useCloudSync());
+    await waitFor(() => expect(publishRemote).toBeDefined());
+
+    // The users/{uid} document is missing, but a product and a check-in exist.
+    act(() => {
+      publishRemote?.({
+        profile: null,
+        products: [
+          {
+            id: 'remote-product',
+            name: 'Remote product',
+            type: 'moisturizer',
+            ingredients: ['ceramides'],
+            productForm: 'leave-on',
+            openedOn: '2026-10-01',
+            monthsValid: 12,
+            bottle: 'jar',
+            color: '#919D85',
+            isCombinationProduct: false,
+          },
+        ],
+        checkIns: { '2026-12-01': { am: true, pm: false } },
+      });
+    });
+
+    expect(useStore.getState().products.map((p) => p.id)).toEqual(['remote-product']);
+    expect(useStore.getState().checkIns).toEqual({ '2026-12-01': { am: true, pm: false } });
     expect(useStore.getState().profile.concerns).toEqual(['barrier']);
     expect(useStore.getState().cloudSyncStatus).toBe('synced');
     unmount();
