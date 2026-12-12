@@ -58,6 +58,7 @@ The application is built on a **Local-First, Cloud-Synced** architecture designe
 
 ### Session restore, validation and safety nets
 - **No bounce on reload:** Firebase restores sessions asynchronously, so the route guard waits for `authReady` (a splash is shown) before deciding whether to redirect to `/welcome`.
+- **Auth loads on demand:** a browser that has never signed in (a `skincare-signed-in-before` marker in localStorage is absent) does not load Firebase Auth at all, which keeps its third-party script off the landing page. The marker is set on sign-in and cleared on sign-out. Returning visitors load Auth as usual to restore their session.
 - **Untrusted data is validated:** backups, cloud documents and `localStorage` all pass through `validateImport.ts`; malformed records are skipped, and only `http(s)` product links are kept.
 - **Error boundary:** a render error in one page shows a recoverable message with the navbar still usable.
 - **Plan awareness:** the weekly plan receives today's date from the caller (keeping the scheduler itself clock-free). Expired actives are held out with an "action required" notice; other expired products get a warning. Cleansers and moisturisers honour an AM/PM direction.
