@@ -96,8 +96,8 @@ export const Quiz: React.FC = () => {
     profile.isOnboarded && profile.skinReactivity
       ? profile.skinReactivity
       : profile.sensitive
-      ? 'sometimes'
-      : 'rarely'
+        ? 'sometimes'
+        : 'rarely'
   );
   const [experience, setExperience] = useState<'beginner' | 'intermediate' | 'experienced'>(
     profile.isOnboarded && profile.experienceLevel ? profile.experienceLevel : 'beginner'
@@ -261,6 +261,8 @@ export const Quiz: React.FC = () => {
       pregnancyOrNursing,
       isOnboarded: true,
     });
+    // Without this the route guard (user || guest || local-only) sends the visitor straight back
+    useStore.getState().enterLocalMode();
     navigate('/today');
   };
 
@@ -327,11 +329,10 @@ export const Quiz: React.FC = () => {
                     key={st.type}
                     type="button"
                     onClick={() => setSkinType(st.type)}
-                    className={`p-4 rounded-2xl text-left border transition-all ${
-                      isSelected
+                    className={`p-4 rounded-2xl text-left border transition-all ${isSelected
                         ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                         : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-sm text-cocoa-900">{st.label}</span>
@@ -354,9 +355,8 @@ export const Quiz: React.FC = () => {
                   Goals
                 </span>
                 <span
-                  className={`text-[11px] sm:text-xs font-medium whitespace-nowrap transition-colors ${
-                    selectedConcerns.length === 3 ? 'text-rose-700 font-semibold' : 'text-cocoa-600'
-                  }`}
+                  className={`text-[11px] sm:text-xs font-medium whitespace-nowrap transition-colors ${selectedConcerns.length === 3 ? 'text-rose-700 font-semibold' : 'text-cocoa-600'
+                    }`}
                   aria-live="polite"
                 >
                   Choose up to 3 concerns · {selectedConcerns.length}/3 selected
@@ -379,13 +379,12 @@ export const Quiz: React.FC = () => {
                     key={c.id}
                     type="button"
                     onClick={() => toggleConcern(c.id)}
-                    className={`p-4 rounded-2xl text-left border transition-all ${
-                      isSelected
+                    className={`p-4 rounded-2xl text-left border transition-all ${isSelected
                         ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                         : isMaxReached
-                        ? 'bg-white/60 border-cream-200/70 opacity-75 hover:opacity-100 hover:border-cream-300 hover:bg-cream-50 cursor-pointer'
-                        : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
+                          ? 'bg-white/60 border-cream-200/70 opacity-75 hover:opacity-100 hover:border-cream-300 hover:bg-cream-50 cursor-pointer'
+                          : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                      }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-sm text-cocoa-900">{c.label}</span>
@@ -423,11 +422,10 @@ export const Quiz: React.FC = () => {
                     setSkinReactivity('rarely');
                     setSensitive(false);
                   }}
-                  className={`p-4 rounded-2xl text-left border transition-all ${
-                    skinReactivity === 'rarely'
+                  className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'rarely'
                       ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                       : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-cocoa-900">Rarely reacts</span>
@@ -444,11 +442,10 @@ export const Quiz: React.FC = () => {
                     setSkinReactivity('sometimes');
                     setSensitive(true);
                   }}
-                  className={`p-4 rounded-2xl text-left border transition-all ${
-                    skinReactivity === 'sometimes'
+                  className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'sometimes'
                       ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                       : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-cocoa-900">Sometimes reacts</span>
@@ -465,11 +462,10 @@ export const Quiz: React.FC = () => {
                     setSkinReactivity('easily');
                     setSensitive(true);
                   }}
-                  className={`p-4 rounded-2xl text-left border transition-all ${
-                    skinReactivity === 'easily'
+                  className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'easily'
                       ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                       : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-cocoa-900">Reacts easily</span>
@@ -518,11 +514,10 @@ export const Quiz: React.FC = () => {
                     key={exp.id}
                     type="button"
                     onClick={() => setExperience(exp.id)}
-                    className={`p-4 rounded-2xl text-left border transition-all ${
-                      experience === exp.id
+                    className={`p-4 rounded-2xl text-left border transition-all ${experience === exp.id
                         ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                         : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-sm text-cocoa-900">{exp.label}</span>
@@ -562,11 +557,10 @@ export const Quiz: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between ${
-                      isSelected
+                    className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between ${isSelected
                         ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                         : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
+                      }`}
                   >
                     <button
                       type="button"
@@ -656,8 +650,8 @@ export const Quiz: React.FC = () => {
                   display:
                     selectedConcerns.length > 0
                       ? selectedConcerns
-                          .map((c) => CONCERNS.find((co) => co.id === c)?.label || c.replace(/-/g, ' '))
-                          .join(', ')
+                        .map((c) => CONCERNS.find((co) => co.id === c)?.label || c.replace(/-/g, ' '))
+                        .join(', ')
                       : 'General skin maintenance',
                   step: 1,
                 },
@@ -667,12 +661,12 @@ export const Quiz: React.FC = () => {
                     skinReactivity === 'easily'
                       ? 'Reacts easily'
                       : skinReactivity === 'sometimes'
-                      ? 'Sometimes reacts'
-                      : skinReactivity === 'rarely'
-                      ? 'Rarely reacts'
-                      : sensitive
-                      ? 'Sometimes reacts'
-                      : 'Rarely reacts',
+                        ? 'Sometimes reacts'
+                        : skinReactivity === 'rarely'
+                          ? 'Rarely reacts'
+                          : sensitive
+                            ? 'Sometimes reacts'
+                            : 'Rarely reacts',
                   step: 2,
                 },
                 {
@@ -681,8 +675,8 @@ export const Quiz: React.FC = () => {
                     experience === 'beginner'
                       ? 'Beginner'
                       : experience === 'intermediate'
-                      ? 'Some experience'
-                      : 'Experienced',
+                        ? 'Some experience'
+                        : 'Experienced',
                   step: 2,
                 },
                 {
@@ -690,15 +684,15 @@ export const Quiz: React.FC = () => {
                   display:
                     excludedIngredients.length > 0
                       ? excludedIngredients
-                          .map((id) => {
-                            const found = commonAvoidableIngredients.find((i) => i.id === id);
-                            if (found) return found.label;
-                            return id
-                              .split('-')
-                              .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                              .join(' ');
-                          })
-                          .join(', ')
+                        .map((id) => {
+                          const found = commonAvoidableIngredients.find((i) => i.id === id);
+                          if (found) return found.label;
+                          return id
+                            .split('-')
+                            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                            .join(' ');
+                        })
+                        .join(', ')
                       : 'None',
                   step: 3,
                 },
@@ -750,11 +744,10 @@ export const Quiz: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPregnancyOrNursing(true)}
-                  className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${
-                    pregnancyOrNursing
+                  className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${pregnancyOrNursing
                       ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                       : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-xs sm:text-sm text-cocoa-900">
@@ -770,11 +763,10 @@ export const Quiz: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPregnancyOrNursing(false)}
-                  className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${
-                    !pregnancyOrNursing
+                  className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${!pregnancyOrNursing
                       ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                       : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-xs sm:text-sm text-cocoa-900">
@@ -841,8 +833,8 @@ export const Quiz: React.FC = () => {
                   {skinReactivity === 'easily'
                     ? '🌿 Ultra-Gentle Barrier Pace'
                     : skinReactivity === 'sometimes'
-                    ? '🌿 Sensitive Planning Mode'
-                    : '⚡ Standard Active Cadence'}
+                      ? '🌿 Sensitive Planning Mode'
+                      : '⚡ Standard Active Cadence'}
                 </span>
                 <span className="px-3 py-1 rounded-full text-xs font-medium bg-cream-200/70 text-cocoa-800 border border-cream-300/70 capitalize">
                   {experience === 'intermediate' ? 'Some' : experience} Experience
@@ -989,8 +981,8 @@ export const Quiz: React.FC = () => {
                 {currentStep === 0 && !skinType
                   ? 'Select Skin Type'
                   : currentStep === totalSteps - 2
-                  ? 'Generate My Ritual'
-                  : 'Continue'}
+                    ? 'Generate My Ritual'
+                    : 'Continue'}
               </span>
               {currentStep === totalSteps - 2 ? (
                 <Sparkles className="w-4 h-4 text-rose-200" />

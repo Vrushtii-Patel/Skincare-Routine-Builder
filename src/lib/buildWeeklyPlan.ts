@@ -15,6 +15,7 @@ import {
   ConflictRule,
 } from '../types';
 import { findRuleForIngredientPair } from './matchRules';
+import { calculateProductExpiry } from './expiry';
 
 export const DAYS_OF_WEEK: Day[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -50,10 +51,19 @@ function getSeverityWeight(
 /**
  * Generates an explainable, deterministic weekly schedule for active skincare products.
  */
+export interface BuildPlanOptions {
+  /**
+   * Today as YYYY-MM-DD. The scheduler never reads the clock itself (it stays deterministic),
+   * so expiry is only checked when the caller supplies the date.
+   */
+  today?: string;
+}
+
 export function buildWeeklyPlan(
   products: Product[],
   profile: Profile,
-  data: ReferenceData
+  data: ReferenceData,
+  options: BuildPlanOptions = {}
 ): WeekPlan {
   const warnings: PlanWarning[] = [];
   const decisions: PlanDecision[] = [];
@@ -109,6 +119,32 @@ export function buildWeeklyPlan(
       (id) => ingredientMap.get(id)?.schedulingMode === 'every-routine'
     );
 
+    // 1.25 Period-after-opening check. Expired actives lose potency and can irritate more,
+    // so they are held out of the schedule until the user replaces them; other expired
+    // products stay in the routine with a warning.
+    const expiry = options.today ? calculateProductExpiry(prod, options.today) : null;
+    if (expiry?.isExpired) {
+      if (scheduledIngs.length > 0 || userDirectedIngs.length > 0) {
+        decisions.push({
+          code: 'PRODUCT_EXPIRED',
+          productId: prod.id,
+          reason: `Past its period after opening (expired ${expiry.calculatedExpiryDate}). It is left out of the schedule until you replace it.`,
+          resolutionOptions: [
+            'Replace it and update the opening date',
+            'Archive it from the shelf',
+          ],
+        });
+        continue;
+      }
+      warnings.push({
+        code: 'PRODUCT_EXPIRED',
+        severity: 'notice',
+        productIds: [prod.id],
+        message: `${prod.name} is past its period after opening (expired ${expiry.calculatedExpiryDate}).`,
+        tip: 'Consider replacing it; old formulas can be less effective and more irritating.',
+      });
+    }
+
     // 1.3 Prescription / user-directed check (e.g. tretinoin, tazarotene)
     if (userDirectedIngs.length > 0) {
       const hasDirections =
@@ -134,23 +170,29 @@ export function buildWeeklyPlan(
     // 1.4 Handle every-routine products (cleansers, moisturizers, gentle serums)
     if (scheduledIngs.length === 0 && userDirectedIngs.length === 0) {
       // Basic routine items or gentle actives
-      const isSunscreen = prod.type === 'sunscreen' || prod.ingredients.includes('sunscreen-filters');
+      const isSunscreen = prod.type === 'sunscreen';
       const isCleanser = prod.type === 'cleanser';
       const isMoisturizer = prod.type === 'moisturizer';
+      const hasSpf = prod.ingredients.includes('sunscreen-filters');
 
       if (isSunscreen) {
         everyRoutine.AM.push(prod.id);
       } else if (isCleanser || isMoisturizer) {
+        // Honour an explicit time (e.g. a gel cleanser for AM and an oil cleanser for PM);
+        // otherwise the product serves both routines. An SPF moisturiser is still a moisturiser at night.
+        const timeDirection = prod.directions?.time;
+        if (timeDirection !== 'PM') everyRoutine.AM.push(prod.id);
+        if (timeDirection !== 'AM') everyRoutine.PM.push(prod.id);
+      } else if (hasSpf) {
         everyRoutine.AM.push(prod.id);
-        everyRoutine.PM.push(prod.id);
       } else {
         // Serums / Toners / Hydrators
         const timePref = prod.directions?.time || (
           everyRoutineIngs.some((id) => ingredientMap.get(id)?.preferredTime === 'AM')
             ? 'AM'
             : everyRoutineIngs.some((id) => ingredientMap.get(id)?.preferredTime === 'PM')
-            ? 'PM'
-            : 'any'
+              ? 'PM'
+              : 'any'
         );
 
         if (timePref === 'AM' || timePref === 'any') {

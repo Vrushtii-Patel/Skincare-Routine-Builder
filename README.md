@@ -5,7 +5,7 @@ An evidence-informed web application and daily skincare journal designed to help
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict_Mode_(0_any)-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React_18-Vite-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Firebase](https://img.shields.io/badge/Firebase-Google_Auth_%26_Firestore_Sync-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
-[![Tests](https://img.shields.io/badge/Vitest-85%2F85_Passing-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
+[![Tests](https://img.shields.io/badge/Tests-Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
@@ -31,7 +31,7 @@ An evidence-informed web application and daily skincare journal designed to help
 | **Date Arithmetic** | `date-fns` |
 | **Icons** | Lucide Icons |
 | **Celebration Motion**| `canvas-confetti` |
-| **Testing** | Vitest + React Testing Library + JSDOM (**50 / 50 unit and integration tests passing**) |
+| **Testing** | Vitest + React Testing Library + JSDOM (run `npm test`) |
 | **Hosting & Deployment** | Vercel (Continuous deployment with SPA rewrites via `vercel.json`) |
 
 ---
@@ -56,9 +56,16 @@ The application is built on a **Local-First, Cloud-Synced** architecture designe
   - **Live Updates:** Firestore snapshot listeners apply remote profile, product, and check-in changes while signed in.
   - **Manual Trigger & Status:** Settings shows syncing, synced, offline, and failed states, the last successful sync time, and a manual retry action.
 
+### Session restore, validation and safety nets
+- **No bounce on reload:** Firebase restores sessions asynchronously, so the route guard waits for `authReady` (a splash is shown) before deciding whether to redirect to `/welcome`.
+- **Untrusted data is validated:** backups, cloud documents and `localStorage` all pass through `validateImport.ts`; malformed records are skipped, and only `http(s)` product links are kept.
+- **Error boundary:** a render error in one page shows a recoverable message with the navbar still usable.
+- **Plan awareness:** the weekly plan receives today's date from the caller (keeping the scheduler itself clock-free). Expired actives are held out with an "action required" notice; other expired products get a warning. Cleansers and moisturisers honour an AM/PM direction.
+- **Data copies:** `reference/*.json` must match `src/data/*.json` (enforced by a test).
+
 ### 3. Graceful Offline Fallback & Data Portability
-- **Local-First Offline Use:** Without Firebase configuration, the app continues using browser storage. While offline, changes remain local and sync is retried when connectivity returns; failures are surfaced in Settings.
-- **JSON Import / Export:** Users can export their complete skincare shelf, routines, and check-in history to a single human-readable `.json` file at any time, or restore it on any machine.
+- **Local-First Offline Use:** Without Firebase configuration, the quiz's "continue without signing in" option keeps your data in browser storage on this device (`isLocalOnly`). While offline, changes remain local and sync is retried when connectivity returns; failures are surfaced in Settings.
+- **JSON Import / Export:** Users can export their complete skincare shelf, routines, and check-in history to a single human-readable `.json` file at any time, or restore it on any machine. Importing merges with the current shelf (matching ids are updated, nothing is deleted).
 
 ---
 

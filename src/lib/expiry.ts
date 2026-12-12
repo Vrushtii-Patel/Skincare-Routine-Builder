@@ -62,7 +62,9 @@ export function calculateProductExpiry(
     };
   }
 
-  const months = product.monthsValid || 12;
+  // A missing, zero, negative or non-numeric PAO falls back to the 12-month default
+  const months =
+    Number.isFinite(product.monthsValid) && product.monthsValid > 0 ? product.monthsValid : 12;
   const expiryDate = addMonths(openedDate, months);
   // Format in local time: toISOString() converts to UTC and shifts the date by a day in zones ahead of UTC (e.g. IST).
   const expiryDateString = format(expiryDate, 'yyyy-MM-dd');

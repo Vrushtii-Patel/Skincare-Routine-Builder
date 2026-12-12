@@ -1,3 +1,4 @@
+import { safeHttpUrl } from '../lib/safeUrl';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -217,8 +218,8 @@ export const Shelf: React.FC = () => {
                 type="button"
                 onClick={() => setSelectedExpiryFilter(filterKey)}
                 className={`px-3 py-1 rounded-full whitespace-nowrap capitalize transition-all ${selectedExpiryFilter === filterKey
-                    ? 'bg-cocoa-900 text-white font-medium shadow-2xs'
-                    : 'bg-cream-100 text-cocoa-600 hover:bg-cream-200'
+                  ? 'bg-cocoa-900 text-white font-medium shadow-2xs'
+                  : 'bg-cream-100 text-cocoa-600 hover:bg-cream-200'
                   }`}
               >
                 {filterKey.replace('-', ' ')}
@@ -235,8 +236,8 @@ export const Shelf: React.FC = () => {
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all ${selectedCategory === cat.id
-                  ? 'bg-rose-500 text-white font-medium shadow-2xs'
-                  : 'bg-cream-100 text-cocoa-600 hover:bg-cream-200'
+                ? 'bg-rose-500 text-white font-medium shadow-2xs'
+                : 'bg-cream-100 text-cocoa-600 hover:bg-cream-200'
                 }`}
             >
               {cat.label}
@@ -324,10 +325,10 @@ export const Shelf: React.FC = () => {
                       {/* Expiry Badge */}
                       <span
                         className={`text-[10px] px-2.5 py-0.5 rounded-full font-semibold border ${expiry.isExpired
-                            ? 'bg-rose-100 text-rose-800 border-rose-300'
-                            : expiry.isExpiringSoon
-                              ? 'bg-cream-200 text-cocoa-900 border-cream-400'
-                              : 'bg-sage-100 text-sage-900 border-sage-300'
+                          ? 'bg-rose-100 text-rose-800 border-rose-300'
+                          : expiry.isExpiringSoon
+                            ? 'bg-cream-200 text-cocoa-900 border-cream-400'
+                            : 'bg-sage-100 text-sage-900 border-sage-300'
                           }`}
                       >
                         {expiry.status === 'expired'
@@ -397,9 +398,9 @@ export const Shelf: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    {prod.productUrl && (
+                    {safeHttpUrl(prod.productUrl) && (
                       <a
-                        href={prod.productUrl}
+                        href={safeHttpUrl(prod.productUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[11px] font-medium text-lavender-700 hover:text-lavender-900"
@@ -474,8 +475,8 @@ export const Shelf: React.FC = () => {
                 setShowAllRecs(false);
               }}
               className={`px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all cursor-pointer ${recCategory === cat.id
-                  ? 'bg-lavender-700 text-white font-medium shadow-2xs'
-                  : 'bg-white/80 border border-cream-200 text-cocoa-600 hover:border-cream-300 hover:bg-cream-50'
+                ? 'bg-lavender-700 text-white font-medium shadow-2xs'
+                : 'bg-white/80 border border-cream-200 text-cocoa-600 hover:border-cream-300 hover:bg-cream-50'
                 }`}
             >
               {cat.id === 'all' ? 'Top Picks' : cat.label}
@@ -495,8 +496,8 @@ export const Shelf: React.FC = () => {
                 <div
                   key={catalogProduct.id}
                   className={`card-editorial p-5 flex flex-col justify-between transition-all ${isOnShelf
-                      ? 'bg-lavender-50/40 border-lavender-300/80'
-                      : 'hover:border-cream-300 hover:bg-cream-50/40'
+                    ? 'bg-lavender-50/40 border-lavender-300/80'
+                    : 'hover:border-cream-300 hover:bg-cream-50/40'
                     }`}
                 >
                   <div className="space-y-3.5">

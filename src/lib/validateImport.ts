@@ -17,9 +17,11 @@ import type {
     ProductForm,
     ProductType,
     Profile,
+    SkinConcern,
     SkinReactivity,
     SkinType,
 } from '../types';
+import { safeHttpUrl } from './safeUrl';
 
 export interface ValidatedImport {
     profile?: Partial<Profile>;
@@ -41,6 +43,16 @@ const PRODUCT_TYPES: ProductType[] = [
 const PRODUCT_FORMS: ProductForm[] = ['leave-on', 'rinse-off'];
 const BOTTLES: BottleShape[] = ['dropper', 'tube', 'jar', 'pump'];
 const SKIN_TYPES: SkinType[] = ['normal', 'dry', 'oily', 'combination'];
+const CONCERNS: SkinConcern[] = [
+    'acne',
+    'aging',
+    'hyperpigmentation',
+    'texture',
+    'redness',
+    'barrier',
+    'dullness',
+    'dryness',
+];
 const REACTIVITY: SkinReactivity[] = ['rarely', 'sometimes', 'easily'];
 const EXPERIENCE = ['beginner', 'intermediate', 'experienced'] as const;
 const SKIN_FEELS = ['great', 'good', 'neutral', 'tight', 'irritated'] as const;
@@ -140,8 +152,10 @@ export function validateProduct(raw: unknown): Product | null {
     }
     if (typeof raw.notes === 'string') product.notes = raw.notes;
     if (typeof raw.isArchived === 'boolean') product.isArchived = raw.isArchived;
-    if (typeof raw.imageUrl === 'string') product.imageUrl = raw.imageUrl;
-    if (typeof raw.productUrl === 'string') product.productUrl = raw.productUrl;
+    const imageUrl = safeHttpUrl(raw.imageUrl);
+    if (imageUrl) product.imageUrl = imageUrl;
+    const productUrl = safeHttpUrl(raw.productUrl);
+    if (productUrl) product.productUrl = productUrl;
     if (typeof raw.retailer === 'string') product.retailer = raw.retailer;
     return product;
 }
@@ -159,7 +173,7 @@ export function validateProfile(raw: unknown): Partial<Profile> | undefined {
     if (!isRecord(raw)) return undefined;
     const p: Partial<Profile> = {};
     if (isOneOf(SKIN_TYPES, raw.skinType)) p.skinType = raw.skinType;
-    if (isStringArray(raw.concerns)) p.concerns = raw.concerns as Profile['concerns'];
+    if (Array.isArray(raw.concerns)) p.concerns = raw.concerns.filter((c): c is SkinConcern => isOneOf(CONCERNS, c));
     if (typeof raw.sensitive === 'boolean') p.sensitive = raw.sensitive;
     if (isOneOf(REACTIVITY, raw.skinReactivity)) p.skinReactivity = raw.skinReactivity;
     if (isStringArray(raw.excludedIngredients)) p.excludedIngredients = raw.excludedIngredients;
@@ -211,4 +225,20 @@ export function validateImport(imported: unknown): ValidatedImport | null {
         result.products !== undefined ||
         (result.checkIns !== undefined && Object.keys(result.checkIns).length > 0);
     return hasAnything ? result : null;
+}
+
+/**
+ * A profile read from the cloud: validated, with defaults for anything missing.
+ * Returns undefined when there is nothing usable (treated as "no profile saved yet").
+ */
+export function validateRemoteProfile(raw: unknown): Profile | undefined {
+    const partial = validateProfile(raw);
+    if (!partial) return undefined;
+    return {
+        concerns: [],
+        sensitive: false,
+        excludedIngredients: [],
+        isOnboarded: false,
+        ...partial,
+    };
 }

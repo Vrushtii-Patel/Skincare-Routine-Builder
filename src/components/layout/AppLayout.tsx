@@ -1,5 +1,6 @@
 import React from 'react';
-import { Outlet, Link } from 'react-router-dom';
+import { Outlet, Link, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { useStore } from '../../store/useStore';
 import { Navbar } from './Navbar';
 import { AppDisclaimerFooter } from '../safety/SafetyNotices';
@@ -7,6 +8,7 @@ import { AppDisclaimerFooter } from '../safety/SafetyNotices';
 export const AppLayout: React.FC = () => {
   const isGuest = useStore((state) => state.isGuest);
   const user = useStore((state) => state.user);
+  const location = useLocation();
 
   return (
     <div className="min-h-screen flex flex-col relative overflow-x-hidden pb-20 md:pb-8">
@@ -31,7 +33,10 @@ export const AppLayout: React.FC = () => {
 
       {/* Main Content Area */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 relative z-10">
-        <Outlet />
+        {/* Keyed by route so navigating away from a crashed page recovers; the navbar stays usable */}
+        <ErrorBoundary key={location.pathname} compact>
+          <Outlet />
+        </ErrorBoundary>
       </main>
 
       {/* Footer */}

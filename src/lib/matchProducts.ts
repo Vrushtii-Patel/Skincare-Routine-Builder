@@ -40,16 +40,32 @@ export function buildDailyRoutineSlots(
   ): RoutineSlotItem[] => {
     const slots: RoutineSlotItem[] = [];
 
+    // Essentials come from the plan's routine lists, so a product set to PM only never
+    // shows in the morning and a second cleanser/moisturiser can fill the other routine.
+    const pickEssential = (type: Product['type']): Product | undefined => {
+      const candidates = activeProducts.filter((p) => p.type === type && scheduledIds.has(p.id));
+      return candidates.find((p) => p.directions?.time === timeOfDay) ?? candidates[0];
+    };
+    // Owned but not usable today (e.g. an exfoliating cleanser scheduled on set nights)
+    const unavailableNote = (type: Product['type']): string | undefined => {
+      const owned = activeProducts.find((p) => p.type === type);
+      return owned
+        ? `${owned.name} is scheduled on specific nights only. Use a gentle ${type} on the other days.`
+        : undefined;
+    };
+
     // 1. Cleanser (Essential)
-    const cleanser = activeProducts.find((p) => p.type === 'cleanser');
+    const cleanser = pickEssential('cleanser');
     slots.push({
       slot: 'cleanser',
       product: cleanser,
       isOptional: false,
       isGap: !cleanser,
-      guidance: timeOfDay === 'AM'
-        ? 'Gently remove overnight oils and prepare skin.'
-        : 'Remove makeup, sunscreen, and daily buildup with a gentle cleanser.',
+      guidance: !cleanser && unavailableNote('cleanser')
+        ? unavailableNote('cleanser')
+        : timeOfDay === 'AM'
+          ? 'Gently remove overnight oils and prepare skin.'
+          : 'Remove makeup, sunscreen, and daily buildup with a gentle cleanser.',
     });
 
     // 2. Toner (Optional)
@@ -88,22 +104,26 @@ export function buildDailyRoutineSlots(
     }
 
     // 4. Moisturizer (Essential)
-    const moisturizer = activeProducts.find((p) => p.type === 'moisturizer');
+    const moisturizer = pickEssential('moisturizer');
     slots.push({
       slot: 'moisturizer',
       product: moisturizer,
       isOptional: false,
       isGap: !moisturizer,
-      guidance: timeOfDay === 'AM'
-        ? 'Lightweight hydration to support your moisture barrier throughout the day.'
-        : 'Nourishing cream to seal in actives and repair skin overnight.',
+      guidance: !moisturizer && unavailableNote('moisturizer')
+        ? unavailableNote('moisturizer')
+        : timeOfDay === 'AM'
+          ? 'Lightweight hydration to support your moisture barrier throughout the day.'
+          : 'Nourishing cream to seal in actives and repair skin overnight.',
     });
 
     // 5. Sunscreen (Essential in AM, omitted in PM)
     if (timeOfDay === 'AM') {
-      const sunscreen = activeProducts.find(
-        (p) => p.type === 'sunscreen' || p.ingredients.includes('sunscreen-filters')
-      );
+      // A dedicated sunscreen wins; an SPF moisturiser/serum only fills the slot when there isn't one.
+      const inRoutine = activeProducts.filter((p) => scheduledIds.has(p.id));
+      const sunscreen =
+        inRoutine.find((p) => p.type === 'sunscreen') ??
+        inRoutine.find((p) => p.ingredients.includes('sunscreen-filters'));
       slots.push({
         slot: 'sunscreen',
         product: sunscreen,

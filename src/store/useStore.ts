@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { format, subDays } from 'date-fns';
 import { Product, Profile, CheckInRecord } from '../types';
-import { validateImport } from '../lib/validateImport';
+import { validateImport, validateProduct, validateCheckIn, validateProfile } from '../lib/validateImport';
 
 export const CURRENT_SCHEMA_VERSION = 1;
 
@@ -25,6 +25,13 @@ interface AppState {
   user: AuthUser | null;
   /** True while exploring the demo with sample data and no account. */
   isGuest: boolean;
+  /** True when the visitor chose to keep their own data on this device only (no Firebase keys). */
+  isLocalOnly: boolean;
+  /**
+   * False until Firebase has reported the restored session (or confirmed there is none).
+   * Route guards must wait for this, otherwise a signed-in user is bounced on every reload.
+   */
+  authReady: boolean;
   profile: Profile;
   products: Product[];
   checkIns: Record<string, CheckInRecord>;
@@ -35,6 +42,9 @@ interface AppState {
 
   // Actions
   setUser: (user: AuthUser | null) => void;
+  setAuthReady: () => void;
+  /** Keep working on this device without an account (used when Firebase isn't configured). */
+  enterLocalMode: () => void;
   requestCloudSync: () => void;
   updateProfile: (profile: Partial<Profile>) => void;
   resetOnboarding: () => void;
@@ -194,12 +204,47 @@ function buildSampleState(): Pick<AppState, 'profile' | 'products' | 'checkIns'>
   };
 }
 
+/**
+ * Browser storage can be hand-edited or corrupted: never let a malformed record
+ * reach the pages, which assume every Product has an `ingredients` array.
+ */
+export function mergePersistedState(persistedState: unknown, currentState: AppState): AppState {
+  const persisted = (persistedState ?? {}) as Partial<AppState>;
+  const products = Array.isArray(persisted.products)
+    ? persisted.products.flatMap((raw) => {
+      const valid = validateProduct(raw);
+      return valid ? [valid] : [];
+    })
+    : currentState.products;
+  const checkIns: Record<string, CheckInRecord> = {};
+  if (persisted.checkIns && typeof persisted.checkIns === 'object') {
+    for (const [date, raw] of Object.entries(persisted.checkIns)) {
+      const valid = validateCheckIn(raw);
+      if (valid) checkIns[date] = valid;
+    }
+  }
+  const profile: Profile = {
+    ...currentState.profile,
+    ...(validateProfile(persisted.profile) ?? {}),
+  };
+  return {
+    ...currentState,
+    isGuest: persisted.isGuest === true,
+    isLocalOnly: persisted.isLocalOnly === true,
+    profile,
+    products,
+    checkIns,
+  };
+}
+
 export const useStore = create<AppState>()(
   persist(
     (set, get) => ({
       version: CURRENT_SCHEMA_VERSION,
       user: null,
       isGuest: false,
+      isLocalOnly: false,
+      authReady: false,
       profile: DEFAULT_PROFILE,
       products: [],
       checkIns: {},
@@ -208,7 +253,10 @@ export const useStore = create<AppState>()(
       lastCloudSyncAt: null,
       cloudSyncRequest: 0,
 
-      setUser: (user) => set({ user }),
+      // Signing in supersedes local-only mode: the account becomes the owner of the data.
+      setUser: (user) => set(user ? { user, isLocalOnly: false } : { user }),
+      setAuthReady: () => set({ authReady: true }),
+      enterLocalMode: () => set({ isLocalOnly: true, isGuest: false }),
       requestCloudSync: () =>
         set((state) => ({ cloudSyncRequest: state.cloudSyncRequest + 1 })),
 
@@ -315,11 +363,21 @@ export const useStore = create<AppState>()(
           };
         }
 
-        set((state) => ({
-          profile: valid.profile ? { ...state.profile, ...valid.profile } : state.profile,
-          products: valid.products ?? state.products,
-          checkIns: valid.checkIns ? { ...state.checkIns, ...valid.checkIns } : state.checkIns,
-        }));
+        // Everything merges: imported records win on a matching id/date, nothing already
+        // on the shelf is deleted (a deletion would also sync to the cloud account).
+        set((state) => {
+          let products = state.products;
+          if (valid.products) {
+            const byId = new Map(state.products.map((p) => [p.id, p]));
+            valid.products.forEach((p) => byId.set(p.id, p));
+            products = Array.from(byId.values());
+          }
+          return {
+            profile: valid.profile ? { ...state.profile, ...valid.profile } : state.profile,
+            products,
+            checkIns: valid.checkIns ? { ...state.checkIns, ...valid.checkIns } : state.checkIns,
+          };
+        });
 
         const skipped = valid.skippedProducts + valid.skippedCheckIns;
         return {
@@ -345,6 +403,7 @@ export const useStore = create<AppState>()(
       resetLocalState: () =>
         set({
           isGuest: false,
+          isLocalOnly: false,
           profile: { ...DEFAULT_PROFILE },
           products: [],
           checkIns: {},
@@ -371,10 +430,12 @@ export const useStore = create<AppState>()(
       partialize: (state) => ({
         version: state.version,
         isGuest: state.isGuest,
+        isLocalOnly: state.isLocalOnly,
         profile: state.profile,
         products: state.products,
         checkIns: state.checkIns,
       }),
+      merge: (persistedState, currentState) => mergePersistedState(persistedState, currentState),
       migrate: (persistedState: unknown, version: number) => {
         if (version === 0) {
           // Schema 0 -> 1 migration if needed

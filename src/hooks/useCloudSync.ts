@@ -33,8 +33,20 @@ function pickData(state: ReturnType<typeof useStore.getState>): UserDataPayload 
   return { profile: state.profile, products: state.products, checkIns: state.checkIns };
 }
 
+/** JSON with sorted keys, so two objects that differ only in key order compare equal. */
+function stableStringify(value: unknown): string {
+  return JSON.stringify(value, (_key, v) => {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      return Object.fromEntries(
+        Object.entries(v as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b))
+      );
+    }
+    return v;
+  });
+}
+
 function sameValue(a: unknown, b: unknown): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+  return stableStringify(a) === stableStringify(b);
 }
 
 function getChanges(previous: UserDataPayload, next: UserDataPayload): UserDataChanges {
@@ -108,7 +120,11 @@ export function useCloudSync(): void {
 
   // 1. Auth state -> store
   useEffect(() => {
-    return subscribeToAuth((user) => useStore.getState().setUser(user));
+    return subscribeToAuth((user) => {
+      const state = useStore.getState();
+      state.setUser(user);
+      state.setAuthReady();
+    });
   }, []);
 
   // 2 + 3. Initial reconcile, then live push

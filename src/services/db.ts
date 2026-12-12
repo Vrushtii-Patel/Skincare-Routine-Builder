@@ -18,6 +18,36 @@ import {
 } from 'firebase/firestore';
 import { getFirebase } from './firebase';
 import type { Product, Profile, CheckInRecord } from '../types';
+import { validateProduct, validateCheckIn, validateRemoteProfile } from '../lib/validateImport';
+
+/**
+ * Cloud documents are untrusted input (another client, an older app version or a manual
+ * edit could have written anything). Malformed records are skipped instead of reaching the UI.
+ */
+export function parseRemoteProducts(docs: { id: string; data: () => unknown }[]): Product[] {
+  const products: Product[] = [];
+  for (const d of docs) {
+    const data = d.data();
+    const withId =
+      data && typeof data === 'object' ? { id: d.id, ...(data as Record<string, unknown>) } : data;
+    const valid = validateProduct(withId);
+    if (valid) products.push(valid);
+    else console.warn(`Skipped malformed cloud product "${d.id}".`);
+  }
+  return products;
+}
+
+export function parseRemoteCheckIns(
+  docs: { id: string; data: () => unknown }[]
+): Record<string, CheckInRecord> {
+  const checkIns: Record<string, CheckInRecord> = {};
+  for (const d of docs) {
+    const valid = /^\d{4}-\d{2}-\d{2}$/.test(d.id) ? validateCheckIn(d.data()) : null;
+    if (valid) checkIns[d.id] = valid;
+    else console.warn(`Skipped malformed cloud check-in "${d.id}".`);
+  }
+  return checkIns;
+}
 
 export interface UserDataPayload {
   profile: Profile;
@@ -51,7 +81,7 @@ export function subscribeToUserData(
     onSnapshot(
       doc(fb.db, 'users', uid),
       (snapshot) => {
-        profile = snapshot.data()?.profile as Profile | undefined;
+        profile = validateRemoteProfile(snapshot.data()?.profile);
         hasProfileSnapshot = true;
         publish();
       },
@@ -60,7 +90,7 @@ export function subscribeToUserData(
     onSnapshot(
       collection(fb.db, 'users', uid, 'products'),
       (snapshot) => {
-        products = snapshot.docs.map((product) => product.data() as Product);
+        products = parseRemoteProducts(snapshot.docs);
         hasProductsSnapshot = true;
         publish();
       },
@@ -69,10 +99,7 @@ export function subscribeToUserData(
     onSnapshot(
       collection(fb.db, 'users', uid, 'checkins'),
       (snapshot) => {
-        checkIns = {};
-        snapshot.forEach((checkIn) => {
-          checkIns![checkIn.id] = checkIn.data() as CheckInRecord;
-        });
+        checkIns = parseRemoteCheckIns(snapshot.docs);
         hasCheckInsSnapshot = true;
         publish();
       },
@@ -106,18 +133,13 @@ export async function fetchUserDataFromRemote(uid: string): Promise<UserDataPayl
     getDocs(collection(fb.db, 'users', uid, 'checkins')),
   ]);
 
-  const profile = userSnap.data()?.profile as Profile | undefined;
+  const profile = validateRemoteProfile(userSnap.data()?.profile);
   if (!profile) return null; // brand-new account, nothing saved yet
-
-  const checkIns: Record<string, CheckInRecord> = {};
-  checkInsSnap.forEach((d) => {
-    checkIns[d.id] = d.data() as CheckInRecord;
-  });
 
   return {
     profile,
-    products: productsSnap.docs.map((d) => d.data() as Product),
-    checkIns,
+    products: parseRemoteProducts(productsSnap.docs),
+    checkIns: parseRemoteCheckIns(checkInsSnap.docs),
   };
 }
 

@@ -121,15 +121,14 @@ export const Settings: React.FC = () => {
             <div
               role={cloudSyncStatus === 'error' ? 'alert' : 'status'}
               aria-live="polite"
-              className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl border text-xs ${
-                cloudSyncStatus === 'error'
-                  ? 'bg-rose-50 border-rose-300 text-rose-900'
-                  : cloudSyncStatus === 'offline'
+              className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl border text-xs ${cloudSyncStatus === 'error'
+                ? 'bg-rose-50 border-rose-300 text-rose-900'
+                : cloudSyncStatus === 'offline'
                   ? 'bg-cream-50 border-cream-300 text-cocoa-800'
                   : cloudSyncStatus === 'synced'
-                  ? 'bg-sage-50 border-sage-200 text-sage-900'
-                  : 'bg-lavender-50 border-lavender-200 text-lavender-900'
-              }`}
+                    ? 'bg-sage-50 border-sage-200 text-sage-900'
+                    : 'bg-lavender-50 border-lavender-200 text-lavender-900'
+                }`}
             >
               <div className="flex items-start gap-2">
                 {cloudSyncStatus === 'offline' ? (
@@ -146,12 +145,12 @@ export const Settings: React.FC = () => {
                     {cloudSyncStatus === 'syncing'
                       ? 'Syncing with Cloud...'
                       : cloudSyncStatus === 'synced'
-                      ? 'Synced with Cloud'
-                      : cloudSyncStatus === 'offline'
-                      ? 'Offline — changes will sync when reconnected'
-                      : cloudSyncStatus === 'error'
-                      ? 'Sync failed — your changes remain saved locally'
-                      : 'Preparing cloud sync...'}
+                        ? 'Synced with Cloud'
+                        : cloudSyncStatus === 'offline'
+                          ? 'Offline — changes will sync when reconnected'
+                          : cloudSyncStatus === 'error'
+                            ? 'Sync failed — your changes remain saved locally'
+                            : 'Preparing cloud sync...'}
                   </p>
                   {cloudSyncStatus === 'error' && cloudSyncError && (
                     <p className="mt-1 break-words">{cloudSyncError}</p>
@@ -327,6 +326,10 @@ export const Settings: React.FC = () => {
             </button>
           )}
         </div>
+        <p className="text-xs text-cocoa-500">
+          Importing merges with what you have: matching products and days are updated, and nothing
+          already on your shelf is deleted.
+        </p>
       </div>
 
       {/* Danger Zone */}

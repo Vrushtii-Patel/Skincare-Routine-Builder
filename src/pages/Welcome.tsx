@@ -149,6 +149,7 @@ export const Welcome: React.FC = () => {
   const isOnboarded = useStore((state) => state.profile.isOnboarded);
   const user = useStore((state) => state.user);
   const isGuest = useStore((state) => state.isGuest);
+  const isLocalOnly = useStore((state) => state.isLocalOnly);
   const enterGuestMode = useStore((state) => state.enterGuestMode);
   const [searchParams] = useSearchParams();
 
@@ -159,7 +160,7 @@ export const Welcome: React.FC = () => {
 
   const handleStart = () => {
     // If not signed in (or exploring the demo) or not onboarded, go to the quiz
-    if ((user || isGuest) && isOnboarded) {
+    if ((user || isGuest || isLocalOnly) && isOnboarded) {
       navigate('/today');
     } else {
       navigate('/quiz');

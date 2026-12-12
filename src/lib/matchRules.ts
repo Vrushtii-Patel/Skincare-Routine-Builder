@@ -13,6 +13,20 @@ import {
   Ingredient,
 } from '../types';
 
+/** Categories where "same ingredient in two products" is just normal layering, not repeat dosing. */
+const SUPPORTIVE_CATEGORIES = new Set(['hydrator', 'soothing', 'sunscreen']);
+
+// findRuleForIngredientPair runs inside nested loops: build the id lookup once per dataset.
+const ingredientMapCache = new WeakMap<ReferenceData, Map<string, Ingredient>>();
+function getIngredientMap(data: ReferenceData): Map<string, Ingredient> {
+  let map = ingredientMapCache.get(data);
+  if (!map) {
+    map = new Map(data.ingredients.map((i) => [i.id, i]));
+    ingredientMapCache.set(data, map);
+  }
+  return map;
+}
+
 const SEVERITY_RANK: Record<ConflictSeverity, number> = {
   caution: 3,
   notice: 2,
@@ -52,7 +66,7 @@ export function findRuleForIngredientPair(
     return null; // A distinct pair is required
   }
 
-  const ingredientMap = new Map(data.ingredients.map((i) => [i.id, i]));
+  const ingredientMap = getIngredientMap(data);
   const ingA = ingredientMap.get(ingAId);
   const ingB = ingredientMap.get(ingBId);
 
@@ -121,7 +135,7 @@ export function matchProductConflicts(
   const activeProducts = products.filter((p) => !p.isArchived);
   const matchedConflicts: MatchedConflict[] = [];
   const seenPairKeys = new Set<string>();
-  const ingredientMap = new Map(data.ingredients.map((ingredient) => [ingredient.id, ingredient]));
+  const ingredientMap = getIngredientMap(data);
 
   // Compare each pair of products
   for (let i = 0; i < activeProducts.length; i++) {
@@ -139,6 +153,10 @@ export function matchProductConflicts(
       for (const ingAId of prodA.ingredients) {
         for (const ingBId of prodB.ingredients) {
           if (ingAId === ingBId) {
+            // Humectants, barrier lipids and SPF filters appear in most routines; flagging them
+            // would bury the notices that matter. Only repeated actives are worth surfacing.
+            const category = ingredientMap.get(ingAId)?.category;
+            if (category && SUPPORTIVE_CATEGORIES.has(category)) continue;
             const sortedProds = [prodA.id, prodB.id].sort();
             const dedupKey = `duplicate-ingredient__${sortedProds.join(':')}__${ingAId}`;
             if (seenPairKeys.has(dedupKey)) continue;
@@ -244,4 +262,3 @@ export function matchProductConflicts(
 
   return matchedConflicts;
 }
-
