@@ -13,7 +13,9 @@ export function useAuth() {
     setLoading(true);
     setError(null);
     try {
-      await signInWithGoogleService();
+      const session = await signInWithGoogleService();
+      // The auth listener may not be running yet on a first-time visit, so set the user directly.
+      useStore.getState().setUser(session);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed');
     } finally {
@@ -25,6 +27,7 @@ export function useAuth() {
     setLoading(true);
     try {
       await signOutService();
+      useStore.getState().setUser(null);
       // The data stays in the account's cloud copy. Wiping it locally stops the
       // next person on this browser from seeing it (or uploading it to their own account).
       useStore.getState().resetLocalState();

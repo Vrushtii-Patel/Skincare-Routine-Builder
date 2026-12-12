@@ -27,16 +27,42 @@ function toSession(user: User): UserSession {
   };
 }
 
+const SIGNED_IN_BEFORE_KEY = 'skincare-signed-in-before';
+
+/**
+ * A small marker that this browser has signed in before. Firebase Auth (and its
+ * third-party iframe script) only has to load on a device that might have a session
+ * to restore, so first-time visitors don't download it on the landing page.
+ */
+export function hasSignedInBefore(): boolean {
+  try {
+    return window.localStorage.getItem(SIGNED_IN_BEFORE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setSignedInBefore(value: boolean): void {
+  try {
+    if (value) window.localStorage.setItem(SIGNED_IN_BEFORE_KEY, '1');
+    else window.localStorage.removeItem(SIGNED_IN_BEFORE_KEY);
+  } catch {
+    /* storage unavailable: the next visit simply loads auth again */
+  }
+}
+
 export async function signInWithGoogleService(): Promise<UserSession> {
   const fb = getFirebase();
   if (!fb) {
     throw new Error('Firebase is not configured. Add the VITE_FIREBASE_* keys to .env.');
   }
   const credential = await signInWithPopup(fb.auth, new GoogleAuthProvider());
+  setSignedInBefore(true);
   return toSession(credential.user);
 }
 
 export async function signOutService(): Promise<void> {
+  setSignedInBefore(false);
   const fb = getFirebase();
   if (fb) await signOut(fb.auth);
 }

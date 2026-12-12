@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 const auth = vi.hoisted(() => ({ emit: null as null | ((user: unknown) => void) }));
 
 vi.mock('../services/auth', () => ({
+    hasSignedInBefore: () => true,
     subscribeToAuth: (cb: (user: unknown) => void) => {
         auth.emit = cb;
         return () => undefined;

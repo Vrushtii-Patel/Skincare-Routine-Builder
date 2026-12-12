@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '../store/useStore';
 import { mergeRemoteData } from '../lib/mergeRemote';
-import { subscribeToAuth } from '../services/auth';
+import { hasSignedInBefore, subscribeToAuth } from '../services/auth';
 import {
   fetchUserDataFromRemote,
   pushUserDataChanges,
@@ -100,8 +100,13 @@ export function useCloudSync(): void {
   const uid = useStore((state) => state.user?.uid);
   const activeUid = useRef<string | null>(null);
 
-  // 1. Auth state -> store
+  // 1. Auth state -> store. First-time visitors skip Firebase Auth entirely (it is loaded on
+  //    sign-in instead, see signInWithGoogleService); returning visitors restore their session.
   useEffect(() => {
+    if (!hasSignedInBefore()) {
+      useStore.getState().setAuthReady();
+      return;
+    }
     return subscribeToAuth((user) => {
       const state = useStore.getState();
       state.setUser(user);

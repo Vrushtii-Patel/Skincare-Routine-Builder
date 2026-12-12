@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   subscribeToAuth: vi.fn(),
+  hasSignedInBefore: vi.fn(),
   fetchUserDataFromRemote: vi.fn(),
   pushUserDataChanges: vi.fn(),
   subscribeToUserData: vi.fn(),
@@ -11,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../../services/auth', () => ({
   subscribeToAuth: mocks.subscribeToAuth,
+  hasSignedInBefore: mocks.hasSignedInBefore,
 }));
 
 vi.mock('../../services/db', () => ({
@@ -39,6 +41,7 @@ describe('useCloudSync account switching', () => {
     window.localStorage.removeItem('skincare-last-uid');
     vi.clearAllMocks();
     mocks.subscribeToAuth.mockReturnValue(() => undefined);
+    mocks.hasSignedInBefore.mockReturnValue(true);
     mocks.subscribeToUserData.mockReturnValue(() => undefined);
     mocks.fetchUserDataFromRemote.mockResolvedValue(null);
     mocks.syncUserDataToRemote.mockResolvedValue(true);
@@ -259,6 +262,14 @@ describe('useCloudSync account switching', () => {
     expect(useStore.getState().checkIns).toEqual({ '2026-12-01': { am: true, pm: false } });
     expect(useStore.getState().profile.concerns).toEqual(['barrier']);
     expect(useStore.getState().cloudSyncStatus).toBe('synced');
+    unmount();
+  });
+
+  it('does not load Firebase Auth for a first-time visitor, and the app is ready without it', async () => {
+    mocks.hasSignedInBefore.mockReturnValue(false);
+    const { unmount } = renderHook(() => useCloudSync());
+    await waitFor(() => expect(useStore.getState().authReady).toBe(true));
+    expect(mocks.subscribeToAuth).not.toHaveBeenCalled();
     unmount();
   });
 });
