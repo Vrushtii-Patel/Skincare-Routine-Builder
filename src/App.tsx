@@ -12,6 +12,7 @@ import { Settings } from './pages/Settings';
 import { NotFound } from './pages/NotFound';
 import { useCloudSync } from './hooks/useCloudSync';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { SkincareLoader } from './components/ui/SkincareLoader';
 
 // Welcome is the only page that uses Three.js (its 3D hero bottle). Loading it lazily keeps
 // Three.js out of the main bundle, so returning users who land on /today never download it.
@@ -36,7 +37,7 @@ export const App: React.FC = () => {
 
   return (
     <ErrorBoundary>
-      <Suspense fallback={<PageLoading />}>
+      <Suspense fallback={<SkincareLoader />}>
         <Routes>
           {/* Root redirect */}
           <Route
@@ -83,12 +84,6 @@ export const App: React.FC = () => {
     </ErrorBoundary>
   );
 };
-
-const PageLoading: React.FC = () => (
-  <div role="status" aria-live="polite" className="min-h-screen flex items-center justify-center text-sm text-cocoa-500">
-    Loading…
-  </div>
-);
 
 const SessionSplash: React.FC = () => (
   <div
