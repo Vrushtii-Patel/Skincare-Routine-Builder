@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '../store/useStore';
 import { mergeRemoteData } from '../lib/mergeRemote';
+import { getChanges, hasChanges, sameValue } from '../lib/syncDiff';
 import { hasSignedInBefore, subscribeToAuth } from '../services/auth';
 import {
   fetchUserDataFromRemote,
   pushUserDataChanges,
   subscribeToUserData,
   syncUserDataToRemote,
-  type UserDataChanges,
   type UserDataPayload,
 } from '../services/db';
 
@@ -32,56 +32,6 @@ function writeLastUid(uid: string): void {
 
 function pickData(state: ReturnType<typeof useStore.getState>): UserDataPayload {
   return { profile: state.profile, products: state.products, checkIns: state.checkIns };
-}
-
-/** JSON with sorted keys, so two objects that differ only in key order compare equal. */
-function stableStringify(value: unknown): string {
-  return JSON.stringify(value, (_key, v) => {
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
-      return Object.fromEntries(
-        Object.entries(v as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b))
-      );
-    }
-    return v;
-  });
-}
-
-function sameValue(a: unknown, b: unknown): boolean {
-  return stableStringify(a) === stableStringify(b);
-}
-
-function getChanges(previous: UserDataPayload, next: UserDataPayload): UserDataChanges {
-  const previousProducts = new Map(previous.products.map((product) => [product.id, product]));
-  const nextProductIds = new Set(next.products.map((product) => product.id));
-  const upsertCheckIns: UserDataChanges['upsertCheckIns'] = {};
-
-  for (const [date, record] of Object.entries(next.checkIns)) {
-    if (!sameValue(previous.checkIns[date], record)) upsertCheckIns[date] = record;
-  }
-
-  return {
-    profile: sameValue(previous.profile, next.profile) ? undefined : next.profile,
-    upsertProducts: next.products.filter(
-      (product) => !sameValue(previousProducts.get(product.id), product)
-    ),
-    deleteProductIds: previous.products
-      .filter((product) => !nextProductIds.has(product.id))
-      .map((product) => product.id),
-    upsertCheckIns,
-    deleteCheckInDates: Object.keys(previous.checkIns).filter(
-      (date) => !(date in next.checkIns)
-    ),
-  };
-}
-
-function hasChanges(changes: UserDataChanges): boolean {
-  return (
-    changes.profile !== undefined ||
-    changes.upsertProducts.length > 0 ||
-    changes.deleteProductIds.length > 0 ||
-    Object.keys(changes.upsertCheckIns).length > 0 ||
-    changes.deleteCheckInDates.length > 0
-  );
 }
 
 function isOnline(): boolean {
