@@ -15,6 +15,8 @@ import {
   HelpCircle,
   ChevronDown,
   ChevronUp,
+  Plus,
+  X,
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { SkinType, SkinConcern, SkinReactivity } from '../types';
@@ -22,6 +24,19 @@ import { Modal } from '../components/ui/Modal';
 import { signInWithGoogleService } from '../services/auth';
 import type { Gender } from '../types';
 import { isFirebaseConfigured } from '../services/firebase';
+import { EXCLUSION_INGREDIENTS } from '../data/exclusionIngredients';
+import { loadReferenceData } from '../lib/loadData';
+import {
+  type ExclusionKind,
+  MAX_CUSTOM_LENGTH,
+  MAX_EXCLUSIONS,
+  displayName,
+  getAvoidIds,
+  getPreferNotIds,
+  isCustomId,
+  resolveIngredientInput,
+  unionExcluded,
+} from '../lib/ingredientExclusions';
 
 const SKIN_TYPES: { type: SkinType; label: string; desc: string }[] = [
   {
@@ -107,9 +122,19 @@ export const Quiz: React.FC = () => {
   const [experience, setExperience] = useState<'beginner' | 'intermediate' | 'experienced'>(
     profile.isOnboarded && profile.experienceLevel ? profile.experienceLevel : 'beginner'
   );
-  const [excludedIngredients, setExcludedIngredients] = useState<string[]>(
-    profile.isOnboarded ? profile.excludedIngredients : []
+  const [avoidIds, setAvoidIds] = useState<string[]>(
+    profile.isOnboarded ? getAvoidIds(profile) : []
   );
+  const [preferNotIds, setPreferNotIds] = useState<string[]>(
+    profile.isOnboarded ? getPreferNotIds(profile) : []
+  );
+  const [customLabels, setCustomLabels] = useState<Record<string, string>>(
+    profile.isOnboarded ? profile.customIngredientLabels ?? {} : {}
+  );
+  const [customText, setCustomText] = useState('');
+  const [customKind, setCustomKind] = useState<ExclusionKind>('avoid');
+  const [customMessage, setCustomMessage] = useState<string | null>(null);
+  const knownIngredients = React.useMemo(() => loadReferenceData().ingredients, []);
   const [pregnancyOrNursing, setPregnancyOrNursing] = useState<boolean>(
     profile.isOnboarded && profile.pregnancyOrNursing ? profile.pregnancyOrNursing : false
   );
@@ -135,51 +160,6 @@ export const Quiz: React.FC = () => {
     );
   };
 
-  const commonAvoidableIngredients = [
-    {
-      id: 'retinol',
-      label: 'Retinol',
-      desc: 'A vitamin A ingredient commonly used in skincare for acne and visible signs of aging.',
-      preferenceReasons: 'Already using prescription retinoids, experiencing peeling/dryness, or personal preference to avoid active retinoids.',
-      allergyNote: 'Exclude if pregnant or nursing without clinician approval. True contact allergy is rare; irritation is more common.',
-    },
-    {
-      id: 'benzoyl-peroxide',
-      label: 'Benzoyl Peroxide',
-      desc: 'An antibacterial ingredient commonly used to target and prevent acne breakouts.',
-      preferenceReasons: 'Skin prone to dryness and peeling, or wanting to prevent fabric and towel bleaching.',
-      allergyNote: 'True allergic contact dermatitis can occur (severe itching, swelling, or hives). Discontinue if experienced.',
-    },
-    {
-      id: 'salicylic-acid',
-      label: 'Salicylic Acid (BHA)',
-      desc: 'An exfoliating ingredient commonly used for clogged pores and acne-prone skin.',
-      preferenceReasons: 'Skin prone to over-drying, or already using sufficient clarifying treatments in your routine.',
-      allergyNote: 'Avoid if you have a known allergy or sensitivity to aspirin or other salicylates.',
-    },
-    {
-      id: 'glycolic-acid',
-      label: 'Glycolic Acid (AHA)',
-      desc: 'An alpha-hydroxy acid commonly used to exfoliate skin surface texture and dullness.',
-      preferenceReasons: 'Sensitized moisture barrier that easily stings, or currently focusing on barrier repair over resurfacing.',
-      allergyNote: 'Primarily causes irritation rather than true allergy; avoid on compromised, peeling, or sunburned skin.',
-    },
-    {
-      id: 'colloidal-oatmeal',
-      label: 'Colloidal Oatmeal',
-      desc: 'A soothing ingredient derived from finely ground oats, commonly used to calm dry or irritated skin.',
-      preferenceReasons: 'Personal preference for lightweight gel formulas or non-oat moisturiser textures.',
-      allergyNote: 'Avoid if you have a diagnosed oat allergy, grain allergy, or severe contact sensitivity.',
-    },
-    {
-      id: 'sulfur',
-      label: 'Sulfur',
-      desc: 'A mineral ingredient commonly used in clarifying treatments for blemishes and oily skin.',
-      preferenceReasons: 'Preference to avoid distinct mineral scents, or skin prone to over-drying with clarifying minerals.',
-      allergyNote: 'Avoid if you have a known contact allergy or diagnosed sensitivity to topical sulfur products.',
-    },
-  ];
-
   // Total 7 steps:
   // 0: About You (age, gender), 1: Skin Type, 2: Concerns, 3: Sensitivity & Experience,
   // 4: Exclusions, 5: Review & Advisories, 6: Ritual Ready (Google Sign-In)
@@ -202,12 +182,69 @@ export const Quiz: React.FC = () => {
     }
   };
 
-  const toggleExcluded = (id: string) => {
-    if (excludedIngredients.includes(id)) {
-      setExcludedIngredients(excludedIngredients.filter((i) => i !== id));
-    } else {
-      setExcludedIngredients([...excludedIngredients, id]);
+  /** Puts an ingredient in one list, or takes it out if it is already there. Never in both. */
+  const setIngredientKind = (id: string, kind: ExclusionKind) => {
+    const inList = kind === 'avoid' ? avoidIds : preferNotIds;
+    if (inList.includes(id)) {
+      if (kind === 'avoid') setAvoidIds(avoidIds.filter((i) => i !== id));
+      else setPreferNotIds(preferNotIds.filter((i) => i !== id));
+      return;
     }
+    if (avoidIds.length + preferNotIds.length >= MAX_EXCLUSIONS && !avoidIds.includes(id) && !preferNotIds.includes(id)) {
+      setCustomMessage(`You can add up to ${MAX_EXCLUSIONS} ingredients.`);
+      return;
+    }
+    if (kind === 'avoid') {
+      setAvoidIds([...avoidIds, id]);
+      setPreferNotIds(preferNotIds.filter((i) => i !== id));
+    } else {
+      setPreferNotIds([...preferNotIds, id]);
+      setAvoidIds(avoidIds.filter((i) => i !== id));
+    }
+  };
+
+  const removeIngredient = (id: string) => {
+    setAvoidIds(avoidIds.filter((i) => i !== id));
+    setPreferNotIds(preferNotIds.filter((i) => i !== id));
+  };
+
+  const addCustomIngredient = () => {
+    const resolved = resolveIngredientInput(customText, knownIngredients);
+    if (!resolved) {
+      setCustomMessage('Type an ingredient name first.');
+      return;
+    }
+    if (avoidIds.length + preferNotIds.length >= MAX_EXCLUSIONS && !avoidIds.includes(resolved.id) && !preferNotIds.includes(resolved.id)) {
+      setCustomMessage(`You can add up to ${MAX_EXCLUSIONS} ingredients.`);
+      return;
+    }
+    // If it is already in the other list, an allergy always wins over a preference.
+    if (customKind === 'preferNot' && avoidIds.includes(resolved.id)) {
+      setCustomMessage(`${resolved.label} is already in your "need to avoid" list, which takes priority.`);
+      setCustomText('');
+      return;
+    }
+    if (isCustomId(resolved.id)) {
+      setCustomLabels((prev) => ({ ...prev, [resolved.id]: resolved.label }));
+    }
+    if (customKind === 'avoid') {
+      setAvoidIds((prev) => (prev.includes(resolved.id) ? prev : [...prev, resolved.id]));
+      setPreferNotIds((prev) => prev.filter((i) => i !== resolved.id));
+    } else {
+      setPreferNotIds((prev) => (prev.includes(resolved.id) ? prev : [...prev, resolved.id]));
+    }
+    setCustomMessage(null);
+    setCustomText('');
+  };
+
+  /** Profile fields for the exclusion step. `excludedIngredients` stays the union of both lists. */
+  const exclusionFields = {
+    excludedIngredients: unionExcluded(avoidIds, preferNotIds),
+    avoidIngredients: avoidIds,
+    preferNotIngredients: preferNotIds,
+    customIngredientLabels: Object.fromEntries(
+      Object.entries(customLabels).filter(([id]) => avoidIds.includes(id) || preferNotIds.includes(id))
+    ),
   };
 
   const handleNext = () => {
@@ -237,7 +274,7 @@ export const Quiz: React.FC = () => {
         sensitive,
         skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
         experienceLevel: experienceUnsure ? 'beginner' : experience,
-        excludedIngredients,
+        ...exclusionFields,
         pregnancyOrNursing,
         age: ageNumber,
         gender: gender ?? undefined,
@@ -267,7 +304,7 @@ export const Quiz: React.FC = () => {
       sensitive,
       skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
       experienceLevel: experienceUnsure ? 'beginner' : experience,
-      excludedIngredients,
+      ...exclusionFields,
       pregnancyOrNursing,
       age: ageNumber,
       gender: gender ?? undefined,
@@ -284,7 +321,7 @@ export const Quiz: React.FC = () => {
       sensitive,
       skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
       experienceLevel: experienceUnsure ? 'beginner' : experience,
-      excludedIngredients,
+      ...exclusionFields,
       pregnancyOrNursing,
       age: ageNumber,
       gender: gender ?? undefined,
@@ -691,7 +728,7 @@ export const Quiz: React.FC = () => {
           </div>
         )}
 
-        {/* Step 3: Excluded Ingredients */}
+        {/* Step 5: Ingredient exclusions */}
         {currentStep === 4 && (
           <div className="space-y-4 animate-fade-in">
             <div>
@@ -699,76 +736,104 @@ export const Quiz: React.FC = () => {
                 Exclusions
               </span>
               <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900 mt-1">
-                Are there any ingredients you prefer to avoid?
+                Which ingredients should we keep out of your routine?
               </h2>
               <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
-                Select ingredients you already know you want to avoid. We'll exclude them from your suggested routine where possible.
+                For each ingredient, tell us whether you need to avoid it or just prefer not to use it. Skip anything that doesn't apply.
               </p>
-              <div className="mt-2 text-xs text-cocoa-400 flex items-center gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5 text-cocoa-400 shrink-0" />
-                <span>Exclusion is based on your preference and does not replace clinical allergy diagnosis.</span>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-xs text-cocoa-700 leading-relaxed">
+                  <span className="font-semibold text-rose-800 block mb-0.5">Need to avoid</span>
+                  A known allergy, or an ingredient that has caused a reaction. We will never suggest or schedule a product containing it.
+                </div>
+                <div className="p-3 rounded-xl bg-lavender-50/70 border border-lavender-200 text-xs text-cocoa-700 leading-relaxed">
+                  <span className="font-semibold text-lavender-800 block mb-0.5">Prefer not to use</span>
+                  A personal preference, or something you simply don't want in your routine. We'll leave it out of suggestions.
+                </div>
+              </div>
+              <div className="mt-2 text-xs text-cocoa-400 flex items-start gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 text-cocoa-400 shrink-0 mt-0.5" />
+                <span>We can't diagnose allergies. If you've had a serious reaction, check with a clinician.</span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              {commonAvoidableIngredients.map((item) => {
-                const isSelected = excludedIngredients.includes(item.id);
+              {EXCLUSION_INGREDIENTS.map((item) => {
+                const isAvoid = avoidIds.includes(item.id);
+                const isPrefer = preferNotIds.includes(item.id);
                 const isExpanded = expandedIngredients.includes(item.id);
                 return (
                   <div
                     key={item.id}
-                    className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between ${isSelected
-                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                    className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between ${isAvoid
+                      ? 'bg-rose-50/80 border-rose-300 ring-1 ring-rose-300 shadow-2xs'
+                      : isPrefer
+                        ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                        : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
                       }`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => toggleExcluded(item.id)}
-                      className="cursor-pointer focus:outline-none flex-1 text-left w-full"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-sm text-cocoa-900">{item.label}</span>
-                        {isSelected && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
-                      </div>
+                    <div>
+                      <span className="font-semibold text-sm text-cocoa-900">{item.label}</span>
                       <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">{item.desc}</p>
-                    </button>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`${item.label} exclusion type`}>
+                      <button
+                        type="button"
+                        aria-pressed={isAvoid}
+                        onClick={() => setIngredientKind(item.id, 'avoid')}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${isAvoid
+                          ? 'bg-rose-600 border-rose-600 text-white'
+                          : 'bg-white border-cream-300 text-cocoa-700 hover:border-rose-300'
+                          }`}
+                      >
+                        {isAvoid && <Check className="w-3 h-3 stroke-[3]" />}
+                        Need to avoid
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={isPrefer}
+                        onClick={() => setIngredientKind(item.id, 'preferNot')}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${isPrefer
+                          ? 'bg-lavender-700 border-lavender-700 text-white'
+                          : 'bg-white border-cream-300 text-cocoa-700 hover:border-lavender-400'
+                          }`}
+                      >
+                        {isPrefer && <Check className="w-3 h-3 stroke-[3]" />}
+                        Prefer not to use
+                      </button>
+                    </div>
 
                     <div className="mt-3 pt-2.5 border-t border-cream-100/90">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleExpandedIngredient(item.id);
-                        }}
+                        onClick={() => toggleExpandedIngredient(item.id)}
                         className="inline-flex items-center gap-1 text-xs font-medium text-lavender-700 hover:text-lavender-900 focus:outline-none transition-colors cursor-pointer"
                         aria-expanded={isExpanded}
                       >
                         <span>{isExpanded ? 'Hide details' : 'Learn more'}</span>
-                        {isExpanded ? (
-                          <ChevronUp className="w-3.5 h-3.5" />
-                        ) : (
-                          <ChevronDown className="w-3.5 h-3.5" />
-                        )}
+                        {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                       </button>
 
                       {isExpanded && (
                         <div className="mt-2.5 p-3 rounded-xl bg-white/95 border border-cream-200/90 text-xs space-y-2 animate-fade-in shadow-2xs">
                           <div>
                             <span className="font-semibold text-cocoa-900 block text-[11px] uppercase tracking-wider mb-0.5">
-                              Why people avoid it
+                              Benefits
                             </span>
-                            <p className="text-cocoa-600 leading-relaxed text-[11.5px]">
-                              {item.preferenceReasons}
-                            </p>
+                            <p className="text-cocoa-600 leading-relaxed text-[11.5px]">{item.benefits}</p>
+                          </div>
+                          <div className="pt-2 border-t border-cream-100">
+                            <span className="font-semibold text-cocoa-900 block text-[11px] uppercase tracking-wider mb-0.5">
+                              Common irritation risks
+                            </span>
+                            <p className="text-cocoa-600 leading-relaxed text-[11.5px]">{item.irritationRisks}</p>
                           </div>
                           <div className="pt-2 border-t border-cream-100">
                             <span className="font-semibold text-amber-900 block text-[11px] uppercase tracking-wider mb-0.5">
-                              Allergy & Intolerance note
+                              Precautions
                             </span>
-                            <p className="text-amber-800 leading-relaxed text-[11.5px]">
-                              {item.allergyNote}
-                            </p>
+                            <p className="text-amber-800 leading-relaxed text-[11.5px]">{item.precautions}</p>
                           </div>
                         </div>
                       )}
@@ -777,6 +842,109 @@ export const Quiz: React.FC = () => {
                 );
               })}
             </div>
+
+            {/* Add another ingredient */}
+            <div className="p-4 rounded-2xl border border-cream-200 bg-white/80 space-y-3">
+              <div>
+                <h3 className="font-semibold text-sm text-cocoa-900">Don't see yours? Add another ingredient</h3>
+                <p className="text-xs text-cocoa-500 mt-1 leading-relaxed">
+                  Type any ingredient and choose which list it belongs in.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <label className="sr-only" htmlFor="custom-ingredient">Ingredient name</label>
+                <input
+                  id="custom-ingredient"
+                  type="text"
+                  value={customText}
+                  maxLength={MAX_CUSTOM_LENGTH}
+                  onChange={(e) => {
+                    setCustomText(e.target.value);
+                    setCustomMessage(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addCustomIngredient();
+                    }
+                  }}
+                  placeholder="e.g. Lanolin, Tea tree oil"
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-cream-300 bg-white text-sm text-cocoa-900 placeholder:text-cocoa-300 focus:outline-none focus:ring-2 focus:ring-lavender-400"
+                />
+                <button
+                  type="button"
+                  onClick={addCustomIngredient}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-cocoa-900 text-white text-sm font-medium hover:bg-cocoa-800 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Add to which list">
+                {([
+                  ['avoid', 'Need to avoid'],
+                  ['preferNot', 'Prefer not to use'],
+                ] as [ExclusionKind, string][]).map(([kind, label]) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    role="radio"
+                    aria-checked={customKind === kind}
+                    onClick={() => setCustomKind(kind)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${customKind === kind
+                      ? 'bg-cocoa-900 border-cocoa-900 text-white'
+                      : 'bg-white border-cream-300 text-cocoa-700 hover:border-cocoa-300'
+                      }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {customMessage && (
+                <p className="text-xs text-amber-800" role="status">{customMessage}</p>
+              )}
+              <p className="text-[11px] text-cocoa-400 leading-relaxed">
+                Ingredients we don't track in detail are matched by product name and notes only, so always check the label before using a product.
+              </p>
+            </div>
+
+            {/* Current choices */}
+            {(avoidIds.length > 0 || preferNotIds.length > 0) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {([
+                  ['avoid', 'Ingredients I need to avoid', avoidIds, 'bg-rose-50 border-rose-200 text-rose-900'],
+                  ['preferNot', 'Ingredients I prefer not to use', preferNotIds, 'bg-lavender-50 border-lavender-200 text-lavender-900'],
+                ] as [ExclusionKind, string, string[], string][]).map(([kind, title, ids, chip]) => (
+                  <div key={kind} className="p-3 rounded-2xl border border-cream-200 bg-white/80">
+                    <span className="text-[11px] uppercase tracking-wider font-semibold text-cocoa-700 block mb-2">
+                      {title} ({ids.length})
+                    </span>
+                    {ids.length === 0 ? (
+                      <p className="text-xs text-cocoa-400">None</p>
+                    ) : (
+                      <ul className="flex flex-wrap gap-1.5">
+                        {ids.map((id) => {
+                          const name = displayName(id, knownIngredients, customLabels);
+                          return (
+                            <li key={id} className={`inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full border text-xs ${chip}`}>
+                              {name}
+                              <button
+                                type="button"
+                                onClick={() => removeIngredient(id)}
+                                aria-label={`Remove ${name}`}
+                                className="p-0.5 rounded-full hover:bg-black/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -844,19 +1012,18 @@ export const Quiz: React.FC = () => {
                   step: 3,
                 },
                 {
-                  field: 'Ingredients to Avoid',
+                  field: 'Ingredients I need to avoid',
                   display:
-                    excludedIngredients.length > 0
-                      ? excludedIngredients
-                        .map((id) => {
-                          const found = commonAvoidableIngredients.find((i) => i.id === id);
-                          if (found) return found.label;
-                          return id
-                            .split('-')
-                            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                            .join(' ');
-                        })
-                        .join(', ')
+                    avoidIds.length > 0
+                      ? avoidIds.map((id) => displayName(id, knownIngredients, customLabels)).join(', ')
+                      : 'None',
+                  step: 4,
+                },
+                {
+                  field: 'Ingredients I prefer not to use',
+                  display:
+                    preferNotIds.length > 0
+                      ? preferNotIds.map((id) => displayName(id, knownIngredients, customLabels)).join(', ')
                       : 'None',
                   step: 4,
                 },

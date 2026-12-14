@@ -17,6 +17,7 @@ import {
   ConflictSeverity,
 } from '../types';
 import { loadProductCatalog } from './loadData';
+import { findExclusionMatches } from './ingredientExclusions';
 import { findRuleForIngredientPair } from './matchRules';
 import { format } from 'date-fns';
 
@@ -105,6 +106,21 @@ export function recommendProducts(
 
     // 1. Hard exclusion gate: never recommend products with excluded ingredients
     if (item.ingredients.some((ingId) => excludedSet.has(ingId))) {
+      continue;
+    }
+    // Allergies, preferences, fragrance and free-text entries (see ingredientExclusions.ts)
+    if (
+      findExclusionMatches(
+        {
+          ingredients: item.ingredients,
+          name: item.name,
+          text: item.summary,
+          fragranceFree: item.fragranceFree,
+        },
+        profile,
+        profile.customIngredientLabels
+      ).length > 0
+    ) {
       continue;
     }
 

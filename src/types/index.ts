@@ -178,7 +178,17 @@ export interface Profile {
   concerns: SkinConcern[];
   sensitive: boolean;
   skinReactivity?: SkinReactivity;
+  /**
+   * Everything the user excludes (allergies plus preferences). Kept as the union of the
+   * two lists below so older saved data and existing filters keep working.
+   */
   excludedIngredients: string[];
+  /** Known allergies or ingredients that caused a reaction. Never overridden by the engine. */
+  avoidIngredients?: string[];
+  /** Ingredients the user would rather not use. */
+  preferNotIngredients?: string[];
+  /** Display names for free-text ingredients, keyed by their `custom:` id. */
+  customIngredientLabels?: Record<string, string>;
   experienceLevel?: 'beginner' | 'intermediate' | 'experienced';
   pregnancyOrNursing?: boolean;
   isOnboarded: boolean;

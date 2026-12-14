@@ -16,6 +16,7 @@ import {
 } from '../types';
 import { findRuleForIngredientPair } from './matchRules';
 import { calculateProductExpiry } from './expiry';
+import { findExclusionMatches, displayName } from './ingredientExclusions';
 
 export const DAYS_OF_WEEK: Day[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -94,12 +95,36 @@ export function buildWeeklyPlan(
   for (const prod of activeProducts) {
     // 1.1 Excluded ingredients check (Hard constraint 2)
     const productExcluded = prod.ingredients.filter((id) => excludedSet.has(id));
-    if (productExcluded.length > 0) {
-      const names = productExcluded.map((id) => ingredientMap.get(id)?.name || id).join(', ');
+    const exclusionMatches = findExclusionMatches(
+      { ingredients: prod.ingredients, name: prod.name, text: prod.notes },
+      profile,
+      profile.customIngredientLabels
+    );
+    const allergyHits = exclusionMatches.filter((m) => m.kind === 'avoid');
+    if (allergyHits.length > 0) {
+      const names = allergyHits
+        .map((m) => displayName(m.id, data.ingredients, profile.customIngredientLabels))
+        .join(', ');
+      decisions.push({
+        code: 'ALLERGY_INGREDIENT',
+        productId: prod.id,
+        reason: `Contains an ingredient you need to avoid: ${names}. The app never schedules these, and this cannot be overridden.`,
+        resolutionOptions: [
+          'Remove product from shelf',
+          'Review ingredients you need to avoid in Settings',
+        ],
+      });
+      continue;
+    }
+    if (productExcluded.length > 0 || exclusionMatches.length > 0) {
+      const ids = Array.from(new Set([...productExcluded, ...exclusionMatches.map((m) => m.id)]));
+      const names = ids
+        .map((id) => displayName(id, data.ingredients, profile.customIngredientLabels))
+        .join(', ');
       decisions.push({
         code: 'EXCLUDED_INGREDIENT',
         productId: prod.id,
-        reason: `Contains excluded ingredient(s): ${names}. The app never auto-schedules avoided ingredients.`,
+        reason: `Contains excluded ingredient(s) you prefer not to use: ${names}. The app never auto-schedules excluded ingredients.`,
         resolutionOptions: [
           'Remove product from shelf',
           'Review excluded ingredients in Settings',

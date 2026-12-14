@@ -456,10 +456,7 @@ describe('UI Components & Accessibility', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
     // Step 3: Exclusions
-    expect(screen.getByText('Are there any ingredients you prefer to avoid?')).toBeInTheDocument();
-    expect(
-      screen.getByText("Select ingredients you already know you want to avoid. We'll exclude them from your suggested routine where possible.")
-    ).toBeInTheDocument();
+    expect(screen.getByText('Which ingredients should we keep out of your routine?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
     // Step 4: Profile Confirmation
@@ -659,53 +656,64 @@ describe('UI Components & Accessibility', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
-    // Step 3 Heading & Supporting Text
-    expect(screen.getByText('Are there any ingredients you prefer to avoid?')).toBeInTheDocument();
-    expect(
-      screen.getByText("Select ingredients you already know you want to avoid. We'll exclude them from your suggested routine where possible.")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Exclusion is based on your preference and does not replace clinical allergy diagnosis/i)
-    ).toBeInTheDocument();
+    // Heading and the allergy / preference distinction
+    expect(screen.getByText('Which ingredients should we keep out of your routine?')).toBeInTheDocument();
+    expect(screen.getAllByText('Need to avoid').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Prefer not to use').length).toBeGreaterThan(0);
+    expect(screen.getByText(/We can't diagnose allergies/i)).toBeInTheDocument();
 
     // Verify concise neutral descriptions
     expect(
-      screen.getByText('A vitamin A ingredient commonly used in skincare for acne and visible signs of aging.')
+      screen.getByText('An over-the-counter vitamin A ingredient used for acne and visible signs of ageing.')
     ).toBeInTheDocument();
     expect(
-      screen.getByText('An exfoliating ingredient commonly used for clogged pores and acne-prone skin.')
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('A soothing ingredient derived from finely ground oats, commonly used to calm dry or irritated skin.')
+      screen.getByText('Finely ground oats used to calm dry or irritated skin.')
     ).toBeInTheDocument();
 
-    // Verify "Learn more" buttons exist
+    // A much larger selection than the original six
     const learnMoreButtons = screen.getAllByRole('button', { name: /learn more/i });
-    expect(learnMoreButtons.length).toBe(6);
+    expect(learnMoreButtons.length).toBeGreaterThanOrEqual(15);
 
-    // Click "Learn more" on Retinol
+    // Learn more covers benefits, irritation risks and precautions
     const retinolCard = screen.getByText('Retinol').closest('.rounded-2xl') as HTMLElement;
-    const retinolLearnMore = within(retinolCard).getByRole('button', { name: /learn more/i });
-    fireEvent.click(retinolLearnMore);
-    expect(screen.getByText(/Already using prescription retinoids, experiencing peeling\/dryness/i)).toBeInTheDocument();
-    expect(screen.getByText(/Exclude if pregnant or nursing without clinician approval/i)).toBeInTheDocument();
+    fireEvent.click(within(retinolCard).getByRole('button', { name: /learn more/i }));
+    expect(within(retinolCard).getByText('Benefits')).toBeInTheDocument();
+    expect(within(retinolCard).getByText('Common irritation risks')).toBeInTheDocument();
+    expect(within(retinolCard).getByText('Precautions')).toBeInTheDocument();
+    expect(within(retinolCard).getByText(/Skip it in pregnancy or while nursing/i)).toBeInTheDocument();
 
-    // Click "Learn more" on Colloidal Oatmeal
     const oatCard = screen.getByText('Colloidal Oatmeal').closest('.rounded-2xl') as HTMLElement;
-    const oatLearnMore = within(oatCard).getByRole('button', { name: /learn more/i });
-    fireEvent.click(oatLearnMore);
-    expect(screen.getByText(/diagnosed oat allergy/i)).toBeInTheDocument();
+    fireEvent.click(within(oatCard).getByRole('button', { name: /learn more/i }));
+    expect(within(oatCard).getByText(/diagnosed oat or avenanthramide allergy/i)).toBeInTheDocument();
 
-    // Select Retinol to exclude it
-    fireEvent.click(screen.getByText('Retinol'));
+    // Retinol is an allergy; it cannot also sit in the preference list
+    fireEvent.click(within(retinolCard).getByRole('button', { name: 'Need to avoid' }));
+    expect(within(retinolCard).getByRole('button', { name: 'Need to avoid' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(within(retinolCard).getByRole('button', { name: 'Prefer not to use' }));
+    expect(within(retinolCard).getByRole('button', { name: 'Need to avoid' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(retinolCard).getByRole('button', { name: 'Prefer not to use' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(within(retinolCard).getByRole('button', { name: 'Need to avoid' }));
+    expect(within(retinolCard).getByRole('button', { name: 'Prefer not to use' })).toHaveAttribute('aria-pressed', 'false');
+
+    // Add another ingredient manually, as an allergy
+    fireEvent.change(screen.getByLabelText('Ingredient name'), { target: { value: 'Lanolin' } });
+    fireEvent.click(screen.getByRole('button', { name: /^add$/i }));
+    expect(screen.getByRole('button', { name: 'Remove Lanolin' })).toBeInTheDocument();
+    expect(screen.getByText('Ingredients I need to avoid (2)')).toBeInTheDocument();
+
+    // Typing a known ingredient maps onto it instead of duplicating it
+    fireEvent.change(screen.getByLabelText('Ingredient name'), { target: { value: 'retinol' } });
+    fireEvent.click(screen.getByRole('button', { name: /^add$/i }));
+    expect(screen.getByText('Ingredients I need to avoid (2)')).toBeInTheDocument();
 
     // Move to Step 4: Profile Confirmation
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
-    // Confirmation shows Retinol excluded
-    expect(screen.getByText('Ingredients to Avoid')).toBeInTheDocument();
-    expect(screen.getByText('Retinol')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Edit Ingredients to Avoid/i })).toBeInTheDocument();
+    // Confirmation shows both lists separately
+    expect(screen.getByText('Ingredients I need to avoid')).toBeInTheDocument();
+    expect(screen.getByText('Ingredients I prefer not to use')).toBeInTheDocument();
+    expect(screen.getByText('Retinol, Lanolin')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit Ingredients I need to avoid/i })).toBeInTheDocument();
   });
 
   it('renders clean user-friendly labels with Edit actions and optional pregnancy guidance explanation', () => {
@@ -730,8 +738,9 @@ describe('UI Components & Accessibility', () => {
     fireEvent.click(screen.getByText('Some experience'));
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
-    // Step 3: Select Colloidal Oatmeal to avoid
-    fireEvent.click(screen.getByText('Colloidal Oatmeal'));
+    // Step 3: Mark Colloidal Oatmeal as an ingredient to avoid
+    const oatPick = screen.getByText('Colloidal Oatmeal').closest('.rounded-2xl') as HTMLElement;
+    fireEvent.click(within(oatPick).getByRole('button', { name: 'Need to avoid' }));
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
     // Step 4: Profile Confirmation
@@ -754,10 +763,11 @@ describe('UI Components & Accessibility', () => {
     expect(screen.getByText('Some experience')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Edit Ingredient Experience/i })).toBeInTheDocument();
 
-    expect(screen.getByText('Ingredients to Avoid')).toBeInTheDocument();
+    expect(screen.getByText('Ingredients I need to avoid')).toBeInTheDocument();
     expect(screen.getByText('Colloidal Oatmeal')).toBeInTheDocument();
     expect(screen.queryByText('colloidal-oatmeal')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Edit Ingredients to Avoid/i })).toBeInTheDocument();
+    expect(screen.getByText('Ingredients I prefer not to use')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit Ingredients I need to avoid/i })).toBeInTheDocument();
 
     // Verify Pregnancy and Breastfeeding guidance explanation
     expect(

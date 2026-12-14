@@ -179,6 +179,19 @@ export function validateProfile(raw: unknown): Partial<Profile> | undefined {
     if (typeof raw.sensitive === 'boolean') p.sensitive = raw.sensitive;
     if (isOneOf(REACTIVITY, raw.skinReactivity)) p.skinReactivity = raw.skinReactivity;
     if (isStringArray(raw.excludedIngredients)) p.excludedIngredients = raw.excludedIngredients;
+    if (isStringArray(raw.avoidIngredients)) p.avoidIngredients = raw.avoidIngredients;
+    if (isStringArray(raw.preferNotIngredients)) p.preferNotIngredients = raw.preferNotIngredients;
+    if (isRecord(raw.customIngredientLabels)) {
+        const labels: Record<string, string> = {};
+        for (const [k, v] of Object.entries(raw.customIngredientLabels)) {
+            if (k.startsWith('custom:') && typeof v === 'string') labels[k] = v.slice(0, 60);
+        }
+        p.customIngredientLabels = labels;
+    }
+    // An allergy entry must always be part of the excluded union, even in hand-edited files
+    if (p.avoidIngredients?.length) {
+        p.excludedIngredients = Array.from(new Set([...(p.excludedIngredients ?? []), ...p.avoidIngredients]));
+    }
     if (isOneOf(EXPERIENCE, raw.experienceLevel)) p.experienceLevel = raw.experienceLevel;
     if (typeof raw.pregnancyOrNursing === 'boolean') p.pregnancyOrNursing = raw.pregnancyOrNursing;
     if (typeof raw.age === 'number' && Number.isInteger(raw.age) && raw.age >= 13 && raw.age <= 120) p.age = raw.age;
