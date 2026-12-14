@@ -13,6 +13,7 @@ const base = (over: Partial<MergeablePayload> = {}): MergeablePayload => ({
     products: [product('p1', 'One')],
     checkIns: { '2026-12-01': { am: true, pm: false } },
     productDeletions: {},
+    checkInDeletions: {},
     ...over,
 });
 
@@ -79,5 +80,12 @@ describe('getChanges', () => {
             base({ productDeletions: {} })
         );
         expect(changes.removeDeletionIds).toEqual(['p1']);
+    });
+
+    it('records a check-in deletion with its timestamp, and reports it as a delete', () => {
+        const changes = getChanges(base(), base({ checkIns: {}, checkInDeletions: { '2026-12-01': '2026-12-05T00:00:00Z' } }));
+        expect(changes.upsertCheckInDeletions).toEqual({ '2026-12-01': '2026-12-05T00:00:00Z' });
+        expect(changes.deleteCheckInDates).toEqual(['2026-12-01']);
+        expect(hasChanges(changes)).toBe(true);
     });
 });

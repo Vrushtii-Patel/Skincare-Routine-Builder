@@ -45,6 +45,7 @@ function pickData(state: ReturnType<typeof useStore.getState>): UserDataPayload 
         products: state.products,
         checkIns: state.checkIns,
         productDeletions: state.productDeletions,
+        checkInDeletions: state.checkInDeletions,
     };
 }
 
@@ -111,6 +112,7 @@ export function startCloudSync(uid: string, previousUid: string | null): () => v
             products: merged.products,
             checkIns: merged.checkIns,
             productDeletions: merged.productDeletions,
+            checkInDeletions: merged.checkInDeletions,
         });
         applyingRemote = false;
         last = remote;

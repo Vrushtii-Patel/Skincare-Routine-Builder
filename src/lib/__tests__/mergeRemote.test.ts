@@ -12,6 +12,7 @@ const remote = (over: Partial<MergeablePayload> = {}): MergeablePayload => ({
     products: [],
     checkIns: {},
     productDeletions: {},
+    checkInDeletions: {},
     ...over,
 });
 
@@ -21,7 +22,9 @@ const noChanges: MergeableChanges = {
     deleteProductIds: [],
     removeDeletionIds: [],
     upsertCheckIns: {},
+    upsertCheckInDeletions: {},
     deleteCheckInDates: [],
+    removeCheckInDeletionIds: [],
 };
 
 describe('mergeRemoteData: newer edit wins', () => {
@@ -66,7 +69,7 @@ describe('mergeRemoteData: newer edit wins', () => {
     });
 });
 
-describe('mergeRemoteData: deletions carry timestamps', () => {
+describe('mergeRemoteData: product deletions carry timestamps', () => {
     it('applies a local deletion that is newer than the remote copy', () => {
         const merged = mergeRemoteData(
             remote({ products: [product('p1', 'Gone', '2026-12-01T10:00:00Z')] }),
@@ -110,6 +113,37 @@ describe('mergeRemoteData: deletions carry timestamps', () => {
         );
         expect(merged.products).toEqual([]);
         expect(merged.productDeletions).toEqual({ p1: '2026-12-03T09:00:00Z' });
+    });
+});
+
+describe('mergeRemoteData: check-in deletions carry timestamps', () => {
+    const checkIn = (updatedAt: string) => ({ am: true, pm: false, updatedAt });
+
+    it('does not let an older local check-in deletion remove a newer remote check-in', () => {
+        const merged = mergeRemoteData(
+            remote({ checkIns: { '2026-12-01': checkIn('2026-12-03T09:00:00Z') } }),
+            { ...noChanges, upsertCheckInDeletions: { '2026-12-01': '2026-12-02T10:00:00Z' } }
+        );
+        expect(merged.checkIns['2026-12-01']).toBeDefined();
+        expect(merged.checkInDeletions).toEqual({});
+    });
+
+    it('applies a local check-in deletion that is newer than the remote record', () => {
+        const merged = mergeRemoteData(
+            remote({ checkIns: { '2026-12-01': checkIn('2026-12-01T09:00:00Z') } }),
+            { ...noChanges, upsertCheckInDeletions: { '2026-12-01': '2026-12-02T10:00:00Z' } }
+        );
+        expect(merged.checkIns['2026-12-01']).toBeUndefined();
+        expect(merged.checkInDeletions).toEqual({ '2026-12-01': '2026-12-02T10:00:00Z' });
+    });
+
+    it('does not bring back a check-in that a newer remote deletion removed', () => {
+        const merged = mergeRemoteData(
+            remote({ checkInDeletions: { '2026-12-01': '2026-12-03T09:00:00Z' } }),
+            { ...noChanges, upsertCheckIns: { '2026-12-01': checkIn('2026-12-02T10:00:00Z') } }
+        );
+        expect(merged.checkIns['2026-12-01']).toBeUndefined();
+        expect(merged.checkInDeletions).toEqual({ '2026-12-01': '2026-12-03T09:00:00Z' });
     });
 });
 

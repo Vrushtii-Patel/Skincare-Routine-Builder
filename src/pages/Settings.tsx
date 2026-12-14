@@ -43,6 +43,7 @@ export const Settings: React.FC = () => {
   );
   const [isClearModalOpen, setIsClearModalOpen] = useState(false);
   const [isSampleResetModalOpen, setIsSampleResetModalOpen] = useState(false);
+  const [isSignOutModalOpen, setIsSignOutModalOpen] = useState(false);
   const [importStatus, setImportStatus] = useState<{ success: boolean; message: string } | null>(null);
 
   const refData = loadReferenceData();
@@ -114,7 +115,12 @@ export const Settings: React.FC = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <p className="text-sm text-cocoa-700">Signed in as {user.email}</p>
-              <button type="button" onClick={logout} disabled={loading} className="btn-outline text-xs">
+              <button
+                type="button"
+                onClick={() => setIsSignOutModalOpen(true)}
+                disabled={loading}
+                className="btn-outline text-xs"
+              >
                 Sign out
               </button>
             </div>
@@ -383,6 +389,35 @@ export const Settings: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* Sign-out Confirmation Modal */}
+      <Modal
+        isOpen={isSignOutModalOpen}
+        onClose={() => setIsSignOutModalOpen(false)}
+        title="Sign out of this device?"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-cocoa-600 leading-relaxed">
+            Your routine stays saved to your account and comes back when you sign in again. The copy on this device will be removed, and you will return to the welcome page.
+          </p>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setIsSignOutModalOpen(false)} className="btn-ghost text-xs">
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignOutModalOpen(false);
+                void logout();
+              }}
+              className="btn-primary text-xs"
+            >
+              Yes, sign out
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Clear Confirmation Modal */}
       <Modal

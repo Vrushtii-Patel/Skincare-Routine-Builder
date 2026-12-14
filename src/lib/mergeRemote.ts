@@ -1,17 +1,17 @@
 /**
  * Pure merge of a remote snapshot with this device's unsynced changes.
  *
- * Every product has an event time: its `updatedAt` for an edit, or the `deletedAt` of its
- * tombstone for a deletion. When this device and the cloud both changed the same product,
- * the newer event wins, so neither an older edit nor an older deletion can overwrite a newer
- * one from another device. Ties go to the local change. Check-ins use the same rule.
+ * Products and check-ins share one rule. Each record has an event time: its `updatedAt`
+ * for an edit, or the `deletedAt` of its tombstone for a deletion. When this device and the
+ * cloud both changed the same record, the newer event wins, so an older edit or an older
+ * deletion can never overwrite a newer one from another device. Ties go to the local change.
  *
  * Remote profile changes are applied unless this device changed the profile itself.
  */
 
 import type { CheckInRecord, Product, Profile } from '../types';
 
-/** product id -> ISO time it was deleted */
+/** id (product id or check-in date) -> ISO time it was deleted */
 export type Tombstones = Record<string, string>;
 
 export interface MergeablePayload {
@@ -19,6 +19,7 @@ export interface MergeablePayload {
     products: Product[];
     checkIns: Record<string, CheckInRecord>;
     productDeletions: Tombstones;
+    checkInDeletions: Tombstones;
 }
 
 export interface MergeableChanges {
@@ -29,7 +30,9 @@ export interface MergeableChanges {
     deleteProductIds: string[];
     removeDeletionIds: string[];
     upsertCheckIns: Record<string, CheckInRecord>;
+    upsertCheckInDeletions: Tombstones;
     deleteCheckInDates: string[];
+    removeCheckInDeletionIds: string[];
 }
 
 /** True when the local copy should replace the remote one. Missing timestamps count as oldest. */
@@ -38,53 +41,72 @@ export function localIsNewer(local: { updatedAt?: string }, remote: { updatedAt?
     return (local.updatedAt ?? '') >= (remote.updatedAt ?? '');
 }
 
-export function mergeRemoteData(remote: MergeablePayload, local: MergeableChanges): MergeablePayload {
-    const products = new Map(remote.products.map((product) => [product.id, product]));
-    const deletions: Tombstones = { ...remote.productDeletions };
+/** Merges one collection (products or check-ins) keyed by id. */
+export function mergeCollection<T extends { updatedAt?: string }>(
+    remoteItems: Record<string, T>,
+    remoteDeletions: Tombstones,
+    localUpserts: Record<string, T>,
+    localDeletions: Tombstones
+): { items: Record<string, T>; deletions: Tombstones } {
+    const items: Record<string, T> = { ...remoteItems };
+    const deletions: Tombstones = { ...remoteDeletions };
 
-    // Local edits: a product replaces the remote copy only if nothing newer exists remotely.
-    local.upsertProducts.forEach((product) => {
-        const remoteEdit = products.get(product.id)?.updatedAt ?? '';
-        const remoteDeletion = deletions[product.id];
-        const remoteTime = remoteDeletion !== undefined && remoteDeletion > remoteEdit ? remoteDeletion : remoteEdit;
-        const existsRemotely = products.has(product.id) || remoteDeletion !== undefined;
-        if (!existsRemotely || (product.updatedAt ?? '') >= remoteTime) {
-            products.set(product.id, product);
-            delete deletions[product.id];
-        }
-    });
-
-    // Local deletions: a deletion applies only if nothing newer exists remotely.
-    Object.entries(local.upsertDeletions).forEach(([id, deletedAt]) => {
-        const remoteEdit = products.get(id)?.updatedAt ?? '';
+    // Local edits: replace the remote copy only if nothing newer exists remotely.
+    for (const [id, item] of Object.entries(localUpserts)) {
+        const remoteEdit = items[id]?.updatedAt ?? '';
         const remoteDeletion = deletions[id] ?? '';
+        const existsRemotely = id in items || id in deletions;
         const remoteTime = remoteDeletion > remoteEdit ? remoteDeletion : remoteEdit;
-        if (deletedAt >= remoteTime) {
-            products.delete(id);
-            deletions[id] = deletedAt;
-        }
-    });
-
-    // A product and a tombstone for the same id can both reach here. Keep whichever is newer.
-    for (const id of Object.keys(deletions)) {
-        const product = products.get(id);
-        if (product && (product.updatedAt ?? '') > deletions[id]) {
+        if (!existsRemotely || (item.updatedAt ?? '') >= remoteTime) {
+            items[id] = item;
             delete deletions[id];
-        } else if (product) {
-            products.delete(id);
         }
     }
 
-    const checkIns = { ...remote.checkIns };
-    Object.entries(local.upsertCheckIns).forEach(([date, record]) => {
-        if (localIsNewer(record, checkIns[date])) checkIns[date] = record;
-    });
-    local.deleteCheckInDates.forEach((date) => delete checkIns[date]);
+    // Local deletions: apply only if nothing newer exists remotely.
+    for (const [id, deletedAt] of Object.entries(localDeletions)) {
+        const remoteEdit = items[id]?.updatedAt ?? '';
+        const remoteDeletion = deletions[id] ?? '';
+        const remoteTime = remoteDeletion > remoteEdit ? remoteDeletion : remoteEdit;
+        if (deletedAt >= remoteTime) {
+            delete items[id];
+            deletions[id] = deletedAt;
+        }
+    }
+
+    // A record and a tombstone for the same id can both reach here. Keep whichever is newer.
+    for (const id of Object.keys(deletions)) {
+        if (!(id in items)) continue;
+        if ((items[id].updatedAt ?? '') > deletions[id]) delete deletions[id];
+        else delete items[id];
+    }
+
+    return { items, deletions };
+}
+
+function byId<T extends { id: string }>(list: T[]): Record<string, T> {
+    return Object.fromEntries(list.map((item) => [item.id, item]));
+}
+
+export function mergeRemoteData(remote: MergeablePayload, local: MergeableChanges): MergeablePayload {
+    const products = mergeCollection(
+        byId(remote.products),
+        remote.productDeletions,
+        byId(local.upsertProducts),
+        local.upsertDeletions
+    );
+    const checkIns = mergeCollection(
+        remote.checkIns,
+        remote.checkInDeletions,
+        local.upsertCheckIns,
+        local.upsertCheckInDeletions
+    );
 
     return {
         profile: local.profile ?? remote.profile,
-        products: Array.from(products.values()),
-        checkIns,
-        productDeletions: deletions,
+        products: Object.values(products.items),
+        checkIns: checkIns.items,
+        productDeletions: products.deletions,
+        checkInDeletions: checkIns.deletions,
     };
 }

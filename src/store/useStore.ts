@@ -37,6 +37,8 @@ interface AppState {
   checkIns: Record<string, CheckInRecord>;
   /** Deleted product ids mapped to the ISO time of deletion (tombstones, synced to the cloud). */
   productDeletions: Record<string, string>;
+  /** Deleted check-in dates mapped to the ISO time of deletion (tombstones). */
+  checkInDeletions: Record<string, string>;
   cloudSyncStatus: CloudSyncStatus;
   cloudSyncError: string | null;
   lastCloudSyncAt: number | null;
@@ -78,6 +80,15 @@ const DEFAULT_PROFILE: Profile = {
   pregnancyOrNursing: false,
   isOnboarded: false,
 };
+
+/** Tombstones for ids removed from local data, all stamped with the same time. */
+function tombstonesFor(ids: string[], now: string): Record<string, string> {
+  return Object.fromEntries(ids.map((id) => [id, now]));
+}
+
+function withoutKeys(record: Record<string, string>, keys: Set<string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(record).filter(([key]) => !keys.has(key)));
+}
 
 const daysAgo = (n: number): string => format(subDays(new Date(), n), 'yyyy-MM-dd');
 
@@ -231,6 +242,12 @@ export function mergePersistedState(persistedState: unknown, currentState: AppSt
       if (typeof deletedAt === 'string') productDeletions[id] = deletedAt;
     }
   }
+  const checkInDeletions: Record<string, string> = {};
+  if (persisted.checkInDeletions && typeof persisted.checkInDeletions === 'object') {
+    for (const [date, deletedAt] of Object.entries(persisted.checkInDeletions)) {
+      if (typeof deletedAt === 'string') checkInDeletions[date] = deletedAt;
+    }
+  }
   const profile: Profile = {
     ...currentState.profile,
     ...(validateProfile(persisted.profile) ?? {}),
@@ -243,6 +260,7 @@ export function mergePersistedState(persistedState: unknown, currentState: AppSt
     products,
     checkIns,
     productDeletions,
+    checkInDeletions,
   };
 }
 
@@ -258,6 +276,7 @@ export const useStore = create<AppState>()(
       products: [],
       checkIns: {},
       productDeletions: {},
+      checkInDeletions: {},
       cloudSyncStatus: 'idle',
       cloudSyncError: null,
       lastCloudSyncAt: null,
@@ -384,13 +403,24 @@ export const useStore = create<AppState>()(
           let products = state.products;
           if (valid.products) {
             const byId = new Map(state.products.map((p) => [p.id, p]));
-            valid.products.forEach((p) => byId.set(p.id, p));
+            const now = new Date().toISOString();
+            valid.products.forEach((p) => byId.set(p.id, { ...p, updatedAt: p.updatedAt ?? now }));
             products = Array.from(byId.values());
           }
           return {
             profile: valid.profile ? { ...state.profile, ...valid.profile } : state.profile,
             products,
-            checkIns: valid.checkIns ? { ...state.checkIns, ...valid.checkIns } : state.checkIns,
+            checkIns: valid.checkIns
+              ? {
+                ...state.checkIns,
+                ...Object.fromEntries(
+                  Object.entries(valid.checkIns).map(([date, c]) => [
+                    date,
+                    { ...c, updatedAt: c.updatedAt ?? new Date().toISOString() },
+                  ])
+                ),
+              }
+              : state.checkIns,
           };
         });
 
@@ -407,16 +437,47 @@ export const useStore = create<AppState>()(
       clearAllData: () =>
         set((state) => {
           const now = new Date().toISOString();
-          const tombstones = Object.fromEntries(state.products.map((p) => [p.id, now]));
           return {
             profile: DEFAULT_PROFILE,
             products: [],
             checkIns: {},
-            productDeletions: { ...state.productDeletions, ...tombstones },
+            productDeletions: {
+              ...state.productDeletions,
+              ...tombstonesFor(state.products.map((p) => p.id), now),
+            },
+            checkInDeletions: {
+              ...state.checkInDeletions,
+              ...tombstonesFor(Object.keys(state.checkIns), now),
+            },
           };
         }),
 
-      loadSampleData: () => set(buildSampleState()),
+      loadSampleData: () =>
+        set((state) => {
+          // Sample records are stamped now, so they win over any older cloud copy. Anything
+          // the sample replaces is tombstoned, so other devices learn about the removal.
+          const now = new Date().toISOString();
+          const next = buildSampleState();
+          const products = next.products.map((p) => ({ ...p, updatedAt: now }));
+          const checkIns = Object.fromEntries(
+            Object.entries(next.checkIns).map(([date, c]) => [date, { ...c, updatedAt: now }])
+          );
+          const keptIds = new Set(products.map((p) => p.id));
+          const keptDates = new Set(Object.keys(checkIns));
+          return {
+            profile: next.profile,
+            products,
+            checkIns,
+            productDeletions: {
+              ...withoutKeys(state.productDeletions, keptIds),
+              ...tombstonesFor(state.products.filter((p) => !keptIds.has(p.id)).map((p) => p.id), now),
+            },
+            checkInDeletions: {
+              ...withoutKeys(state.checkInDeletions, keptDates),
+              ...tombstonesFor(Object.keys(state.checkIns).filter((d) => !keptDates.has(d)), now),
+            },
+          };
+        }),
 
       enterGuestMode: () => set({ ...buildSampleState(), isGuest: true }),
 
@@ -428,6 +489,7 @@ export const useStore = create<AppState>()(
           products: [],
           checkIns: {},
           productDeletions: {},
+          checkInDeletions: {},
           cloudSyncStatus: 'idle',
           cloudSyncError: null,
           lastCloudSyncAt: null,
@@ -456,6 +518,7 @@ export const useStore = create<AppState>()(
         products: state.products,
         checkIns: state.checkIns,
         productDeletions: state.productDeletions,
+        checkInDeletions: state.checkInDeletions,
       }),
       merge: (persistedState, currentState) => mergePersistedState(persistedState, currentState),
       migrate: (persistedState: unknown, version: number) => {

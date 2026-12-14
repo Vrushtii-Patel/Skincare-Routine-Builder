@@ -69,6 +69,7 @@ export interface UserDataPayload {
   products: Product[];
   checkIns: Record<string, CheckInRecord>;
   productDeletions: Record<string, string>;
+  checkInDeletions: Record<string, string>;
 }
 
 /**
@@ -81,6 +82,7 @@ export interface RemoteSnapshot {
   products: Product[];
   checkIns: Record<string, CheckInRecord>;
   productDeletions: Record<string, string>;
+  checkInDeletions: Record<string, string>;
 }
 
 export function subscribeToUserData(
@@ -99,6 +101,8 @@ export function subscribeToUserData(
   let hasCheckInsSnapshot = false;
   let productDeletions: Record<string, string> | undefined;
   let hasDeletionsSnapshot = false;
+  let checkInDeletions: Record<string, string> | undefined;
+  let hasCheckInDeletionsSnapshot = false;
 
   const publish = () => {
     if (
@@ -106,14 +110,16 @@ export function subscribeToUserData(
       !hasProductsSnapshot ||
       !hasCheckInsSnapshot ||
       !hasDeletionsSnapshot ||
+      !hasCheckInDeletionsSnapshot ||
       profile === undefined ||
       !products ||
       !checkIns ||
-      !productDeletions
+      !productDeletions ||
+      !checkInDeletions
     ) {
       return;
     }
-    onData({ profile, products, checkIns, productDeletions });
+    onData({ profile, products, checkIns, productDeletions, checkInDeletions });
   };
 
   const unsubscribers = [
@@ -153,6 +159,15 @@ export function subscribeToUserData(
       },
       onError
     ),
+    onSnapshot(
+      collection(fb.db, 'users', uid, 'checkinDeletions'),
+      (snapshot) => {
+        checkInDeletions = parseRemoteDeletions(snapshot.docs);
+        hasCheckInDeletionsSnapshot = true;
+        publish();
+      },
+      onError
+    ),
   ];
 
   return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
@@ -175,11 +190,12 @@ export async function fetchUserDataFromRemote(uid: string): Promise<UserDataPayl
   const fb = getFirebase();
   if (!fb || !uid) return null;
 
-  const [userSnap, productsSnap, checkInsSnap, deletionsSnap] = await Promise.all([
+  const [userSnap, productsSnap, checkInsSnap, deletionsSnap, checkInDeletionsSnap] = await Promise.all([
     getDoc(doc(fb.db, 'users', uid)),
     getDocs(collection(fb.db, 'users', uid, 'products')),
     getDocs(collection(fb.db, 'users', uid, 'checkins')),
     getDocs(collection(fb.db, 'users', uid, 'deletions')),
+    getDocs(collection(fb.db, 'users', uid, 'checkinDeletions')),
   ]);
 
   const profile = validateRemoteProfile(userSnap.data()?.profile);
@@ -190,6 +206,7 @@ export async function fetchUserDataFromRemote(uid: string): Promise<UserDataPayl
     products: parseRemoteProducts(productsSnap.docs),
     checkIns: parseRemoteCheckIns(checkInsSnap.docs),
     productDeletions: parseRemoteDeletions(deletionsSnap.docs),
+    checkInDeletions: parseRemoteDeletions(checkInDeletionsSnap.docs),
   };
 }
 
@@ -207,6 +224,9 @@ export async function syncUserDataToRemote(uid: string, data: UserDataPayload): 
     ...Object.entries(data.productDeletions).map<WriteOp>(([id, deletedAt]) => (b) =>
       b.set(doc(fb.db, 'users', uid, 'deletions', id), { deletedAt })
     ),
+    ...Object.entries(data.checkInDeletions).map<WriteOp>(([date, deletedAt]) => (b) =>
+      b.set(doc(fb.db, 'users', uid, 'checkinDeletions', date), { deletedAt })
+    ),
   ];
   await commitInChunks(fb.db, ops);
   return true;
@@ -218,6 +238,8 @@ export interface UserDataChanges {
   deleteProductIds: string[];
   upsertDeletions: Record<string, string>;
   removeDeletionIds: string[];
+  upsertCheckInDeletions: Record<string, string>;
+  removeCheckInDeletionIds: string[];
   upsertCheckIns: Record<string, CheckInRecord>;
   deleteCheckInDates: string[];
 }
@@ -252,6 +274,13 @@ export async function pushUserDataChanges(uid: string, changes: UserDataChanges)
   );
   changes.removeDeletionIds.forEach((id) =>
     ops.push((b) => b.delete(doc(fb.db, 'users', uid, 'deletions', id)))
+  );
+
+  Object.entries(changes.upsertCheckInDeletions).forEach(([date, deletedAt]) =>
+    ops.push((b) => b.set(doc(fb.db, 'users', uid, 'checkinDeletions', date), { deletedAt }))
+  );
+  changes.removeCheckInDeletionIds.forEach((date) =>
+    ops.push((b) => b.delete(doc(fb.db, 'users', uid, 'checkinDeletions', date)))
   );
 
   await commitInChunks(fb.db, ops);

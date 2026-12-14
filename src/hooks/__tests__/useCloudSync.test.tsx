@@ -123,6 +123,7 @@ describe('useCloudSync account switching', () => {
       products: [],
       checkIns: {},
       productDeletions: {},
+      checkInDeletions: {},
     });
     act(() => {
       useStore.setState({
@@ -179,6 +180,7 @@ describe('useCloudSync account switching', () => {
       products: ReturnType<typeof useStore.getState>['products'];
       checkIns: ReturnType<typeof useStore.getState>['checkIns'];
       productDeletions: ReturnType<typeof useStore.getState>['productDeletions'];
+      checkInDeletions: ReturnType<typeof useStore.getState>['checkInDeletions'];
     }) => void) | undefined;
     mocks.subscribeToUserData.mockImplementation((_uid, onData) => {
       publishRemote = onData;
@@ -207,6 +209,7 @@ describe('useCloudSync account switching', () => {
         products: [],
         checkIns: {},
         productDeletions: {},
+        checkInDeletions: {},
       });
     });
     expect(useStore.getState().profile.concerns).toEqual(['barrier']);
@@ -230,6 +233,7 @@ describe('useCloudSync account switching', () => {
       products: [],
       checkIns: {},
       productDeletions: {},
+      checkInDeletions: {},
     });
     act(() => {
       useStore.setState({
@@ -260,6 +264,7 @@ describe('useCloudSync account switching', () => {
         ],
         checkIns: { '2026-12-01': { am: true, pm: false } },
         productDeletions: {},
+        checkInDeletions: {},
       });
     });
 
