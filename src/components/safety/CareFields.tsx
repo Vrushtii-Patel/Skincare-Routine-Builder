@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { Profile } from '../../types';
 import { TREATMENT_OPTIONS, hasTreatment, toggleTreatment } from '../../lib/carePolicy';
+import { choiceClass, Tick } from '../ui/selection';
 import { useStore } from '../../store/useStore';
 
 export type CareAnswers = Pick<
@@ -18,8 +19,7 @@ export const pickCareAnswers = (p: Partial<Profile>): CareAnswers => ({
 });
 
 const chip = (on: boolean) =>
-    `px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${on ? 'bg-cocoa-900 border-cocoa-900 text-white' : 'bg-white border-cream-300 text-cocoa-700 hover:border-cocoa-300'
-    }`;
+    `inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-medium text-cocoa-800 ${choiceClass(on)}`;
 
 const Group: React.FC<{ title: string; hint?: string; children: React.ReactNode }> = ({ title, hint, children }) => (
     <fieldset className="space-y-2">
@@ -36,6 +36,7 @@ export const CareFields: React.FC<{ value: CareAnswers; onChange: (next: CareAns
     const set = (patch: CareAnswers) => onChange({ ...value, ...patch });
     const option = (label: string, on: boolean, patch: CareAnswers) => (
         <button key={label} type="button" aria-pressed={on} className={chip(on)} onClick={() => set(patch)}>
+            <Tick on={on} />
             {label}
         </button>
     );

@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft,
   ArrowRight,
-  Check,
   Sparkles,
   ShieldCheck,
   Sun,
@@ -27,6 +25,7 @@ import { Modal } from '../components/ui/Modal';
 import { signInWithGoogleService } from '../services/auth';
 import type { Gender } from '../types';
 import { isFirebaseConfigured } from '../services/firebase';
+import { choiceClass, Tick } from '../components/ui/selection';
 import { CareFields, pickCareAnswers, CareAnswers } from '../components/safety/CareFields';
 import { TREATMENT_OPTIONS, hasTreatment } from '../lib/carePolicy';
 import { EXCLUSION_INGREDIENTS } from '../data/exclusionIngredients';
@@ -97,6 +96,17 @@ const GoogleIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' })
     />
   </svg>
 );
+
+const STEP_LABELS = [
+  'About you',
+  'Skin type',
+  'Your goals',
+  'Sensitivity and experience',
+  'Ingredients to avoid',
+  'Current care',
+  'Review your answers',
+  'Save your routine',
+];
 
 export const Quiz: React.FC = () => {
   const navigate = useNavigate();
@@ -258,6 +268,11 @@ export const Quiz: React.FC = () => {
     ),
   };
 
+  React.useEffect(() => {
+    // jsdom has no scrolling, hence the optional call
+    document.documentElement.scrollTo?.({ top: 0 });
+  }, [currentStep]);
+
   const handleNext = () => {
     if (currentStep < totalSteps - 1) {
       setCurrentStep(currentStep + 1);
@@ -350,25 +365,24 @@ export const Quiz: React.FC = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto py-6 sm:py-10">
-      {/* Progress Bar & Header */}
-      <div className="space-y-4 mb-8">
-        <div className="flex items-center justify-between text-xs text-cocoa-500 font-medium">
-          <button
-            onClick={handleBack}
-            className="flex items-center gap-1.5 text-cocoa-600 hover:text-cocoa-900 transition-colors focus:outline-none"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back</span>
-          </button>
-          <span>
-            {currentStep === 7
-              ? 'Final Step • Sign In'
-              : `Step ${currentStep + 1} of ${totalSteps}`}
+    <div className="max-w-2xl mx-auto px-4 pb-6 sm:pb-10">
+      {/* Progress header: stays in view while a long step scrolls */}
+      <div className="sticky top-0 z-30 -mx-4 px-4 py-3 mb-5 space-y-2 bg-cream-50/95 backdrop-blur-md">
+        <div className="flex items-center justify-between gap-3 text-xs text-cocoa-600">
+          <span aria-live="polite">
+            Step {currentStep + 1} of {totalSteps}
+            <span className="font-semibold text-cocoa-900">: {STEP_LABELS[currentStep]}</span>
           </span>
         </div>
-
-        <div className="w-full h-1.5 bg-cream-200 rounded-full overflow-hidden">
+        <div
+          role="progressbar"
+          aria-label="Quiz progress"
+          aria-valuemin={1}
+          aria-valuemax={totalSteps}
+          aria-valuenow={currentStep + 1}
+          aria-valuetext={STEP_LABELS[currentStep]}
+          className="w-full h-1.5 bg-cream-200 rounded-full overflow-hidden"
+        >
           <div
             className="h-full bg-rose-500 rounded-full transition-all duration-300 ease-out"
             style={{ width: `${((currentStep + 1) / totalSteps) * 100}%` }}
@@ -377,7 +391,7 @@ export const Quiz: React.FC = () => {
       </div>
 
       {/* Step Content */}
-      <div className="card-editorial p-6 sm:p-8 space-y-6">
+      <div className="card-editorial p-6 sm:p-8 space-y-6 [&_h2]:break-words">
         {/* Step 0: Skin Type */}
         {currentStep === 0 && (
           <div className="space-y-6 animate-fade-in">
@@ -440,12 +454,10 @@ export const Quiz: React.FC = () => {
                     type="button"
                     aria-pressed={gender === option.id}
                     onClick={() => setGender(option.id)}
-                    className={`p-3 rounded-xl text-left border text-sm transition-all ${gender === option.id
-                      ? 'border-lavender-700 bg-lavender-100'
-                      : 'border-lavender-200 bg-white hover:border-lavender-400'
-                      }`}
+                    className={`p-3 rounded-xl text-left text-sm flex items-center justify-between gap-2 ${choiceClass(gender === option.id)}`}
                   >
                     {option.label}
+                    <Tick on={gender === option.id} />
                   </button>
                 ))}
               </div>
@@ -489,14 +501,12 @@ export const Quiz: React.FC = () => {
                       setSkinType(st.type);
                       setSkinUnsure(false);
                     }}
-                    className={`p-4 rounded-2xl text-left border transition-all ${isSelected
-                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                      }`}
+                    aria-pressed={isSelected}
+                    className={`p-4 rounded-2xl text-left ${choiceClass(isSelected)}`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-sm text-cocoa-900">{st.label}</span>
-                      {isSelected && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                      <Tick on={isSelected} />
                     </div>
                     <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">{st.desc}</p>
                   </button>
@@ -504,19 +514,16 @@ export const Quiz: React.FC = () => {
               })}
               <button
                 type="button"
-                aria-pressed={skinUnsure}
                 onClick={() => {
                   setSkinType(null);
                   setSkinUnsure(true);
                 }}
-                className={`p-4 rounded-2xl text-left border transition-all sm:col-span-2 ${skinUnsure
-                  ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                  : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                  }`}
+                aria-pressed={skinUnsure}
+                className={`p-4 rounded-2xl text-left sm:col-span-2 ${choiceClass(skinUnsure)}`}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-sm text-cocoa-900">Not sure yet</span>
-                  {skinUnsure && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                  <Tick on={skinUnsure} />
                 </div>
                 <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
                   Skip for now. Products won't be filtered by skin type until you choose one in Settings.
@@ -530,7 +537,7 @@ export const Quiz: React.FC = () => {
         {currentStep === 2 && (
           <div className="space-y-4 animate-fade-in">
             <div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1">
                 <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
                   Goals
                 </span>
@@ -545,7 +552,7 @@ export const Quiz: React.FC = () => {
               <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900 mt-1">
                 What would you like your skincare routine to help with?
               </h2>
-              <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed whitespace-nowrap">
+              <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
                 Choose up to 3 concerns. Pick the ones that matter most to you. We'll focus on these first. A single routine can't treat everything at once, so start with your top priorities.
               </p>
             </div>
@@ -559,16 +566,12 @@ export const Quiz: React.FC = () => {
                     key={c.id}
                     type="button"
                     onClick={() => toggleConcern(c.id)}
-                    className={`p-4 rounded-2xl text-left border transition-all ${isSelected
-                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                      : isMaxReached
-                        ? 'bg-white/60 border-cream-200/70 opacity-75 hover:opacity-100 hover:border-cream-300 hover:bg-cream-50 cursor-pointer'
-                        : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                      }`}
+                    aria-pressed={isSelected}
+                    className={`p-4 rounded-2xl text-left ${choiceClass(isSelected)} ${isMaxReached ? 'opacity-75' : ''}`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-sm text-cocoa-900">{c.label}</span>
-                      {isSelected && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                      <Tick on={isSelected} />
                     </div>
                     <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">{c.desc}</p>
                   </button>
@@ -598,14 +601,11 @@ export const Quiz: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                 <button
                   type="button"
-                  aria-pressed={reactivityUnsure}
                   onClick={() => setReactivityUnsure(true)}
-                  className={`p-4 rounded-2xl text-left border transition-all sm:col-span-3 ${reactivityUnsure
-                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
+                  aria-pressed={reactivityUnsure}
+                  className={`p-4 rounded-2xl text-left sm:col-span-3 ${choiceClass(reactivityUnsure)}`}
                 >
-                  <span className="font-semibold text-sm text-cocoa-900">Not sure</span>
+                  <span className="flex items-center justify-between"><span className="font-semibold text-sm text-cocoa-900">Not sure</span><Tick on={reactivityUnsure} /></span>
                   <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
                     We'll start cautiously until you know how your skin reacts.
                   </p>
@@ -617,14 +617,12 @@ export const Quiz: React.FC = () => {
                     setReactivityUnsure(false);
                     setSensitive(false);
                   }}
-                  className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'rarely'
-                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
+                  aria-pressed={skinReactivity === 'rarely' && !reactivityUnsure}
+                  className={`p-4 rounded-2xl text-left ${choiceClass(skinReactivity === 'rarely' && !reactivityUnsure)}`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-cocoa-900">Rarely reacts</span>
-                    {skinReactivity === 'rarely' && !reactivityUnsure && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                    <Tick on={skinReactivity === 'rarely' && !reactivityUnsure} />
                   </div>
                   <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
                     Most products feel comfortable on my skin.
@@ -638,14 +636,12 @@ export const Quiz: React.FC = () => {
                     setReactivityUnsure(false);
                     setSensitive(true);
                   }}
-                  className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'sometimes'
-                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
+                  aria-pressed={skinReactivity === 'sometimes' && !reactivityUnsure}
+                  className={`p-4 rounded-2xl text-left ${choiceClass(skinReactivity === 'sometimes' && !reactivityUnsure)}`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-cocoa-900">Sometimes reacts</span>
-                    {skinReactivity === 'sometimes' && !reactivityUnsure && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                    <Tick on={skinReactivity === 'sometimes' && !reactivityUnsure} />
                   </div>
                   <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
                     Certain products cause irritation or redness.
@@ -659,14 +655,12 @@ export const Quiz: React.FC = () => {
                     setReactivityUnsure(false);
                     setSensitive(true);
                   }}
-                  className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'easily'
-                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
+                  aria-pressed={skinReactivity === 'easily' && !reactivityUnsure}
+                  className={`p-4 rounded-2xl text-left ${choiceClass(skinReactivity === 'easily' && !reactivityUnsure)}`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-cocoa-900">Reacts easily</span>
-                    {skinReactivity === 'easily' && !reactivityUnsure && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                    <Tick on={skinReactivity === 'easily' && !reactivityUnsure} />
                   </div>
                   <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
                     My skin frequently feels irritated or uncomfortable.
@@ -692,14 +686,11 @@ export const Quiz: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                 <button
                   type="button"
-                  aria-pressed={experienceUnsure}
                   onClick={() => setExperienceUnsure(true)}
-                  className={`p-4 rounded-2xl text-left border transition-all sm:col-span-3 ${experienceUnsure
-                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
+                  aria-pressed={experienceUnsure}
+                  className={`p-4 rounded-2xl text-left sm:col-span-3 ${choiceClass(experienceUnsure)}`}
                 >
-                  <span className="font-semibold text-sm text-cocoa-900">Not sure</span>
+                  <span className="flex items-center justify-between"><span className="font-semibold text-sm text-cocoa-900">Not sure</span><Tick on={experienceUnsure} /></span>
                   <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
                     We'll introduce active ingredients gradually.
                   </p>
@@ -728,14 +719,12 @@ export const Quiz: React.FC = () => {
                       setExperience(exp.id);
                       setExperienceUnsure(false);
                     }}
-                    className={`p-4 rounded-2xl text-left border transition-all ${experience === exp.id
-                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                      }`}
+                    aria-pressed={experience === exp.id && !experienceUnsure}
+                    className={`p-4 rounded-2xl text-left ${choiceClass(experience === exp.id && !experienceUnsure)}`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-sm text-cocoa-900">{exp.label}</span>
-                      {experience === exp.id && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                      <Tick on={experience === exp.id} />
                     </div>
                     <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">{exp.desc}</p>
                   </button>
@@ -782,15 +771,13 @@ export const Quiz: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between ${isAvoid
-                      ? 'bg-rose-50/80 border-rose-300 ring-1 ring-rose-300 shadow-2xs'
-                      : isPrefer
-                        ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                        : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                      }`}
+                    className={`p-4 rounded-2xl text-left flex flex-col justify-between ${choiceClass(isAvoid || isPrefer)}`}
                   >
                     <div>
-                      <span className="font-semibold text-sm text-cocoa-900">{item.label}</span>
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-sm text-cocoa-900">{item.label}</span>
+                        <Tick on={isAvoid || isPrefer} />
+                      </span>
                       <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">{item.desc}</p>
                     </div>
 
@@ -799,24 +786,18 @@ export const Quiz: React.FC = () => {
                         type="button"
                         aria-pressed={isAvoid}
                         onClick={() => setIngredientKind(item.id, 'avoid')}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${isAvoid
-                          ? 'bg-rose-600 border-rose-600 text-white'
-                          : 'bg-white border-cream-300 text-cocoa-700 hover:border-rose-300'
-                          }`}
+                        className={`inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-medium text-cocoa-800 ${choiceClass(isAvoid)}`}
                       >
-                        {isAvoid && <Check className="w-3 h-3 stroke-[3]" />}
+                        <Tick on={isAvoid} />
                         Need to avoid
                       </button>
                       <button
                         type="button"
                         aria-pressed={isPrefer}
                         onClick={() => setIngredientKind(item.id, 'preferNot')}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${isPrefer
-                          ? 'bg-lavender-700 border-lavender-700 text-white'
-                          : 'bg-white border-cream-300 text-cocoa-700 hover:border-lavender-400'
-                          }`}
+                        className={`inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-medium text-cocoa-800 ${choiceClass(isPrefer)}`}
                       >
-                        {isPrefer && <Check className="w-3 h-3 stroke-[3]" />}
+                        <Tick on={isPrefer} />
                         Prefer not to use
                       </button>
                     </div>
@@ -1094,6 +1075,22 @@ export const Quiz: React.FC = () => {
               ))}
             </div>
 
+            <div className="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200 text-xs text-cocoa-700 leading-relaxed space-y-1.5">
+              <h3 className="text-sm font-semibold text-cocoa-900">How your answers shape your routine</h3>
+              <p>
+                <strong>Products:</strong> skin type and ingredients to avoid filter suggestions. Goals,
+                sensitivity, experience and budget change their order.
+              </p>
+              <p>
+                <strong>Frequency:</strong> the more easily your skin reacts, the fewer nights a week we
+                schedule strong actives, unless a label or clinician sets the schedule.
+              </p>
+              <p>
+                <strong>Safety:</strong> treatments, irritation, and pregnancy or breastfeeding can hold
+                products back.
+              </p>
+            </div>
+
             {/* Pregnancy and Breastfeeding Guidance (Optional) */}
             <div className="p-5 sm:p-6 rounded-2xl bg-white/90 border border-cream-200/90 shadow-2xs space-y-3">
               <div>
@@ -1300,7 +1297,7 @@ export const Quiz: React.FC = () => {
         )}
 
         {/* Navigation Buttons */}
-        <div className="flex items-center justify-between pt-4 border-t border-cream-100">
+        <div className="sticky bottom-0 z-20 -mx-6 sm:-mx-8 px-6 sm:px-8 py-3 flex items-center justify-between gap-3 border-t border-cream-200 bg-white/95 backdrop-blur-md pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={handleBack}
