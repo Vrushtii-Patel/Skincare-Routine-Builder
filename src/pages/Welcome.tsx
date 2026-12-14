@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useStore } from '../store/useStore';
 import { createSerumBottle } from '../components/skincare/SerumBottle3D';
+import { signInWithGoogleService } from '../services/auth';
+import { fetchUserDataFromRemote } from '../services/db';
 import '../styles/melli.css';
 
 // Exact Flight Keyframes from Melli Specification
@@ -146,6 +148,8 @@ function computeScrollProgress(vh: number): number {
 
 export const Welcome: React.FC = () => {
   const navigate = useNavigate();
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const isOnboarded = useStore((state) => state.profile.isOnboarded);
   const user = useStore((state) => state.user);
   const isGuest = useStore((state) => state.isGuest);
@@ -169,6 +173,42 @@ export const Welcome: React.FC = () => {
 
   // Opens the app with sample data and no sign-in. Never overwrites data the
   // visitor already has: with their own onboarded profile it just opens the app.
+  /** Direct log-in for people who already have an account. */
+  const handleLogin = async () => {
+    setLoginBusy(true);
+    setLoginError(null);
+    try {
+      const session = await signInWithGoogleService();
+      const remote = await fetchUserDataFromRemote(session.uid);
+      if (remote?.profile.isOnboarded) {
+        // Returning account: load the saved routine instead of asking the quiz again.
+        useStore.setState({
+          user: session,
+          isGuest: false,
+          isLocalOnly: false,
+          profile: remote.profile,
+          products: remote.products,
+          checkIns: remote.checkIns,
+          productDeletions: remote.productDeletions,
+          checkInDeletions: remote.checkInDeletions,
+        });
+        navigate('/today');
+      } else {
+        // New account: remove any demo data so it is not uploaded to this account, then run the quiz.
+        if (useStore.getState().isGuest) useStore.getState().resetLocalState();
+        useStore.getState().setUser(session);
+        navigate('/quiz');
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : '';
+      if (!msg.includes('auth/popup-closed-by-user') && !msg.includes('auth/cancelled-popup-request')) {
+        setLoginError(msg || 'Sign-in failed. Please try again.');
+      }
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
   const handleTryDemo = () => {
     // Signed in, or has their own local data: don't replace anything, use the normal route
     if (user || (isOnboarded && !isGuest)) {
@@ -574,10 +614,24 @@ export const Welcome: React.FC = () => {
         <button onClick={handleTryDemo} className="nav__demo" aria-label="Try the demo without signing in">
           Try demo
         </button>
+        <button
+          onClick={handleLogin}
+          disabled={loginBusy}
+          className="nav__demo"
+          aria-label="Log in with Google to your saved routine"
+        >
+          {loginBusy ? 'Signing in…' : 'Log in'}
+        </button>
         <button onClick={handleStart} className="nav__cta" aria-label="Build My Routine">
           Build My Routine
         </button>
       </nav>
+
+      {loginError && (
+        <p role="alert" className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-lg bg-white px-4 py-2 text-sm text-rose-700 shadow">
+          {loginError}
+        </p>
+      )}
 
       {/* Fixed 3D Canvas */}
       <canvas
