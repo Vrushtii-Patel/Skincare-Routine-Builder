@@ -21,6 +21,7 @@ import { Modal } from '../components/ui/Modal';
 import { loadReferenceData } from '../lib/loadData';
 import { SkinType, SkinReactivity } from '../types';
 import type { ReproductiveSelection } from '../types';
+import { CareFields, pickCareAnswers, CareAnswers } from '../components/safety/CareFields';
 import { ReproductiveStatusPicker } from '../components/safety/ReproductiveStatusPicker';
 import { getActiveStatuses, normalizeSelection } from '../lib/reproductivePolicy';
 
@@ -55,6 +56,8 @@ export const Settings: React.FC = () => {
   const refData = loadReferenceData();
   const canLoadSampleData = isGuest && !user;
 
+  const [care, setCare] = useState<CareAnswers>(() => pickCareAnswers(profile));
+
   const handleLoadSampleData = () => {
     const state = useStore.getState();
     if (state.isGuest && !state.user) state.loadSampleData();
@@ -68,6 +71,7 @@ export const Settings: React.FC = () => {
       sensitive: skinReactivity !== 'rarely',
       skinReactivity,
       reproductiveStatus,
+      ...care,
     });
   };
 
@@ -283,6 +287,10 @@ export const Settings: React.FC = () => {
               </p>
             </div>
             <ReproductiveStatusPicker value={reproductiveStatus} onChange={setReproductiveStatus} idPrefix="settings-repro" />
+          </div>
+
+          <div className="pt-2">
+            <CareFields value={care} onChange={setCare} />
           </div>
 
           <div className="flex justify-end pt-2">

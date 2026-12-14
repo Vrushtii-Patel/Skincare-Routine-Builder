@@ -27,6 +27,8 @@ import { Modal } from '../components/ui/Modal';
 import { signInWithGoogleService } from '../services/auth';
 import type { Gender } from '../types';
 import { isFirebaseConfigured } from '../services/firebase';
+import { CareFields, pickCareAnswers, CareAnswers } from '../components/safety/CareFields';
+import { TREATMENT_OPTIONS, hasTreatment } from '../lib/carePolicy';
 import { EXCLUSION_INGREDIENTS } from '../data/exclusionIngredients';
 import { loadReferenceData } from '../lib/loadData';
 import {
@@ -153,6 +155,11 @@ export const Quiz: React.FC = () => {
   const isAgeValid = age !== '' && Number.isInteger(ageNumber) && ageNumber >= 13 && ageNumber <= 120;
   const isAboutComplete = isAgeValid && gender !== null;
 
+  const [care, setCare] = useState<CareAnswers>(() => pickCareAnswers(profile.isOnboarded ? profile : {}));
+  const treatmentLabels = (care.currentTreatments ?? [])
+    .map((t) => TREATMENT_OPTIONS.find((o) => o.id === t)?.label)
+    .join(', ');
+
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSkinGuideOpen, setIsSkinGuideOpen] = useState(false);
@@ -164,10 +171,10 @@ export const Quiz: React.FC = () => {
     );
   };
 
-  // Total 7 steps:
+  // Total 8 steps:
   // 0: About You (age, gender), 1: Skin Type, 2: Concerns, 3: Sensitivity & Experience,
-  // 4: Exclusions, 5: Review & Advisories, 6: Ritual Ready (Google Sign-In)
-  const totalSteps = 7;
+  // 4: Exclusions, 5: Current care, 6: Review & Advisories, 7: Ritual Ready (Google Sign-In)
+  const totalSteps = 8;
 
   const GENDER_OPTIONS: { id: Gender; label: string }[] = [
     { id: 'woman', label: 'Woman' },
@@ -279,6 +286,7 @@ export const Quiz: React.FC = () => {
         skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
         experienceLevel: experienceUnsure ? 'beginner' : experience,
         ...exclusionFields,
+        ...care,
         reproductiveStatus,
         pregnancyOrNursing,
         age: ageNumber,
@@ -310,6 +318,7 @@ export const Quiz: React.FC = () => {
       skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
       experienceLevel: experienceUnsure ? 'beginner' : experience,
       ...exclusionFields,
+      ...care,
       reproductiveStatus,
       pregnancyOrNursing,
       age: ageNumber,
@@ -328,6 +337,7 @@ export const Quiz: React.FC = () => {
       skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
       experienceLevel: experienceUnsure ? 'beginner' : experience,
       ...exclusionFields,
+      ...care,
       reproductiveStatus,
       pregnancyOrNursing,
       age: ageNumber,
@@ -352,7 +362,7 @@ export const Quiz: React.FC = () => {
             <span>Back</span>
           </button>
           <span>
-            {currentStep === 6
+            {currentStep === 7
               ? 'Final Step • Sign In'
               : `Step ${currentStep + 1} of ${totalSteps}`}
           </span>
@@ -955,8 +965,23 @@ export const Quiz: React.FC = () => {
           </div>
         )}
 
-        {/* Step 4: Profile Review & Health Advisories */}
         {currentStep === 5 && (
+          <div className="space-y-5 animate-fade-in">
+            <div>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900">
+                What is your skin dealing with now?
+              </h2>
+              <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
+                All optional. The first two answers matter most for safety. After setup, add products you
+                already own to your Shelf so we don't suggest duplicates.
+              </p>
+            </div>
+            <CareFields value={care} onChange={setCare} />
+          </div>
+        )}
+
+        {/* Step 4: Profile Review & Health Advisories */}
+        {currentStep === 6 && (
           <div className="space-y-6 animate-fade-in">
             <div>
               <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
@@ -1034,6 +1059,16 @@ export const Quiz: React.FC = () => {
                       : 'None',
                   step: 4,
                 },
+                {
+                  field: 'Current treatments',
+                  display: treatmentLabels || 'Not answered',
+                  step: 5,
+                },
+                {
+                  field: 'Skin irritated right now',
+                  display: care.skinIrritated === undefined ? 'Not answered' : care.skinIrritated ? 'Yes' : 'No',
+                  step: 5,
+                },
               ].map((item) => (
                 <div
                   key={item.field}
@@ -1085,7 +1120,7 @@ export const Quiz: React.FC = () => {
         )}
 
         {/* Step 5: Ritual Ready Celebration & Google Sign-In */}
-        {currentStep === 6 && (
+        {currentStep === 7 && (
           <div className="space-y-6 animate-fade-in text-center">
             {/* Header / Celebration */}
             <div className="space-y-2">
@@ -1164,7 +1199,9 @@ export const Quiz: React.FC = () => {
                     <span>PM Recovery</span>
                   </div>
                   <p className="text-xs text-cocoa-500 leading-relaxed">
-                    Targeted active treatment & lipid barrier renewal
+                    {care.skinIrritated || hasTreatment({ ...profile, ...care })
+                      ? 'Gentle care alongside your skin barrier'
+                      : 'Targeted active treatment & lipid barrier renewal'}
                   </p>
                 </div>
                 <div className="p-4 rounded-2xl bg-white/80 border border-cream-200 hover:border-cream-300 hover:bg-cream-50 text-xs transition-all">

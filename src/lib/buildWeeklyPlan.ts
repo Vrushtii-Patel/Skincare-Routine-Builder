@@ -18,6 +18,7 @@ import { findRuleForIngredientPair } from './matchRules';
 import { calculateProductExpiry } from './expiry';
 import { findExclusionMatches, displayName } from './ingredientExclusions';
 import { evaluateIngredients, getActiveStatuses } from './reproductivePolicy';
+import { hasTreatment, isStrongActive, unaccountedActives } from './carePolicy';
 
 export const DAYS_OF_WEEK: Day[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -162,6 +163,44 @@ export function buildWeeklyPlan(
         explanation: reviewFlags.map((f) => f.reason).join(' '),
         tip: 'Its place in this schedule is not an endorsement of use. Check with a healthcare professional.',
       });
+    }
+
+    // 1.18 Irritated skin and existing treatments (see carePolicy.ts). Clinician directions
+    // are the only thing that keeps a held active in the schedule.
+    const clinicianDirected = prod.directions?.source === 'clinician';
+    const actives = prod.ingredients.filter((id) => isStrongActive(id, data));
+    if (profile.skinIrritated && actives.length > 0) {
+      if (!clinicianDirected) {
+        decisions.push({
+          code: 'IRRITATION_PAUSE',
+          productId: prod.id,
+          reason: `${prod.name} is paused while your skin is irritated.`,
+          resolutionOptions: ['Update your skin status in Settings once it has settled'],
+        });
+        continue;
+      }
+      warnings.push({
+        code: 'IRRITATION_REVIEW',
+        severity: 'caution',
+        productIds: [prod.id],
+        message: `Your skin is irritated and ${prod.name} is still scheduled because a clinician directed it.`,
+        tip: 'Contact your prescriber before your next use.',
+      });
+    } else if (
+      hasTreatment(profile) &&
+      !clinicianDirected &&
+      unaccountedActives(prod.ingredients, profile, data).length > 0
+    ) {
+      decisions.push({
+        code: 'TREATMENT_HOLD',
+        productId: prod.id,
+        reason: `${prod.name} is held because you told us you use a skin treatment. Combining actives can irritate or clash.`,
+        resolutionOptions: [
+          'Ask your prescriber whether you can use it',
+          "If they agree, edit the product and add your clinician's directions",
+        ],
+      });
+      continue;
     }
 
     // 1.2 Identify scheduled, user-directed, and every-routine ingredients

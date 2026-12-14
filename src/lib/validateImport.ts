@@ -23,6 +23,7 @@ import type {
 } from '../types';
 import { safeHttpUrl } from './safeUrl';
 import { normalizeSelection, hasActiveStatus } from './reproductivePolicy';
+import { TREATMENT_IDS } from './carePolicy';
 
 export interface ValidatedImport {
     profile?: Partial<Profile>;
@@ -202,6 +203,15 @@ export function validateProfile(raw: unknown): Partial<Profile> | undefined {
     }
     if (typeof raw.age === 'number' && Number.isInteger(raw.age) && raw.age >= 13 && raw.age <= 120) p.age = raw.age;
     if (isOneOf(['woman', 'man', 'non-binary', 'another'] as const, raw.gender)) p.gender = raw.gender;
+    if (Array.isArray(raw.currentTreatments)) {
+        const list = raw.currentTreatments.filter((t) => isOneOf(TREATMENT_IDS, t));
+        // A real treatment always wins over 'none'
+        p.currentTreatments = list.some((t) => t !== 'none') ? list.filter((t) => t !== 'none') : list;
+    }
+    if (typeof raw.skinIrritated === 'boolean') p.skinIrritated = raw.skinIrritated;
+    if (isOneOf(['indoors', 'some', 'lots'] as const, raw.sunExposure)) p.sunExposure = raw.sunExposure;
+    if (isOneOf(['budget', 'any'] as const, raw.budgetPreference)) p.budgetPreference = raw.budgetPreference;
+    if (isOneOf(['minimal', 'standard'] as const, raw.routineLength)) p.routineLength = raw.routineLength;
     if (typeof raw.isOnboarded === 'boolean') p.isOnboarded = raw.isOnboarded;
     return Object.keys(p).length > 0 ? p : undefined;
 }

@@ -497,6 +497,7 @@ describe('UI Components & Accessibility', () => {
     // Step 3: Exclusions
     expect(screen.getByText('Which ingredients should we keep out of your routine?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+    fireEvent.click(screen.getByRole('button', { name: /continue/i })); // past current care
 
     // Step 4: Profile Confirmation
     expect(screen.getByText('Review your skin profile')).toBeInTheDocument();
@@ -671,6 +672,7 @@ describe('UI Components & Accessibility', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /continue/i })); // to exclusions
     fireEvent.click(screen.getByRole('button', { name: /continue/i })); // to confirmation
+    fireEvent.click(screen.getByRole('button', { name: /continue/i })); // past current care
 
     // Verify Confirmation review shows updated reactivity and experience with individual edit actions
     expect(screen.getByText('Skin Sensitivity')).toBeInTheDocument();
@@ -747,6 +749,7 @@ describe('UI Components & Accessibility', () => {
 
     // Move to Step 4: Profile Confirmation
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+    fireEvent.click(screen.getByRole('button', { name: /continue/i })); // past current care
 
     // Confirmation shows both lists separately
     expect(screen.getByText('Ingredients I need to avoid')).toBeInTheDocument();
@@ -781,6 +784,7 @@ describe('UI Components & Accessibility', () => {
     const oatPick = screen.getByText('Colloidal Oatmeal').closest('.rounded-2xl') as HTMLElement;
     fireEvent.click(within(oatPick).getByRole('button', { name: 'Need to avoid' }));
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+    fireEvent.click(screen.getByRole('button', { name: /continue/i })); // past current care
 
     // Step 4: Profile Confirmation
     expect(screen.getByText('Review your skin profile')).toBeInTheDocument();

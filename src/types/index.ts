@@ -175,7 +175,26 @@ export type ReproductiveStatus = 'pregnant' | 'planning' | 'breastfeeding';
 /** What the person can pick: any of the three, or one of the two opt-outs (which stand alone). */
 export type ReproductiveSelection = ReproductiveStatus | 'none' | 'prefer-not-to-say';
 
+export type Treatment =
+  | 'none'
+  | 'rx-retinoid'
+  | 'adapalene'
+  | 'benzoyl-peroxide'
+  | 'antibiotic'
+  | 'isotretinoin'
+  | 'other';
+export type SunExposure = 'indoors' | 'some' | 'lots';
+export type BudgetPreference = 'budget' | 'any';
+export type RoutineLength = 'minimal' | 'standard';
+
 export interface Profile {
+  /** Prescriptions or acne treatments in current use. Empty means unanswered; 'none' stands alone. */
+  currentTreatments?: Treatment[];
+  /** Skin is stinging, peeling, burning or otherwise damaged right now. */
+  skinIrritated?: boolean;
+  sunExposure?: SunExposure;
+  budgetPreference?: BudgetPreference;
+  routineLength?: RoutineLength;
   /** Age in whole years (13 to 120). Required in the quiz. */
   age?: number;
   gender?: Gender;

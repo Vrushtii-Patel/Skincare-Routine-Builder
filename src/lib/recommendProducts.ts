@@ -19,6 +19,7 @@ import {
 import { loadProductCatalog } from './loadData';
 import { findExclusionMatches } from './ingredientExclusions';
 import { evaluateIngredients, getActiveStatuses } from './reproductivePolicy';
+import { isUnsafeToSuggest } from './carePolicy';
 import { findRuleForIngredientPair } from './matchRules';
 import { format } from 'date-fns';
 
@@ -133,6 +134,11 @@ export function recommendProducts(
       continue;
     }
 
+    // Existing treatments or irritated skin: no extra actives, and only gentle formulas
+    // while irritated
+    if (isUnsafeToSuggest(item.ingredients, profile, data)) continue;
+    if (profile.skinIrritated && !item.gentleSuitable) continue;
+
     // 3. Strict skin-type compatibility gate: never suggest dry-only products for oily skin or vice versa
     if (profile.skinType && !item.skinTypes.includes(profile.skinType)) {
       continue;
@@ -227,6 +233,11 @@ export function recommendProducts(
       if (matchReasons.length < 2) {
         matchReasons.push(`Fills missing ${item.type} step`);
       }
+    }
+
+    // Budget is a strong preference rather than a filter, so no routine step is left empty
+    if (profile.budgetPreference === 'budget' && item.priceTier !== 'budget') {
+      score -= 30;
     }
 
     // Fragrance-free bonus
@@ -326,7 +337,8 @@ export function getStarterKitRecommendations(
   const hasTargetedActive = activeShelf.some(
     (p) => p.type === 'serum' || p.type === 'treatment' || p.type === 'exfoliant'
   );
-  if (!hasTargetedActive) {
+  const wantsExtraStep = profile.routineLength !== 'minimal' && !profile.skinIrritated;
+  if (!hasTargetedActive && wantsExtraStep) {
     const targetedCandidates = recommendProducts(profile, simulatedShelf, data, {
       excludeOnShelf: true,
     }).filter(

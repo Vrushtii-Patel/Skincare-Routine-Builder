@@ -3,6 +3,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { useStore } from '../../store/useStore';
 import { Navbar } from './Navbar';
+import { CareNotice } from '../safety/CareFields';
 import { AppDisclaimerFooter } from '../safety/SafetyNotices';
 
 export const AppLayout: React.FC = () => {
@@ -33,6 +34,7 @@ export const AppLayout: React.FC = () => {
 
       {/* Main Content Area */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 relative z-10">
+        <CareNotice />
         {/* Keyed by route so navigating away from a crashed page recovers; the navbar stays usable */}
         <ErrorBoundary key={location.pathname} compact>
           <Outlet />
