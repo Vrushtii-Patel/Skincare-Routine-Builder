@@ -69,6 +69,6 @@ export const SkincareLoader: React.FC = () => (
             />
         </svg>
 
-        <p className="text-sm tracking-wide">Loading…</p>
+        <p className="text-base font-medium tracking-wide text-[#6E4658]">Loading…</p>
     </div>
 );

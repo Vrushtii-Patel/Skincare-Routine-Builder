@@ -580,7 +580,13 @@ export const Welcome: React.FC = () => {
       </nav>
 
       {/* Fixed 3D Canvas */}
-      <canvas id="bee" ref={canvasRef} aria-hidden="true" style={{ opacity: 1 }} />
+      <canvas
+        id="bee"
+        ref={canvasRef}
+        role="img"
+        aria-label="Rotating 3D render of a pink serum dropper bottle"
+        style={{ opacity: 1 }}
+      />
 
       {/* Fallback Serum Bottle for environments without WebGL */}
       {webGlFailed && (

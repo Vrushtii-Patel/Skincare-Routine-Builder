@@ -26,7 +26,7 @@ export const AppLayout: React.FC = () => {
         <div className="relative z-10 bg-lavender-100/80 text-cocoa-800 text-xs sm:text-sm text-center px-4 py-2 border-b border-lavender-200">
           You&apos;re viewing a demo with sample data.{' '}
           <Link to="/settings" className="font-semibold underline underline-offset-2">
-            Sign in to save your own routine
+            Sign in to keep your own routine
           </Link>
         </div>
       )}
