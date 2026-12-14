@@ -10,6 +10,7 @@ import { Week } from './pages/Week';
 import { Compatibility } from './pages/Compatibility';
 import { Settings } from './pages/Settings';
 import { NotFound } from './pages/NotFound';
+import { Privacy } from './pages/Privacy';
 import { useCloudSync } from './hooks/useCloudSync';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { SkincareLoader } from './components/ui/SkincareLoader';
@@ -56,6 +57,8 @@ export const App: React.FC = () => {
           {/* Onboarding pages */}
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/quiz" element={<Quiz />} />
+          {/* Public: readable before answering anything */}
+          <Route path="/privacy" element={<Privacy />} />
 
           {/* Main app wrapped in editorial layout: requires sign in and completed onboarding */}
           <Route

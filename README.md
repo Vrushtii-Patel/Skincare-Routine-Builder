@@ -50,11 +50,28 @@ The application is built on a **Local-First, Cloud-Synced** architecture designe
   - **Auto-Sync on Change:** Any edit made to the user's profile, product shelf, or daily routine check-ins is automatically debounced and written to Firestore.
   - **Remote Pull on Login:** When signing in on a new device or browser, remote cloud routines and shelf products are automatically pulled and merged into local state.
   - **Subcollection Organization:**
-    - `users/{uid}`: Profile data, experience level, skin concerns, and `updatedAt` server timestamp.
+    - `users/{uid}`: The whole profile (skin type, concerns, experience, ingredient exclusions and the optional age, gender, pregnancy/breastfeeding and treatment answers) plus an `updatedAt` server timestamp. The profile is written with `mergeFields`, so an answer the person removes is removed from the cloud copy too.
     - `users/{uid}/products/{productId}`: Individual skincare products with ingredient IDs, expiration dates, and custom directions.
     - `users/{uid}/checkins/{YYYY-MM-DD}`: Daily AM/PM routine check-off history and skin feel records.
   - **Live Updates:** Firestore snapshot listeners apply remote product and check-in changes while signed in. If the profile document is missing, the device keeps its current profile rather than stopping updates.
   - **Manual Trigger & Status:** Settings shows syncing, synced, offline, and failed states, the last successful sync time, and a manual retry action.
+
+### Privacy and data handling
+
+The app collects health-adjacent answers, so privacy behaviour is part of the feature set. The user-facing wording lives in one file, `src/lib/privacyCopy.ts`, and is shown in the quiz, in Settings and on the public `/privacy` page.
+
+- **Optional personal questions:** age and gender are optional (the quiz can be skipped past them, and either can be cleared later in Settings). Pregnancy/breastfeeding and current-treatment answers were already optional.
+- **Each question says why it is asked.** Age is only used to show a caution under 18. Gender does not change any routine and is never used to infer hormone or health information; `privacyGuards.test.ts` fails if a decision module (planner, care policy, reproductive policy, matching) starts reading `gender` or `age`.
+- **Storage and retention:** answers live in browser storage on the device, and in Cloud Firestore under the signed-in account. There is no automatic expiry: data stays until the person removes it. Signing out removes the device copy but keeps the account copy.
+- **Edit and delete:** Settings can edit every answer, remove all personal and health answers at once, export a JSON backup, reset data (device and account), and delete the account. *Delete Account & Cloud Data* (`src/services/accountDeletion.ts`) pauses sync, deletes the profile document, every product, check-in and sync tombstone in Firestore (`deleteRemoteUserData`), deletes the Firebase Auth user (asking Google to re-confirm if the session is old), then clears the browser. It refuses to run offline because Firestore would only queue the deletes.
+- **Logs and analytics:** the app ships no analytics or tracking SDK (a test checks `package.json` and the source). Console output goes through `src/lib/safeLog.ts`, which records only a label plus an error's type and code, never messages, document ids, dates or field values.
+- **Claims must match behaviour.** Do not add wording such as "we don't share your data" unless every service that touches the data is covered. Google (Firebase Auth and Firestore) hosts the cloud copy, the Google Fonts stylesheet is requested from Google, and whoever administers the Firebase project can open the database. A test fails if that kind of blanket promise appears in the app.
+
+### Known privacy limits
+
+- Firestore's offline cache (IndexedDB) is not cleared on sign-out, so on a shared computer a previous account's cached documents can remain in that browser until its site data is cleared.
+- Check-in notes are free text and are only removed by *Clear All Data*, account deletion, or deleting the day's check-in; "Remove personal & health answers" does not touch them.
+- Firestore security rules (`firestore.rules`) restrict each user to their own `users/{uid}` tree, but they are deployed separately from this app: confirm they are live in the Firebase console.
 
 ### Session restore, validation and safety nets
 - **No bounce on reload:** Firebase restores sessions asynchronously, so the route guard waits for `authReady` (a splash is shown) before deciding whether to redirect to `/welcome`.

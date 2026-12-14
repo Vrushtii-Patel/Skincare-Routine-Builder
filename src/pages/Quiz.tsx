@@ -26,6 +26,7 @@ import { signInWithGoogleService } from '../services/auth';
 import type { Gender } from '../types';
 import { isFirebaseConfigured } from '../services/firebase';
 import { choiceClass, Tick } from '../components/ui/selection';
+import { QUIZ_PRIVACY_SUMMARY } from '../lib/privacyCopy';
 import { CareFields, pickCareAnswers, CareAnswers } from '../components/safety/CareFields';
 import { TREATMENT_OPTIONS, hasTreatment } from '../lib/carePolicy';
 import { EXCLUSION_INGREDIENTS } from '../data/exclusionIngredients';
@@ -163,7 +164,13 @@ export const Quiz: React.FC = () => {
   );
   const ageNumber = Number(age);
   const isAgeValid = age !== '' && Number.isInteger(ageNumber) && ageNumber >= 13 && ageNumber <= 120;
-  const isAboutComplete = isAgeValid && gender !== null;
+  // Age and gender are optional. A blank age is fine; a half-typed or out-of-range one blocks
+  // Continue so the person never saves something they did not mean to.
+  const isAgeInvalid = age !== '' && !isAgeValid;
+  const aboutAnswers = {
+    age: isAgeValid ? ageNumber : undefined,
+    gender: gender ?? undefined,
+  };
 
   const [care, setCare] = useState<CareAnswers>(() => pickCareAnswers(profile.isOnboarded ? profile : {}));
   const treatmentLabels = (care.currentTreatments ?? [])
@@ -304,8 +311,7 @@ export const Quiz: React.FC = () => {
         ...care,
         reproductiveStatus,
         pregnancyOrNursing,
-        age: ageNumber,
-        gender: gender ?? undefined,
+        ...aboutAnswers,
         isOnboarded: true,
       });
       navigate('/today');
@@ -336,8 +342,7 @@ export const Quiz: React.FC = () => {
       ...care,
       reproductiveStatus,
       pregnancyOrNursing,
-      age: ageNumber,
-      gender: gender ?? undefined,
+      ...aboutAnswers,
       isOnboarded: true,
     });
     navigate('/today');
@@ -355,8 +360,7 @@ export const Quiz: React.FC = () => {
       ...care,
       reproductiveStatus,
       pregnancyOrNursing,
-      age: ageNumber,
-      gender: gender ?? undefined,
+      ...aboutAnswers,
       isOnboarded: true,
     });
     // Without this the route guard (user || guest || local-only) sends the visitor straight back
@@ -392,22 +396,36 @@ export const Quiz: React.FC = () => {
 
       {/* Step Content */}
       <div className="card-editorial p-6 sm:p-8 space-y-6 [&_h2]:break-words">
-        {/* Step 0: Skin Type */}
+        {/* Step 0: About you (all optional) */}
         {currentStep === 0 && (
           <div className="space-y-6 animate-fade-in">
             <div>
-              <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">About you</span>
+              <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">About you · Optional</span>
               <h2 className="font-editorial text-2xl text-cocoa-900 mt-1">Age and gender</h2>
               <p className="text-sm text-cocoa-600 mt-2">
-                We use these to tailor advice. Both are needed to build your routine.
+                Both questions are optional. You can skip this step and still get a full routine.
+              </p>
+              <p className="text-xs text-cocoa-600 mt-2 leading-relaxed">
+                {QUIZ_PRIVACY_SUMMARY}{' '}
+                <a
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-semibold text-cocoa-800"
+                >
+                  Read the details
+                </a>
+                .
               </p>
             </div>
 
             <div>
               <label htmlFor="quiz-age" className="block text-sm font-semibold text-cocoa-800 mb-1">
-                How old are you?
+                How old are you? <span className="font-normal text-cocoa-500">(optional)</span>
               </label>
-              <p className="text-xs text-cocoa-600 mb-2">Purpose: to choose which active ingredients suit you.</p>
+              <p className="text-xs text-cocoa-600 mb-2">
+                Why we ask: only to show a caution if you are under 18. It does not change your routine.
+              </p>
               <input
                 id="quiz-age"
                 type="number"
@@ -417,43 +435,37 @@ export const Quiz: React.FC = () => {
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
                 placeholder="Years"
+                aria-describedby={isAgeInvalid ? 'quiz-age-error' : undefined}
                 className="w-32 rounded-lg border border-lavender-200 bg-white px-3 py-2 text-sm text-cocoa-900"
               />
-              {age !== '' && !isAgeValid && (
-                <p className="text-xs text-rose-700 mt-2">Enter an age between 13 and 120.</p>
+              {isAgeInvalid && (
+                <p id="quiz-age-error" className="text-xs text-rose-700 mt-2">
+                  Enter an age between 13 and 120, or clear the box to skip this question.
+                </p>
               )}
               {isAgeValid && ageNumber < 18 && (
                 <p className="text-xs text-cocoa-700 mt-2 leading-relaxed">
                   Some strong treatments, such as retinoids, are not recommended under 18. Please check with a parent or doctor before using active treatments.
                 </p>
               )}
-              <div className="mt-3">
-                <details className="rounded-lg border border-lavender-200 bg-white/70 px-3 py-2 text-xs text-cocoa-700">
-                  <summary className="cursor-pointer font-semibold text-cocoa-800">Why we ask</summary>
-                  <p className="mt-2 leading-relaxed">Some strong ingredients, such as retinoids, are not recommended for everyone. Age is one factor in whether an ingredient is suitable, so we use it to tailor your advice.</p>
-                </details>
-              </div>
             </div>
 
             <fieldset>
               <legend className="block text-sm font-semibold text-cocoa-800 mb-1">
-                How would you describe your gender?
+                How would you describe your gender? <span className="font-normal text-cocoa-500">(optional)</span>
               </legend>
-              <p className="text-xs text-cocoa-600 mb-1">Purpose: to tailor your advice on how your skin behaves.</p>
-              <p className="text-xs text-cocoa-600 mb-3">Your answer is not used to assume your hormone levels.</p>
-              <div className="mb-3">
-                <details className="rounded-lg border border-lavender-200 bg-white/70 px-3 py-2 text-xs text-cocoa-700">
-                  <summary className="cursor-pointer font-semibold text-cocoa-800">Why we ask</summary>
-                  <p className="mt-2 leading-relaxed">Gender does not tell us anyone's hormone levels, so we don't assume them from it. Skin behaviour is what we tailor advice to, and you can tell us directly about any cycle-linked breakouts elsewhere in the quiz. We don't share this answer.</p>
-                </details>
-              </div>
+              <p className="text-xs text-cocoa-600 mb-3 leading-relaxed">
+                Why we ask: it does not change your routine or product suggestions. We never use it to
+                guess hormone levels, pregnancy or any other health information. If you want us to know
+                about cycle-linked breakouts or pregnancy, there are direct questions for that later.
+              </p>
               <div className="grid grid-cols-2 gap-2">
                 {GENDER_OPTIONS.map((option) => (
                   <button
                     key={option.id}
                     type="button"
                     aria-pressed={gender === option.id}
-                    onClick={() => setGender(option.id)}
+                    onClick={() => setGender(gender === option.id ? null : option.id)}
                     className={`p-3 rounded-xl text-left text-sm flex items-center justify-between gap-2 ${choiceClass(gender === option.id)}`}
                   >
                     {option.label}
@@ -461,6 +473,7 @@ export const Quiz: React.FC = () => {
                   </button>
                 ))}
               </div>
+              <p className="text-xs text-cocoa-500 mt-2">Tap a selected option again to clear it.</p>
             </fieldset>
           </div>
         )}
@@ -980,6 +993,16 @@ export const Quiz: React.FC = () => {
             <div className="space-y-2.5">
               {[
                 {
+                  field: 'Age',
+                  display: isAgeValid ? `${ageNumber}` : 'Not provided',
+                  step: 0,
+                },
+                {
+                  field: 'Gender',
+                  display: gender ? (GENDER_OPTIONS.find((o) => o.id === gender)?.label ?? 'Not provided') : 'Not provided',
+                  step: 0,
+                },
+                {
                   field: 'Skin Type',
                   display: skinType
                     ? SKIN_TYPES.find((st) => st.type === skinType)?.label || skinType
@@ -1230,7 +1253,7 @@ export const Quiz: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-xs text-cocoa-500">
-                    Your personalized skin ritual will be securely saved to your account.
+                    Your answers will be saved to your account in Google Firebase so they sync across your devices. You can edit or delete them any time in Settings.
                   </p>
                   <button
                     type="button"
@@ -1248,7 +1271,7 @@ export const Quiz: React.FC = () => {
                     <span>Sign in with Google to unlock your routine</span>
                   </div>
                   <p className="text-xs text-cocoa-500 max-w-sm mx-auto leading-relaxed">
-                    Connecting your Google account securely saves your custom schedule, shelf products, and skin progress across all your devices.
+                    Signing in saves your answers, shelf products and check-ins to your account in Google Firebase so they sync across your devices. You can edit or delete them any time in Settings.
                   </p>
 
                   {authError && (
@@ -1288,7 +1311,7 @@ export const Quiz: React.FC = () => {
                   )}
 
                   <p className="text-[11px] text-cocoa-400">
-                    Secure authentication via Google Firebase • Zero spam
+                    Sign-in and storage are provided by Google Firebase.
                   </p>
                 </div>
               )}
@@ -1309,17 +1332,19 @@ export const Quiz: React.FC = () => {
             <button
               type="button"
               onClick={handleNext}
-              disabled={(currentStep === 0 && !isAboutComplete) || (currentStep === 1 && !hasSkinAnswer)}
+              disabled={(currentStep === 0 && isAgeInvalid) || (currentStep === 1 && !hasSkinAnswer)}
               className="btn-primary text-xs px-6 py-2.5 disabled:opacity-50 disabled:pointer-events-none"
             >
               <span>
-                {currentStep === 0 && !isAboutComplete
-                  ? 'Add Age and Gender'
-                  : currentStep === 1 && !hasSkinAnswer
-                    ? 'Select Skin Type'
-                    : currentStep === totalSteps - 2
-                      ? 'Generate My Ritual'
-                      : 'Continue'}
+                {currentStep === 0 && isAgeInvalid
+                  ? 'Fix or clear age'
+                  : currentStep === 0 && age === '' && gender === null
+                    ? 'Skip this step'
+                    : currentStep === 1 && !hasSkinAnswer
+                      ? 'Select Skin Type'
+                      : currentStep === totalSteps - 2
+                        ? 'Generate My Ritual'
+                        : 'Continue'}
               </span>
               {currentStep === totalSteps - 2 ? (
                 <Sparkles className="w-4 h-4 text-rose-200" />

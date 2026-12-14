@@ -195,8 +195,9 @@ export interface Profile {
   sunExposure?: SunExposure;
   budgetPreference?: BudgetPreference;
   routineLength?: RoutineLength;
-  /** Age in whole years (13 to 120). Required in the quiz. */
+  /** Age in whole years (13 to 120). Optional. Only used to show a caution under 18. */
   age?: number;
+  /** Optional. Never used to change a routine or to infer hormonal or other health information. */
   gender?: Gender;
   skinType?: SkinType;
   concerns: SkinConcern[];

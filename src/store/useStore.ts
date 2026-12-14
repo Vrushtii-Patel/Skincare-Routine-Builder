@@ -44,6 +44,11 @@ interface AppState {
   cloudSyncError: string | null;
   lastCloudSyncAt: number | null;
   cloudSyncRequest: number;
+  /**
+   * True while the account is being deleted. The sync engine stands still, so it cannot
+   * write the data back to the cloud as it is removed. Never persisted.
+   */
+  cloudSyncPaused: boolean;
 
   // Actions
   setUser: (user: AuthUser | null) => void;
@@ -51,7 +56,14 @@ interface AppState {
   /** Keep working on this device without an account (used when Firebase isn't configured). */
   enterLocalMode: () => void;
   requestCloudSync: () => void;
+  setCloudSyncPaused: (paused: boolean) => void;
   updateProfile: (profile: Partial<Profile>) => void;
+  /**
+   * Remove the answers that are personal or health-related (age, gender, pregnancy and
+   * breastfeeding, current treatments, irritation) and keep the rest of the profile. Synced
+   * to the cloud copy like any other profile edit.
+   */
+  removeSensitiveAnswers: () => void;
   resetOnboarding: () => void;
   /** Start the no-sign-in demo: sample profile, shelf and check-ins. */
   enterGuestMode: () => void;
@@ -283,6 +295,7 @@ export const useStore = create<AppState>()(
       cloudSyncError: null,
       lastCloudSyncAt: null,
       cloudSyncRequest: 0,
+      cloudSyncPaused: false,
 
       // Signing in supersedes local-only mode: the account becomes the owner of the data.
       setUser: (user) => set(user ? { user, isLocalOnly: false } : { user }),
@@ -290,6 +303,21 @@ export const useStore = create<AppState>()(
       enterLocalMode: () => set({ isLocalOnly: true, isGuest: false }),
       requestCloudSync: () =>
         set((state) => ({ cloudSyncRequest: state.cloudSyncRequest + 1 })),
+
+      setCloudSyncPaused: (paused) => set({ cloudSyncPaused: paused }),
+
+      removeSensitiveAnswers: () =>
+        set((state) => ({
+          profile: {
+            ...state.profile,
+            age: undefined,
+            gender: undefined,
+            reproductiveStatus: [],
+            pregnancyOrNursing: false,
+            currentTreatments: [],
+            skinIrritated: undefined,
+          },
+        })),
 
       updateProfile: (updates) =>
         set((state) => {
@@ -501,6 +529,7 @@ export const useStore = create<AppState>()(
           cloudSyncStatus: 'idle',
           cloudSyncError: null,
           lastCloudSyncAt: null,
+          cloudSyncPaused: false,
         }),
     }),
     {

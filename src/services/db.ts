@@ -4,6 +4,8 @@
  * users/{uid}                  -> { profile, updatedAt }
  * users/{uid}/products/{id}    -> Product
  * users/{uid}/checkins/{date}  -> CheckInRecord   (date = YYYY-MM-DD)
+ * users/{uid}/deletions/{id}   -> { deletedAt }  (sync tombstones)
+ * users/{uid}/checkinDeletions/{date} -> { deletedAt }
  */
 
 import {
@@ -19,6 +21,7 @@ import {
 import { getFirebase } from './firebase';
 import type { Product, Profile, CheckInRecord } from '../types';
 import { validateProduct, validateCheckIn, validateRemoteProfile } from '../lib/validateImport';
+import { logWarning } from '../lib/safeLog';
 
 /**
  * Cloud documents are untrusted input (another client, an older app version or a manual
@@ -32,7 +35,7 @@ export function parseRemoteProducts(docs: { id: string; data: () => unknown }[])
       data && typeof data === 'object' ? { id: d.id, ...(data as Record<string, unknown>) } : data;
     const valid = validateProduct(withId);
     if (valid) products.push(valid);
-    else console.warn(`Skipped malformed cloud product "${d.id}".`);
+    else logWarning('Skipped a malformed cloud product.');
   }
   return products;
 }
@@ -44,7 +47,7 @@ export function parseRemoteCheckIns(
   for (const d of docs) {
     const valid = /^\d{4}-\d{2}-\d{2}$/.test(d.id) ? validateCheckIn(d.data()) : null;
     if (valid) checkIns[d.id] = valid;
-    else console.warn(`Skipped malformed cloud check-in "${d.id}".`);
+    else logWarning('Skipped a malformed cloud check-in.');
   }
   return checkIns;
 }
@@ -59,7 +62,7 @@ export function parseRemoteDeletions(
     const deletedAt =
       data && typeof data === 'object' ? (data as Record<string, unknown>).deletedAt : undefined;
     if (typeof deletedAt === 'string') deletions[d.id] = deletedAt;
-    else console.warn(`Skipped malformed cloud deletion "${d.id}".`);
+    else logWarning('Skipped a malformed cloud deletion record.');
   }
   return deletions;
 }
@@ -252,8 +255,15 @@ export async function pushUserDataChanges(uid: string, changes: UserDataChanges)
   const ops: WriteOp[] = [];
   if (changes.profile) {
     const profile = changes.profile;
+    // mergeFields replaces the whole `profile` map. A plain `{ merge: true }` deep-merges nested
+    // maps, so an answer the person removed (age, gender, a treatment) would silently survive
+    // in the cloud copy and come back on their next device.
     ops.push((b) =>
-      b.set(doc(fb.db, 'users', uid), { profile, updatedAt: serverTimestamp() }, { merge: true })
+      b.set(
+        doc(fb.db, 'users', uid),
+        { profile, updatedAt: serverTimestamp() },
+        { mergeFields: ['profile', 'updatedAt'] }
+      )
     );
   }
   changes.upsertProducts.forEach((p) =>
@@ -284,4 +294,32 @@ export async function pushUserDataChanges(uid: string, changes: UserDataChanges)
   );
 
   await commitInChunks(fb.db, ops);
+}
+
+/** Every subcollection under users/{uid}. Keep in step with the layout at the top of this file. */
+const USER_SUBCOLLECTIONS = ['products', 'checkins', 'deletions', 'checkinDeletions'] as const;
+
+/**
+ * Permanently deletes everything stored for this account in Firestore: the profile document,
+ * all products and check-ins, and the sync tombstones. Unlike the sync engine, which records
+ * deletions so other devices learn of them, this leaves nothing behind.
+ *
+ * Needs a connection: Firestore queues writes made offline, which would leave the data in the
+ * cloud until the device next goes online, so the caller must check first.
+ */
+export async function deleteRemoteUserData(uid: string): Promise<boolean> {
+  const fb = getFirebase();
+  if (!fb || !uid) return false;
+
+  const snapshots = await Promise.all(
+    USER_SUBCOLLECTIONS.map((name) => getDocs(collection(fb.db, 'users', uid, name)))
+  );
+  const ops: WriteOp[] = [
+    ...snapshots.flatMap((snap) =>
+      snap.docs.map<WriteOp>((d) => (b) => b.delete(d.ref))
+    ),
+    (b) => b.delete(doc(fb.db, 'users', uid)),
+  ];
+  await commitInChunks(fb.db, ops);
+  return true;
 }

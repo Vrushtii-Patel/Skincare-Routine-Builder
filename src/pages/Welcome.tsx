@@ -1152,6 +1152,7 @@ export const Welcome: React.FC = () => {
                   <li><a href="#clinical-guidelines">Clinical Guidelines</a></li>
                   <li><a href="#ingredient-safety">Ingredient Safety</a></li>
                   <li><Link to="/compatibility">Active Compatibility</Link></li>
+                  <li><Link to="/privacy">Privacy &amp; Your Data</Link></li>
                   <li>
                     <button onClick={handleStart} className="foot__link-cta">
                       Build My Routine →

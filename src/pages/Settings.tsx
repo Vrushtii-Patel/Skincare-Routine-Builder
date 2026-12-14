@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import {
   Settings as SettingsIcon,
@@ -14,13 +14,16 @@ import {
   CheckCircle2,
   Cloud,
   CloudOff,
+  ShieldCheck,
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { useAuth } from '../hooks/useAuth';
 import { Modal } from '../components/ui/Modal';
 import { loadReferenceData } from '../lib/loadData';
 import { SkinType, SkinReactivity } from '../types';
-import type { ReproductiveSelection } from '../types';
+import type { Gender, ReproductiveSelection } from '../types';
+import { PrivacyDetails } from '../components/privacy/PrivacyDetails';
+import { deleteAccountAndData } from '../services/accountDeletion';
 import { CareFields, pickCareAnswers, CareAnswers } from '../components/safety/CareFields';
 import { ReproductiveStatusPicker } from '../components/safety/ReproductiveStatusPicker';
 import { getActiveStatuses, normalizeSelection } from '../lib/reproductivePolicy';
@@ -39,6 +42,7 @@ export const Settings: React.FC = () => {
   const lastCloudSyncAt = useStore((state) => state.lastCloudSyncAt);
   const requestCloudSync = useStore((state) => state.requestCloudSync);
   const resetLocalState = useStore((state) => state.resetLocalState);
+  const removeSensitiveAnswers = useStore((state) => state.removeSensitiveAnswers);
   const { user, loading, error, loginWithGoogle, logout } = useAuth();
 
   const [skinType, setSkinType] = useState<SkinType>(profile.skinType || 'combination');
@@ -48,6 +52,13 @@ export const Settings: React.FC = () => {
   const [reproductiveStatus, setReproductiveStatus] = useState<ReproductiveSelection[]>(
     normalizeSelection(profile.reproductiveStatus ?? getActiveStatuses(profile))
   );
+  const [ageInput, setAgeInput] = useState<string>(profile.age ? String(profile.age) : '');
+  const [gender, setGender] = useState<Gender | ''>(profile.gender ?? '');
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [isRemoveSensitiveOpen, setIsRemoveSensitiveOpen] = useState(false);
+  const [isDeleteAccountOpen, setIsDeleteAccountOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isClearModalOpen, setIsClearModalOpen] = useState(false);
   const [isSampleResetModalOpen, setIsSampleResetModalOpen] = useState(false);
   const [isSignOutModalOpen, setIsSignOutModalOpen] = useState(false);
@@ -64,15 +75,53 @@ export const Settings: React.FC = () => {
     setIsSampleResetModalOpen(false);
   };
 
+  const ageNumber = Number(ageInput);
+  const isAgeValid = Number.isInteger(ageNumber) && ageNumber >= 13 && ageNumber <= 120;
+  const isAgeInvalid = ageInput !== '' && !isAgeValid;
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isAgeInvalid) return;
     updateProfile({
       skinType,
       sensitive: skinReactivity !== 'rarely',
       skinReactivity,
       reproductiveStatus,
+      // A blank answer removes the stored one, here and in the cloud copy
+      age: ageInput === '' ? undefined : ageNumber,
+      gender: gender === '' ? undefined : gender,
       ...care,
     });
+    setSaveMessage('Profile saved.');
+  };
+
+  const handleRemoveSensitive = () => {
+    removeSensitiveAnswers();
+    // The form keeps its own copy of these answers, so clear it too
+    setAgeInput('');
+    setGender('');
+    setReproductiveStatus([]);
+    setCare(pickCareAnswers({}));
+    setIsRemoveSensitiveOpen(false);
+    setSaveMessage('Personal and health answers removed.');
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!user) return;
+    setIsDeleting(true);
+    setDeleteError(null);
+    const outcome = await deleteAccountAndData(user.uid);
+    setIsDeleting(false);
+    if (!outcome.ok) {
+      setDeleteError(
+        outcome.reason === 'offline'
+          ? 'You are offline. Connect to the internet so your cloud data can be deleted, then try again.'
+          : 'We could not delete your cloud data, so nothing was removed. Please try again.'
+      );
+      return;
+    }
+    setIsDeleteAccountOpen(false);
+    navigate('/welcome');
   };
 
   const handleExport = () => {
@@ -281,6 +330,63 @@ export const Settings: React.FC = () => {
 
           <div className="pt-2 space-y-2">
             <div>
+              <span className="block text-xs font-semibold text-cocoa-700">About you (optional)</span>
+              <p className="text-[11px] text-cocoa-500 mt-0.5">
+                Clear a box to remove that answer. Age is only used to show a caution under 18. Gender does not change your
+                routine and is never used to guess hormone or health information.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="settings-age" className="block text-xs font-semibold text-cocoa-700 mb-1">
+                  Age
+                </label>
+                <input
+                  id="settings-age"
+                  type="number"
+                  inputMode="numeric"
+                  min={13}
+                  max={120}
+                  value={ageInput}
+                  onChange={(e) => {
+                    setAgeInput(e.target.value);
+                    setSaveMessage(null);
+                  }}
+                  placeholder="Prefer not to say"
+                  aria-describedby={isAgeInvalid ? 'settings-age-error' : undefined}
+                  className="w-full px-4 py-2.5 rounded-2xl border border-cream-200 bg-white text-xs sm:text-sm text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-rose-400"
+                />
+                {isAgeInvalid && (
+                  <p id="settings-age-error" className="text-xs text-rose-700 mt-1">
+                    Enter an age between 13 and 120, or clear the box.
+                  </p>
+                )}
+              </div>
+              <div>
+                <label htmlFor="settings-gender" className="block text-xs font-semibold text-cocoa-700 mb-1">
+                  Gender
+                </label>
+                <select
+                  id="settings-gender"
+                  value={gender}
+                  onChange={(e) => {
+                    setGender(e.target.value as Gender | '');
+                    setSaveMessage(null);
+                  }}
+                  className="w-full px-4 py-2.5 rounded-2xl border border-cream-200 bg-white text-xs sm:text-sm text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-rose-400"
+                >
+                  <option value="">Prefer not to say</option>
+                  <option value="woman">Woman</option>
+                  <option value="man">Man</option>
+                  <option value="non-binary">Non-binary</option>
+                  <option value="another">Something else</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2 space-y-2">
+            <div>
               <span className="block text-xs font-semibold text-cocoa-700">Pregnancy and breastfeeding</span>
               <p className="text-[11px] text-cocoa-500 mt-0.5">
                 Optional. Update this whenever your situation changes. It only makes your routine more cautious.
@@ -293,8 +399,13 @@ export const Settings: React.FC = () => {
             <CareFields value={care} onChange={setCare} />
           </div>
 
-          <div className="flex justify-end pt-2">
-            <button type="submit" className="btn-primary text-xs">
+          <div className="flex items-center justify-end gap-3 pt-2">
+            {saveMessage && (
+              <span role="status" className="text-xs text-sage-800">
+                {saveMessage}
+              </span>
+            )}
+            <button type="submit" disabled={isAgeInvalid} className="btn-primary text-xs disabled:opacity-50">
               Save Profile Changes
             </button>
           </div>
@@ -309,7 +420,7 @@ export const Settings: React.FC = () => {
           </h3>
           <p className="text-xs text-cocoa-500">
             {user
-              ? 'Your data is stored in this browser and synced to your Firestore account. Offline changes remain on this device until a connection is available. Export a backup or transfer data with JSON.'
+              ? 'Your data is stored in this browser and synced to your account in Google Firebase (Cloud Firestore). Offline changes remain on this device until a connection is available. Export a backup or transfer data with JSON.'
               : "Your data is stored in this browser's local storage. Sign in to sync it with your Firestore account, or export a backup to transfer it between devices."}
           </p>
         </div>
@@ -363,6 +474,48 @@ export const Settings: React.FC = () => {
         </p>
       </div>
 
+      {/* Privacy */}
+      <div id="privacy" className="card-editorial p-6 sm:p-7 space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="font-editorial text-xl font-semibold text-cocoa-900 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-sage-600" aria-hidden="true" />
+              <span>Privacy &amp; Your Data</span>
+            </h3>
+            <p className="text-xs text-cocoa-500 mt-1">
+              What this app saves, where it lives and how long it stays.
+            </p>
+          </div>
+          <Link to="/privacy" className="text-xs underline font-semibold text-cocoa-700 shrink-0">
+            Open as page
+          </Link>
+        </div>
+
+        <details className="rounded-2xl border border-cream-200 bg-cream-50/60 px-4 py-3">
+          <summary className="cursor-pointer text-xs font-semibold text-cocoa-800">
+            Read the details
+          </summary>
+          <div className="mt-3">
+            <PrivacyDetails />
+          </div>
+        </details>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsRemoveSensitiveOpen(true)}
+            className="btn-outline text-xs"
+          >
+            <Trash2 className="w-3.5 h-3.5 text-cocoa-600" />
+            <span>Remove personal &amp; health answers</span>
+          </button>
+        </div>
+        <p className="text-xs text-cocoa-500">
+          Removes your age, gender, pregnancy and breastfeeding answer, current treatments and skin irritation answer. Your
+          skin type, goals, ingredient exclusions, products and check-ins stay. Check-in notes you typed are not removed here.
+        </p>
+      </div>
+
       {/* Danger Zone */}
       <div className="card-editorial p-6 sm:p-7 space-y-4 border-rose-200/80 bg-rose-50/20">
         <div>
@@ -370,7 +523,9 @@ export const Settings: React.FC = () => {
             Reset All Application Data
           </h3>
           <p className="text-xs text-cocoa-500 mt-1">
-            Permanently clear all products, routines, check-in history, and custom settings from this device.
+            {user
+              ? 'Clears all products, routines, check-in history and answers on this device and in your account. Your account stays so you can start again. To remove the account itself, use the delete option below.'
+              : 'Permanently clear all products, routines, check-in history, and custom settings from this device.'}
           </p>
         </div>
 
@@ -382,6 +537,29 @@ export const Settings: React.FC = () => {
           <Trash2 className="w-3.5 h-3.5 text-rose-600" />
           <span>Clear All Data</span>
         </button>
+
+        {user && (
+          <div className="pt-4 border-t border-rose-200/70 space-y-3">
+            <div>
+              <h4 className="text-sm font-semibold text-rose-900">Delete my account and cloud data</h4>
+              <p className="text-xs text-cocoa-500 mt-1">
+                Permanently deletes your profile, shelf, check-ins and sync records from the cloud, removes your sign-in
+                from this app, and clears this device. This cannot be undone, so export a backup first if you want one.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteError(null);
+                setIsDeleteAccountOpen(true);
+              }}
+              className="btn-outline text-xs text-rose-700 border-rose-300 hover:bg-rose-50"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+              <span>Delete Account &amp; Cloud Data</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Authoritative Sources & About */}
@@ -414,6 +592,68 @@ export const Settings: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* Remove personal answers */}
+      <Modal
+        isOpen={isRemoveSensitiveOpen}
+        onClose={() => setIsRemoveSensitiveOpen(false)}
+        title="Remove personal & health answers?"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-cocoa-600 leading-relaxed">
+            This clears your age, gender, pregnancy and breastfeeding answer, current treatments and skin irritation answer
+            {user ? ' on this device and in your account' : ' on this device'}. Your routine will no longer take them into
+            account until you answer again.
+          </p>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setIsRemoveSensitiveOpen(false)} className="btn-ghost text-xs">
+              Cancel
+            </button>
+            <button type="button" onClick={handleRemoveSensitive} className="btn-primary text-xs">
+              Remove answers
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Delete account */}
+      <Modal
+        isOpen={isDeleteAccountOpen}
+        onClose={() => (isDeleting ? undefined : setIsDeleteAccountOpen(false))}
+        title="Delete your account and cloud data?"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-cocoa-600 leading-relaxed">
+            Everything saved to your account is permanently deleted, including your profile, products and check-ins. Google
+            may ask you to sign in again to confirm. You will return to the welcome page.
+          </p>
+          {deleteError && (
+            <p role="alert" className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3">
+              {deleteError}
+            </p>
+          )}
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsDeleteAccountOpen(false)}
+              disabled={isDeleting}
+              className="btn-ghost text-xs"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleDeleteAccount()}
+              disabled={isDeleting}
+              className="btn-primary text-xs bg-rose-600 hover:bg-rose-700 disabled:opacity-60"
+            >
+              {isDeleting ? 'Deleting…' : 'Yes, delete everything'}
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Sign-out Confirmation Modal */}
       <Modal
@@ -453,7 +693,8 @@ export const Settings: React.FC = () => {
       >
         <div className="space-y-4">
           <p className="text-xs text-cocoa-600 leading-relaxed">
-            This action will erase all saved products, custom schedules, and check-in history. You will be redirected to the welcome onboarding flow.
+            This action will erase all saved products, custom schedules, check-in history and your answers
+            {user ? ' on this device and in your account' : ' on this device'}. You will be redirected to the welcome onboarding flow.
           </p>
           <div className="flex items-center justify-end gap-2 pt-2">
             <button

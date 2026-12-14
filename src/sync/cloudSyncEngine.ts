@@ -10,6 +10,7 @@
  */
 
 import { useStore } from '../store/useStore';
+import { logError } from '../lib/safeLog';
 import { mergeRemoteData } from '../lib/mergeRemote';
 import { getChanges, hasChanges, sameValue } from '../lib/syncDiff';
 import {
@@ -28,6 +29,15 @@ function readLastUid(): string | null {
         return window.localStorage.getItem(LAST_UID_KEY);
     } catch {
         return null;
+    }
+}
+
+/** Forget which account this browser last synced (used when that account is deleted). */
+export function clearLastUid(): void {
+    try {
+        window.localStorage.removeItem(LAST_UID_KEY);
+    } catch {
+        /* storage unavailable: nothing was stored */
     }
 }
 
@@ -94,7 +104,7 @@ export function startCloudSync(uid: string, previousUid: string | null): () => v
     };
 
     const handleError = (error: unknown) => {
-        console.error('Cloud sync failed:', error);
+        logError('Cloud sync failed', error);
         if (!isOnline()) {
             setStatus('offline');
             return;
@@ -132,7 +142,7 @@ export function startCloudSync(uid: string, previousUid: string | null): () => v
             uid,
             (remote) => {
                 const base = last;
-                if (cancelled || !base) return;
+                if (cancelled || !base || isPaused()) return;
                 // A missing profile document keeps the profile this device already has.
                 applyRemote({ ...remote, profile: remote.profile ?? base.profile }, base);
             },
@@ -183,8 +193,10 @@ export function startCloudSync(uid: string, previousUid: string | null): () => v
         return initializing;
     };
 
+    const isPaused = () => useStore.getState().cloudSyncPaused;
+
     const flush = async (): Promise<void> => {
-        if (cancelled) return;
+        if (cancelled || isPaused()) return;
         if (!isOnline()) {
             setStatus('offline');
             return;
@@ -239,7 +251,7 @@ export function startCloudSync(uid: string, previousUid: string | null): () => v
             return;
         }
         if (!sameValue(pickData(state), pickData(previousState))) {
-            if (applyingRemote || !initialized || !last) return;
+            if (applyingRemote || !initialized || !last || isPaused()) return;
             if (!hasChanges(getChanges(last, pickData(state)))) return;
 
             if (timer) clearTimeout(timer);

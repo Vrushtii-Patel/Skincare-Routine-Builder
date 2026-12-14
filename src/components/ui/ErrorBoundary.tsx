@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { logError } from '../../lib/safeLog';
 
 interface Props {
     children: React.ReactNode;
@@ -23,7 +24,8 @@ export class ErrorBoundary extends React.Component<Props, State> {
     }
 
     componentDidCatch(error: Error): void {
-        console.error('Unhandled UI error:', error);
+        // Type and code only: a render error's message can echo profile or check-in values.
+        logError('Unhandled UI error', error);
     }
 
     render(): React.ReactNode {
