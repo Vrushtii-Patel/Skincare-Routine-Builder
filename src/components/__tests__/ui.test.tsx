@@ -442,7 +442,7 @@ describe('UI Components & Accessibility', () => {
     // Step 2: Reactivity & Experience
     expect(screen.getByText('How does your skin usually react to skincare products?')).toBeInTheDocument();
     expect(
-      screen.getByText("Choose the option that feels closest to your experience. This isn't a diagnosis.")
+      screen.getByText(/Choose the option that feels closest/)
     ).toBeInTheDocument();
     expect(screen.getByText('Rarely reacts')).toBeInTheDocument();
     expect(screen.getByText('Sometimes reacts')).toBeInTheDocument();
@@ -609,7 +609,7 @@ describe('UI Components & Accessibility', () => {
     // Question A
     expect(screen.getByText('How does your skin usually react to skincare products?')).toBeInTheDocument();
     expect(
-      screen.getByText("Choose the option that feels closest to your experience. This isn't a diagnosis.")
+      screen.getByText(/Choose the option that feels closest/)
     ).toBeInTheDocument();
     expect(screen.getByText('Rarely reacts')).toBeInTheDocument();
     expect(screen.getByText('Most products feel comfortable on my skin.')).toBeInTheDocument();
@@ -622,11 +622,11 @@ describe('UI Components & Accessibility', () => {
     expect(
       screen.getByText('How familiar are you with skincare ingredients like retinol and exfoliating acids?')
     ).toBeInTheDocument();
-    expect(screen.getByText("I've never used them or have very little experience.")).toBeInTheDocument();
+    expect(screen.getByText("I'm new to these, so we'll introduce them gradually.")).toBeInTheDocument();
     expect(screen.getByText('Some experience')).toBeInTheDocument();
-    expect(screen.getByText("I've used them occasionally.")).toBeInTheDocument();
+    expect(screen.getByText("I've used them a few times or now and then.")).toBeInTheDocument();
     expect(screen.getByText('Experienced')).toBeInTheDocument();
-    expect(screen.getByText('I use them regularly and generally tolerate them.')).toBeInTheDocument();
+    expect(screen.getByText('I use them regularly.')).toBeInTheDocument();
 
     // Select "Reacts easily"
     fireEvent.click(screen.getByText('Reacts easily'));

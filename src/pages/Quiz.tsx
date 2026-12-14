@@ -102,6 +102,8 @@ export const Quiz: React.FC = () => {
         ? 'sometimes'
         : 'rarely'
   );
+  const [reactivityUnsure, setReactivityUnsure] = useState<boolean>(false);
+  const [experienceUnsure, setExperienceUnsure] = useState<boolean>(false);
   const [experience, setExperience] = useState<'beginner' | 'intermediate' | 'experienced'>(
     profile.isOnboarded && profile.experienceLevel ? profile.experienceLevel : 'beginner'
   );
@@ -233,8 +235,8 @@ export const Quiz: React.FC = () => {
         skinType: skinType ?? undefined,
         concerns: selectedConcerns,
         sensitive,
-        skinReactivity,
-        experienceLevel: experience,
+        skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
+        experienceLevel: experienceUnsure ? 'beginner' : experience,
         excludedIngredients,
         pregnancyOrNursing,
         age: ageNumber,
@@ -263,8 +265,8 @@ export const Quiz: React.FC = () => {
       skinType: skinType ?? undefined,
       concerns: selectedConcerns,
       sensitive,
-      skinReactivity,
-      experienceLevel: experience,
+      skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
+      experienceLevel: experienceUnsure ? 'beginner' : experience,
       excludedIngredients,
       pregnancyOrNursing,
       age: ageNumber,
@@ -280,8 +282,8 @@ export const Quiz: React.FC = () => {
       skinType: skinType ?? undefined,
       concerns: selectedConcerns,
       sensitive,
-      skinReactivity,
-      experienceLevel: experience,
+      skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
+      experienceLevel: experienceUnsure ? 'beginner' : experience,
       excludedIngredients,
       pregnancyOrNursing,
       age: ageNumber,
@@ -385,8 +387,8 @@ export const Quiz: React.FC = () => {
                     aria-pressed={gender === option.id}
                     onClick={() => setGender(option.id)}
                     className={`p-3 rounded-xl text-left border text-sm transition-all ${gender === option.id
-                        ? 'border-lavender-700 bg-lavender-100'
-                        : 'border-lavender-200 bg-white hover:border-lavender-400'
+                      ? 'border-lavender-700 bg-lavender-100'
+                      : 'border-lavender-200 bg-white hover:border-lavender-400'
                       }`}
                   >
                     {option.label}
@@ -535,15 +537,30 @@ export const Quiz: React.FC = () => {
                   How does your skin usually react to skincare products?
                 </h2>
                 <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
-                  Choose the option that feels closest to your experience. This isn't a diagnosis.
+                  This is about how your skin reacts, such as stinging or redness. It is not about how familiar you are with ingredients, which the next question covers. Choose the option that feels closest. This isn't a diagnosis.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                 <button
                   type="button"
+                  aria-pressed={reactivityUnsure}
+                  onClick={() => setReactivityUnsure(true)}
+                  className={`p-4 rounded-2xl text-left border transition-all sm:col-span-3 ${reactivityUnsure
+                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                    }`}
+                >
+                  <span className="font-semibold text-sm text-cocoa-900">Not sure</span>
+                  <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
+                    We'll start cautiously until you know how your skin reacts.
+                  </p>
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     setSkinReactivity('rarely');
+                    setReactivityUnsure(false);
                     setSensitive(false);
                   }}
                   className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'rarely'
@@ -553,7 +570,7 @@ export const Quiz: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-cocoa-900">Rarely reacts</span>
-                    {skinReactivity === 'rarely' && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                    {skinReactivity === 'rarely' && !reactivityUnsure && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
                   </div>
                   <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
                     Most products feel comfortable on my skin.
@@ -564,6 +581,7 @@ export const Quiz: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setSkinReactivity('sometimes');
+                    setReactivityUnsure(false);
                     setSensitive(true);
                   }}
                   className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'sometimes'
@@ -573,7 +591,7 @@ export const Quiz: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-cocoa-900">Sometimes reacts</span>
-                    {skinReactivity === 'sometimes' && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                    {skinReactivity === 'sometimes' && !reactivityUnsure && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
                   </div>
                   <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
                     Certain products cause irritation or redness.
@@ -584,6 +602,7 @@ export const Quiz: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setSkinReactivity('easily');
+                    setReactivityUnsure(false);
                     setSensitive(true);
                   }}
                   className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'easily'
@@ -593,7 +612,7 @@ export const Quiz: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-cocoa-900">Reacts easily</span>
-                    {skinReactivity === 'easily' && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                    {skinReactivity === 'easily' && !reactivityUnsure && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
                   </div>
                   <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
                     My skin frequently feels irritated or uncomfortable.
@@ -617,27 +636,44 @@ export const Quiz: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <button
+                  type="button"
+                  aria-pressed={experienceUnsure}
+                  onClick={() => setExperienceUnsure(true)}
+                  className={`p-4 rounded-2xl text-left border transition-all sm:col-span-3 ${experienceUnsure
+                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                    }`}
+                >
+                  <span className="font-semibold text-sm text-cocoa-900">Not sure</span>
+                  <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
+                    We'll introduce active ingredients gradually.
+                  </p>
+                </button>
                 {([
                   {
                     id: 'beginner',
                     label: 'Beginner',
-                    desc: "I've never used them or have very little experience.",
+                    desc: "I'm new to these, so we'll introduce them gradually.",
                   },
                   {
                     id: 'intermediate',
                     label: 'Some experience',
-                    desc: "I've used them occasionally.",
+                    desc: "I've used them a few times or now and then.",
                   },
                   {
                     id: 'experienced',
                     label: 'Experienced',
-                    desc: 'I use them regularly and generally tolerate them.',
+                    desc: 'I use them regularly.',
                   },
                 ] as const).map((exp) => (
                   <button
                     key={exp.id}
                     type="button"
-                    onClick={() => setExperience(exp.id)}
+                    onClick={() => {
+                      setExperience(exp.id);
+                      setExperienceUnsure(false);
+                    }}
                     className={`p-4 rounded-2xl text-left border transition-all ${experience === exp.id
                       ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                       : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
@@ -782,25 +818,29 @@ export const Quiz: React.FC = () => {
                 {
                   field: 'Skin Sensitivity',
                   display:
-                    skinReactivity === 'easily'
-                      ? 'Reacts easily'
-                      : skinReactivity === 'sometimes'
-                        ? 'Sometimes reacts'
-                        : skinReactivity === 'rarely'
-                          ? 'Rarely reacts'
-                          : sensitive
-                            ? 'Sometimes reacts'
-                            : 'Rarely reacts',
+                    reactivityUnsure
+                      ? 'Not sure (we will go cautiously)'
+                      : skinReactivity === 'easily'
+                        ? 'Reacts easily'
+                        : skinReactivity === 'sometimes'
+                          ? 'Sometimes reacts'
+                          : skinReactivity === 'rarely'
+                            ? 'Rarely reacts'
+                            : sensitive
+                              ? 'Sometimes reacts'
+                              : 'Rarely reacts',
                   step: 3,
                 },
                 {
                   field: 'Ingredient Experience',
                   display:
-                    experience === 'beginner'
-                      ? 'Beginner'
-                      : experience === 'intermediate'
-                        ? 'Some experience'
-                        : 'Experienced',
+                    experienceUnsure
+                      ? 'Not sure (we will introduce actives gradually)'
+                      : experience === 'beginner'
+                        ? 'Beginner'
+                        : experience === 'intermediate'
+                          ? 'Some experience'
+                          : 'Experienced',
                   step: 3,
                 },
                 {

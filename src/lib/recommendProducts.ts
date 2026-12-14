@@ -199,8 +199,6 @@ export function recommendProducts(
       } else {
         score -= 18;
       }
-    } else if (profile.experienceLevel === 'experienced' && !item.beginnerFriendly) {
-      score += 8;
     }
 
     // Missing essential step boost (when building out routine)
