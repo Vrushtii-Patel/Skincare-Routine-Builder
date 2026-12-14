@@ -165,6 +165,12 @@ export function recommendProducts(
       matchReasons.push(`Targets ${CONCERN_LABELS[matchedConcerns[0]]}`);
     }
 
+    // Irritated or reactive skin: barrier-support products come first
+    if ((isEasilyReactive || profile.sensitive) && item.targetConcerns.includes('barrier')) {
+      score += 20;
+      matchReasons.push('Supports a stressed skin barrier');
+    }
+
     // Reactivity / Sensitivity Match
     if (isEasilyReactive) {
       if (item.ultraGentleSuitable) {

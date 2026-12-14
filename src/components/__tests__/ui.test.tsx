@@ -541,7 +541,7 @@ describe('UI Components & Accessibility', () => {
       screen.getByText('What would you like your skincare routine to help with?')
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Choose up to 3 concerns. Pick the ones that matter most to you.')
+      screen.getByText(/Choose up to 3 concerns\. Pick the ones that matter most to you\./)
     ).toBeInTheDocument();
 
     // Initial counter is 0/3
@@ -549,7 +549,7 @@ describe('UI Components & Accessibility', () => {
 
     // Check all 8 option labels and user-friendly explanations
     expect(screen.getByText('Breakouts & clogged pores')).toBeInTheDocument();
-    expect(screen.getByText('Pimples, blackheads, or frequent breakouts.')).toBeInTheDocument();
+    expect(screen.getByText(/Occasional pimples, blackheads, or clogged pores/)).toBeInTheDocument();
 
     expect(screen.getByText('Skin barrier support')).toBeInTheDocument();
     expect(screen.getByText('Skin that feels irritated, tight, or easily uncomfortable.')).toBeInTheDocument();

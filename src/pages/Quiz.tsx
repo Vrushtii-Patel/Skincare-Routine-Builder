@@ -47,7 +47,7 @@ const SKIN_TYPES: { type: SkinType; label: string; desc: string }[] = [
 ];
 
 const CONCERNS: { id: SkinConcern; label: string; desc: string }[] = [
-  { id: 'acne', label: 'Breakouts & clogged pores', desc: 'Pimples, blackheads, or frequent breakouts.' },
+  { id: 'acne', label: 'Breakouts & clogged pores', desc: 'Occasional pimples, blackheads, or clogged pores. Persistent or painful acne needs a dermatologist.' },
   { id: 'barrier', label: 'Skin barrier support', desc: 'Skin that feels irritated, tight, or easily uncomfortable.' },
   { id: 'hyperpigmentation', label: 'Dark spots & uneven tone', desc: 'Post-breakout marks or uneven pigmentation.' },
   { id: 'aging', label: 'Fine lines & skin firmness', desc: 'Early visible lines or changes in skin firmness.' },
@@ -490,7 +490,7 @@ export const Quiz: React.FC = () => {
                 What would you like your skincare routine to help with?
               </h2>
               <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed whitespace-nowrap">
-                Choose up to 3 concerns. Pick the ones that matter most to you.
+                Choose up to 3 concerns. Pick the ones that matter most to you. We'll focus on these first. A single routine can't treat everything at once, so start with your top priorities.
               </p>
             </div>
 
