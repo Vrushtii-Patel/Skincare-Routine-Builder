@@ -20,6 +20,7 @@ import { useStore } from '../store/useStore';
 import { SkinType, SkinConcern, SkinReactivity } from '../types';
 import { Modal } from '../components/ui/Modal';
 import { signInWithGoogleService } from '../services/auth';
+import type { Gender } from '../types';
 import { isFirebaseConfigured } from '../services/firebase';
 
 const SKIN_TYPES: { type: SkinType; label: string; desc: string }[] = [
@@ -109,6 +110,16 @@ export const Quiz: React.FC = () => {
     profile.isOnboarded && profile.pregnancyOrNursing ? profile.pregnancyOrNursing : false
   );
 
+  const [age, setAge] = useState<string>(
+    profile.isOnboarded && profile.age ? String(profile.age) : ''
+  );
+  const [gender, setGender] = useState<Gender | null>(
+    profile.isOnboarded && profile.gender ? profile.gender : null
+  );
+  const ageNumber = Number(age);
+  const isAgeValid = age !== '' && Number.isInteger(ageNumber) && ageNumber >= 13 && ageNumber <= 120;
+  const isAboutComplete = isAgeValid && gender !== null;
+
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSkinGuideOpen, setIsSkinGuideOpen] = useState(false);
@@ -165,9 +176,17 @@ export const Quiz: React.FC = () => {
     },
   ];
 
-  // Total 6 steps:
-  // 0: Skin Type, 1: Concerns, 2: Sensitivity & Experience, 3: Exclusions, 4: Review & Advisories, 5: Ritual Ready (Google Sign-In)
-  const totalSteps = 6;
+  // Total 7 steps:
+  // 0: About You (age, gender), 1: Skin Type, 2: Concerns, 3: Sensitivity & Experience,
+  // 4: Exclusions, 5: Review & Advisories, 6: Ritual Ready (Google Sign-In)
+  const totalSteps = 7;
+
+  const GENDER_OPTIONS: { id: Gender; label: string }[] = [
+    { id: 'woman', label: 'Woman' },
+    { id: 'man', label: 'Man' },
+    { id: 'non-binary', label: 'Non-binary' },
+    { id: 'another', label: 'Something else' },
+  ];
 
   const toggleConcern = (concern: SkinConcern) => {
     if (selectedConcerns.includes(concern)) {
@@ -216,6 +235,8 @@ export const Quiz: React.FC = () => {
         experienceLevel: experience,
         excludedIngredients,
         pregnancyOrNursing,
+        age: ageNumber,
+        gender: gender ?? undefined,
         isOnboarded: true,
       });
       navigate('/today');
@@ -244,6 +265,8 @@ export const Quiz: React.FC = () => {
       experienceLevel: experience,
       excludedIngredients,
       pregnancyOrNursing,
+      age: ageNumber,
+      gender: gender ?? undefined,
       isOnboarded: true,
     });
     navigate('/today');
@@ -259,6 +282,8 @@ export const Quiz: React.FC = () => {
       experienceLevel: experience,
       excludedIngredients,
       pregnancyOrNursing,
+      age: ageNumber,
+      gender: gender ?? undefined,
       isOnboarded: true,
     });
     // Without this the route guard (user || guest || local-only) sends the visitor straight back
@@ -279,7 +304,7 @@ export const Quiz: React.FC = () => {
             <span>Back</span>
           </button>
           <span>
-            {currentStep === 5
+            {currentStep === 6
               ? 'Final Step • Sign In'
               : `Step ${currentStep + 1} of ${totalSteps}`}
           </span>
@@ -297,6 +322,66 @@ export const Quiz: React.FC = () => {
       <div className="card-editorial p-6 sm:p-8 space-y-6">
         {/* Step 0: Skin Type */}
         {currentStep === 0 && (
+          <div className="space-y-6 animate-fade-in">
+            <div>
+              <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">About you</span>
+              <h2 className="font-editorial text-2xl text-cocoa-900 mt-1">Age and gender</h2>
+              <p className="text-sm text-cocoa-600 mt-2">
+                We use these to tailor advice. Both are needed to build your routine.
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor="quiz-age" className="block text-sm font-semibold text-cocoa-800 mb-2">
+                How old are you?
+              </label>
+              <input
+                id="quiz-age"
+                type="number"
+                inputMode="numeric"
+                min={13}
+                max={120}
+                value={age}
+                onChange={(e) => setAge(e.target.value)}
+                placeholder="Years"
+                className="w-32 rounded-lg border border-lavender-200 bg-white px-3 py-2 text-sm text-cocoa-900"
+              />
+              {age !== '' && !isAgeValid && (
+                <p className="text-xs text-rose-700 mt-2">Enter an age between 13 and 120.</p>
+              )}
+              {isAgeValid && ageNumber < 18 && (
+                <p className="text-xs text-cocoa-700 mt-2 leading-relaxed">
+                  Some strong treatments, such as retinoids, are not recommended under 18. Please check with a parent or doctor before using active treatments.
+                </p>
+              )}
+            </div>
+
+            <fieldset>
+              <legend className="block text-sm font-semibold text-cocoa-800 mb-1">
+                How would you describe your gender?
+              </legend>
+              <p className="text-xs text-cocoa-600 mb-3">This helps us tailor advice on hormones and skin changes.</p>
+              <div className="grid grid-cols-2 gap-2">
+                {GENDER_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={gender === option.id}
+                    onClick={() => setGender(option.id)}
+                    className={`p-3 rounded-xl text-left border text-sm transition-all ${gender === option.id
+                        ? 'border-lavender-700 bg-lavender-100'
+                        : 'border-lavender-200 bg-white hover:border-lavender-400'
+                      }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        )}
+
+        {currentStep === 1 && (
           <div className="space-y-4 animate-fade-in">
             <div>
               <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
@@ -330,8 +415,8 @@ export const Quiz: React.FC = () => {
                     type="button"
                     onClick={() => setSkinType(st.type)}
                     className={`p-4 rounded-2xl text-left border transition-all ${isSelected
-                        ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                        : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
                       }`}
                   >
                     <div className="flex items-center justify-between">
@@ -347,7 +432,7 @@ export const Quiz: React.FC = () => {
         )}
 
         {/* Step 1: Main Concerns */}
-        {currentStep === 1 && (
+        {currentStep === 2 && (
           <div className="space-y-4 animate-fade-in">
             <div>
               <div className="flex items-center justify-between">
@@ -380,10 +465,10 @@ export const Quiz: React.FC = () => {
                     type="button"
                     onClick={() => toggleConcern(c.id)}
                     className={`p-4 rounded-2xl text-left border transition-all ${isSelected
-                        ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                        : isMaxReached
-                          ? 'bg-white/60 border-cream-200/70 opacity-75 hover:opacity-100 hover:border-cream-300 hover:bg-cream-50 cursor-pointer'
-                          : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                      : isMaxReached
+                        ? 'bg-white/60 border-cream-200/70 opacity-75 hover:opacity-100 hover:border-cream-300 hover:bg-cream-50 cursor-pointer'
+                        : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
                       }`}
                   >
                     <div className="flex items-center justify-between">
@@ -399,7 +484,7 @@ export const Quiz: React.FC = () => {
         )}
 
         {/* Step 2: Skin Reactivity & Ingredient Experience */}
-        {currentStep === 2 && (
+        {currentStep === 3 && (
           <div className="space-y-6 animate-fade-in">
             {/* Question A: How easily does your skin react? */}
             <div className="space-y-3">
@@ -423,8 +508,8 @@ export const Quiz: React.FC = () => {
                     setSensitive(false);
                   }}
                   className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'rarely'
-                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -443,8 +528,8 @@ export const Quiz: React.FC = () => {
                     setSensitive(true);
                   }}
                   className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'sometimes'
-                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -463,8 +548,8 @@ export const Quiz: React.FC = () => {
                     setSensitive(true);
                   }}
                   className={`p-4 rounded-2xl text-left border transition-all ${skinReactivity === 'easily'
-                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -515,8 +600,8 @@ export const Quiz: React.FC = () => {
                     type="button"
                     onClick={() => setExperience(exp.id)}
                     className={`p-4 rounded-2xl text-left border transition-all ${experience === exp.id
-                        ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                        : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
                       }`}
                   >
                     <div className="flex items-center justify-between">
@@ -532,7 +617,7 @@ export const Quiz: React.FC = () => {
         )}
 
         {/* Step 3: Excluded Ingredients */}
-        {currentStep === 3 && (
+        {currentStep === 4 && (
           <div className="space-y-4 animate-fade-in">
             <div>
               <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
@@ -558,8 +643,8 @@ export const Quiz: React.FC = () => {
                   <div
                     key={item.id}
                     className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between ${isSelected
-                        ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                        : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
                       }`}
                   >
                     <button
@@ -621,7 +706,7 @@ export const Quiz: React.FC = () => {
         )}
 
         {/* Step 4: Profile Review & Health Advisories */}
-        {currentStep === 4 && (
+        {currentStep === 5 && (
           <div className="space-y-6 animate-fade-in">
             <div>
               <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
@@ -643,7 +728,7 @@ export const Quiz: React.FC = () => {
                   display: skinType
                     ? SKIN_TYPES.find((st) => st.type === skinType)?.label || skinType
                     : 'Balanced / Normal',
-                  step: 0,
+                  step: 1,
                 },
                 {
                   field: 'Skincare Goals',
@@ -653,7 +738,7 @@ export const Quiz: React.FC = () => {
                         .map((c) => CONCERNS.find((co) => co.id === c)?.label || c.replace(/-/g, ' '))
                         .join(', ')
                       : 'General skin maintenance',
-                  step: 1,
+                  step: 2,
                 },
                 {
                   field: 'Skin Sensitivity',
@@ -667,7 +752,7 @@ export const Quiz: React.FC = () => {
                           : sensitive
                             ? 'Sometimes reacts'
                             : 'Rarely reacts',
-                  step: 2,
+                  step: 3,
                 },
                 {
                   field: 'Ingredient Experience',
@@ -677,7 +762,7 @@ export const Quiz: React.FC = () => {
                       : experience === 'intermediate'
                         ? 'Some experience'
                         : 'Experienced',
-                  step: 2,
+                  step: 3,
                 },
                 {
                   field: 'Ingredients to Avoid',
@@ -694,7 +779,7 @@ export const Quiz: React.FC = () => {
                         })
                         .join(', ')
                       : 'None',
-                  step: 3,
+                  step: 4,
                 },
               ].map((item) => (
                 <div
@@ -745,8 +830,8 @@ export const Quiz: React.FC = () => {
                   type="button"
                   onClick={() => setPregnancyOrNursing(true)}
                   className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${pregnancyOrNursing
-                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -764,8 +849,8 @@ export const Quiz: React.FC = () => {
                   type="button"
                   onClick={() => setPregnancyOrNursing(false)}
                   className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${!pregnancyOrNursing
-                      ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                      : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -784,7 +869,7 @@ export const Quiz: React.FC = () => {
         )}
 
         {/* Step 5: Ritual Ready Celebration & Google Sign-In */}
-        {currentStep === 5 && (
+        {currentStep === 6 && (
           <div className="space-y-6 animate-fade-in text-center">
             {/* Header / Celebration */}
             <div className="space-y-2">
@@ -974,15 +1059,17 @@ export const Quiz: React.FC = () => {
             <button
               type="button"
               onClick={handleNext}
-              disabled={currentStep === 0 && !skinType}
+              disabled={(currentStep === 0 && !isAboutComplete) || (currentStep === 1 && !skinType)}
               className="btn-primary text-xs px-6 py-2.5 disabled:opacity-50 disabled:pointer-events-none"
             >
               <span>
-                {currentStep === 0 && !skinType
-                  ? 'Select Skin Type'
-                  : currentStep === totalSteps - 2
-                    ? 'Generate My Ritual'
-                    : 'Continue'}
+                {currentStep === 0 && !isAboutComplete
+                  ? 'Add Age and Gender'
+                  : currentStep === 1 && !skinType
+                    ? 'Select Skin Type'
+                    : currentStep === totalSteps - 2
+                      ? 'Generate My Ritual'
+                      : 'Continue'}
               </span>
               {currentStep === totalSteps - 2 ? (
                 <Sparkles className="w-4 h-4 text-rose-200" />

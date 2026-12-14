@@ -19,6 +19,13 @@ import { Navbar } from '../layout/Navbar';
 import { useStore } from '../../store/useStore';
 import { Product } from '../../types';
 
+/** The quiz starts on the About You step; complete it so the tests below reach the skin questions. */
+function completeAboutStep() {
+  fireEvent.change(screen.getByLabelText(/how old are you/i), { target: { value: '32' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Woman' }));
+  fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+}
+
 describe('UI Components & Accessibility', () => {
   it('renders custom SVG bottle illustrations in each shape', () => {
     const { container: dropper } = render(<BottleIllustration shape="dropper" color="#C496A1" />);
@@ -421,6 +428,7 @@ describe('UI Components & Accessibility', () => {
         <Quiz />
       </BrowserRouter>
     );
+    completeAboutStep();
 
     // Step 0: Foundation
     expect(screen.getByText('How does your skin usually feel throughout the day?')).toBeInTheDocument();
@@ -470,6 +478,7 @@ describe('UI Components & Accessibility', () => {
         <Quiz />
       </BrowserRouter>
     );
+    completeAboutStep();
 
     // Question and supporting text
     expect(screen.getByText('How does your skin usually feel throughout the day?')).toBeInTheDocument();
@@ -521,6 +530,7 @@ describe('UI Components & Accessibility', () => {
         <Quiz />
       </BrowserRouter>
     );
+    completeAboutStep();
 
     // Proceed past Step 0
     fireEvent.click(screen.getByText('Balanced / Normal'));
@@ -589,6 +599,7 @@ describe('UI Components & Accessibility', () => {
         <Quiz />
       </BrowserRouter>
     );
+    completeAboutStep();
 
     // Proceed past Step 0 & 1
     fireEvent.click(screen.getByText('Balanced / Normal'));
@@ -640,6 +651,7 @@ describe('UI Components & Accessibility', () => {
         <Quiz />
       </BrowserRouter>
     );
+    completeAboutStep();
 
     // Proceed past Step 0, 1, 2
     fireEvent.click(screen.getByText('Balanced / Normal'));
@@ -702,6 +714,7 @@ describe('UI Components & Accessibility', () => {
         <Quiz />
       </BrowserRouter>
     );
+    completeAboutStep();
 
     // Step 0: Select Oily
     fireEvent.click(screen.getByText('Oily'));

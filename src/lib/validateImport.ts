@@ -181,6 +181,8 @@ export function validateProfile(raw: unknown): Partial<Profile> | undefined {
     if (isStringArray(raw.excludedIngredients)) p.excludedIngredients = raw.excludedIngredients;
     if (isOneOf(EXPERIENCE, raw.experienceLevel)) p.experienceLevel = raw.experienceLevel;
     if (typeof raw.pregnancyOrNursing === 'boolean') p.pregnancyOrNursing = raw.pregnancyOrNursing;
+    if (typeof raw.age === 'number' && Number.isInteger(raw.age) && raw.age >= 13 && raw.age <= 120) p.age = raw.age;
+    if (isOneOf(['woman', 'man', 'non-binary', 'another'] as const, raw.gender)) p.gender = raw.gender;
     if (typeof raw.isOnboarded === 'boolean') p.isOnboarded = raw.isOnboarded;
     return Object.keys(p).length > 0 ? p : undefined;
 }

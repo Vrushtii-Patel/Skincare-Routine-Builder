@@ -168,7 +168,12 @@ export type SkinConcern =
 
 export type SkinReactivity = 'rarely' | 'sometimes' | 'easily';
 
+export type Gender = 'woman' | 'man' | 'non-binary' | 'another';
+
 export interface Profile {
+  /** Age in whole years (13 to 120). Required in the quiz. */
+  age?: number;
+  gender?: Gender;
   skinType?: SkinType;
   concerns: SkinConcern[];
   sensitive: boolean;
