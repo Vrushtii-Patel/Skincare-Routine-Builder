@@ -354,6 +354,12 @@ export const Quiz: React.FC = () => {
                   Some strong treatments, such as retinoids, are not recommended under 18. Please check with a parent or doctor before using active treatments.
                 </p>
               )}
+              <div className="mt-3">
+                <details className="rounded-lg border border-lavender-200 bg-white/70 px-3 py-2 text-xs text-cocoa-700">
+                  <summary className="cursor-pointer font-semibold text-cocoa-800">Why we ask</summary>
+                  <p className="mt-2 leading-relaxed">Skin changes with age. Hormone shifts and lower collagen change how skin behaves, so the right ingredients differ. Age also decides which strong treatments are suitable. We use it only to tailor your advice.</p>
+                </details>
+              </div>
             </div>
 
             <fieldset>
@@ -361,6 +367,12 @@ export const Quiz: React.FC = () => {
                 How would you describe your gender?
               </legend>
               <p className="text-xs text-cocoa-600 mb-3">This helps us tailor advice on hormones and skin changes.</p>
+              <div className="mb-3">
+                <details className="rounded-lg border border-lavender-200 bg-white/70 px-3 py-2 text-xs text-cocoa-700">
+                  <summary className="cursor-pointer font-semibold text-cocoa-800">Why we ask</summary>
+                  <p className="mt-2 leading-relaxed">Some skin changes follow hormone patterns, such as breakouts linked to your cycle or changes that come with age. We use this only to tailor advice. We don't share it.</p>
+                </details>
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 {GENDER_OPTIONS.map((option) => (
                   <button
@@ -369,8 +381,8 @@ export const Quiz: React.FC = () => {
                     aria-pressed={gender === option.id}
                     onClick={() => setGender(option.id)}
                     className={`p-3 rounded-xl text-left border text-sm transition-all ${gender === option.id
-                        ? 'border-lavender-700 bg-lavender-100'
-                        : 'border-lavender-200 bg-white hover:border-lavender-400'
+                      ? 'border-lavender-700 bg-lavender-100'
+                      : 'border-lavender-200 bg-white hover:border-lavender-400'
                       }`}
                   >
                     {option.label}
@@ -821,7 +833,7 @@ export const Quiz: React.FC = () => {
                   Are you currently pregnant, planning pregnancy, or breastfeeding?
                 </h3>
                 <p className="text-xs sm:text-sm text-cocoa-600 mt-1.5 leading-relaxed">
-                  Some skincare ingredients, including retinoids, may not be appropriate during pregnancy or breastfeeding. This helps us apply relevant ingredient safety guidance.
+                  If yes, we will flag or leave out ingredients such as retinoids from your routine. Our products are not tested on pregnant or breastfeeding people, so please talk to your doctor or healthcare practitioner before starting any new skincare product or ingredient.
                 </p>
               </div>
 

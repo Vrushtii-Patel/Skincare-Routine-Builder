@@ -761,10 +761,10 @@ describe('UI Components & Accessibility', () => {
 
     // Verify Pregnancy and Breastfeeding guidance explanation
     expect(
-      screen.getByText(/Some skincare ingredients, including retinoids, may not be appropriate during pregnancy or breastfeeding/i)
+      screen.getByText(/we will flag or leave out ingredients such as retinoids/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/This helps us apply relevant ingredient safety guidance/i)
+      screen.getByText(/talk to your doctor or healthcare practitioner/i)
     ).toBeInTheDocument();
     expect(screen.getByText('Optional')).toBeInTheDocument();
 
