@@ -4,6 +4,6 @@
     "dist": true,
     "*.tsbuildinfo": true,
     "**/.DS_Store": true
-  }
+  },
+  "css.lint.unknownAtRules": "ignore"
 }
-
