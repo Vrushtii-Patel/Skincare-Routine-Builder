@@ -22,6 +22,7 @@ import type {
     SkinType,
 } from '../types';
 import { safeHttpUrl } from './safeUrl';
+import { normalizeSelection, hasActiveStatus } from './reproductivePolicy';
 
 export interface ValidatedImport {
     profile?: Partial<Profile>;
@@ -194,6 +195,11 @@ export function validateProfile(raw: unknown): Partial<Profile> | undefined {
     }
     if (isOneOf(EXPERIENCE, raw.experienceLevel)) p.experienceLevel = raw.experienceLevel;
     if (typeof raw.pregnancyOrNursing === 'boolean') p.pregnancyOrNursing = raw.pregnancyOrNursing;
+    if (Array.isArray(raw.reproductiveStatus)) {
+        p.reproductiveStatus = normalizeSelection(raw.reproductiveStatus);
+        // The flag always follows the list, so a hand-edited file cannot disagree with itself
+        p.pregnancyOrNursing = hasActiveStatus(p.reproductiveStatus);
+    }
     if (typeof raw.age === 'number' && Number.isInteger(raw.age) && raw.age >= 13 && raw.age <= 120) p.age = raw.age;
     if (isOneOf(['woman', 'man', 'non-binary', 'another'] as const, raw.gender)) p.gender = raw.gender;
     if (typeof raw.isOnboarded === 'boolean') p.isOnboarded = raw.isOnboarded;

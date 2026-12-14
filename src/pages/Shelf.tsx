@@ -453,7 +453,7 @@ export const Shelf: React.FC = () => {
             )}
             {profile.pregnancyOrNursing && (
               <span className="badge-rose text-[11px] font-medium">
-                Retinoid-free (Pregnancy safety)
+                Pregnancy &amp; breastfeeding precautions on
               </span>
             )}
             {profile.excludedIngredients.length > 0 && (

@@ -17,6 +17,7 @@ import {
 import { findRuleForIngredientPair } from './matchRules';
 import { calculateProductExpiry } from './expiry';
 import { findExclusionMatches, displayName } from './ingredientExclusions';
+import { evaluateIngredients, getActiveStatuses } from './reproductivePolicy';
 
 export const DAYS_OF_WEEK: Day[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -83,6 +84,7 @@ export function buildWeeklyPlan(
 
   const ingredientMap = new Map(data.ingredients.map((i) => [i.id, i]));
   const excludedSet = new Set(profile.excludedIngredients || []);
+  const reproductiveStatuses = getActiveStatuses(profile);
 
   // Filter active products and sort by ID for absolute determinism
   const activeProducts = [...products]
@@ -131,6 +133,35 @@ export function buildWeeklyPlan(
         ],
       });
       continue;
+    }
+
+    // 1.15 Pregnancy / planning / breastfeeding policy (see reproductivePolicy.ts).
+    // 'hold' products are never scheduled; 'review' products stay but carry a caution.
+    // This is a cautious policy, not a safety certification.
+    const policyFlags = evaluateIngredients(prod.ingredients, reproductiveStatuses, ingredientMap);
+    const holdFlags = policyFlags.filter((f) => f.action === 'hold');
+    if (holdFlags.length > 0) {
+      decisions.push({
+        code: 'REPRODUCTIVE_HOLD',
+        productId: prod.id,
+        reason: holdFlags.map((f) => f.reason).join(' '),
+        resolutionOptions: [
+          'Ask your prescriber or clinician before using it',
+          'Archive it from the shelf for now',
+        ],
+      });
+      continue;
+    }
+    const reviewFlags = policyFlags.filter((f) => f.action === 'review');
+    if (reviewFlags.length > 0) {
+      warnings.push({
+        code: 'REPRODUCTIVE_REVIEW',
+        severity: 'caution',
+        productIds: [prod.id],
+        message: `${prod.name} contains an ingredient to review with your clinician.`,
+        explanation: reviewFlags.map((f) => f.reason).join(' '),
+        tip: 'Its place in this schedule is not an endorsement of use. Check with a healthcare professional.',
+      });
     }
 
     // 1.2 Identify scheduled, user-directed, and every-routine ingredients

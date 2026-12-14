@@ -170,6 +170,11 @@ export type SkinReactivity = 'rarely' | 'sometimes' | 'easily';
 
 export type Gender = 'woman' | 'man' | 'non-binary' | 'another';
 
+/** Circumstances that each get their own handling. They are not treated as one rule. */
+export type ReproductiveStatus = 'pregnant' | 'planning' | 'breastfeeding';
+/** What the person can pick: any of the three, or one of the two opt-outs (which stand alone). */
+export type ReproductiveSelection = ReproductiveStatus | 'none' | 'prefer-not-to-say';
+
 export interface Profile {
   /** Age in whole years (13 to 120). Required in the quiz. */
   age?: number;
@@ -190,6 +195,16 @@ export interface Profile {
   /** Display names for free-text ingredients, keyed by their `custom:` id. */
   customIngredientLabels?: Record<string, string>;
   experienceLevel?: 'beginner' | 'intermediate' | 'experienced';
+  /**
+   * Optional answer to the pregnancy / breastfeeding question. Empty or missing means unanswered.
+   * 'none' and 'prefer-not-to-say' never sit beside a real status.
+   */
+  reproductiveStatus?: ReproductiveSelection[];
+  /**
+   * Derived: true when any of pregnant, planning or breastfeeding is selected. Kept so older
+   * data and screens keep working. Older data that only has this flag is read as 'pregnant'
+   * (the most cautious reading).
+   */
   pregnancyOrNursing?: boolean;
   isOnboarded: boolean;
 }

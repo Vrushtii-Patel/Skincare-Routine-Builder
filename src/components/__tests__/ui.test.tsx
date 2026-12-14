@@ -176,13 +176,12 @@ describe('UI Components & Accessibility', () => {
       </BrowserRouter>
     );
 
-    expect(screen.getByRole('note', { name: 'Pregnancy and breastfeeding safety' })).toBeInTheDocument();
+    // Older data with only the flag is read as pregnant, the most cautious reading
+    expect(screen.getByRole('note', { name: 'Pregnancy and breastfeeding precautions' })).toBeInTheDocument();
+    expect(screen.getByText('Pregnant:', { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText('Breastfeeding:', { exact: false })).not.toBeInTheDocument();
     expect(
-      screen.getByText('Pregnancy or planning pregnancy:', { exact: false })
-    ).toBeInTheDocument();
-    expect(screen.getByText('Breastfeeding:', { exact: false })).toBeInTheDocument();
-    expect(
-      screen.getByText(/not a safety review or endorsement to use any product/i)
+      screen.getByText(/We do not certify any product or ingredient as safe during pregnancy or breastfeeding/i)
     ).toBeInTheDocument();
 
     unmount();
@@ -191,14 +190,52 @@ describe('UI Components & Accessibility', () => {
         <Week />
       </BrowserRouter>
     );
-    expect(screen.getByRole('note', { name: 'Pregnancy and breastfeeding safety' })).toBeInTheDocument();
+    expect(screen.getByRole('note', { name: 'Pregnancy and breastfeeding precautions' })).toBeInTheDocument();
 
     act(() => {
       useStore.getState().updateProfile({ pregnancyOrNursing: false });
     });
-    expect(screen.queryByRole('note', { name: 'Pregnancy and breastfeeding safety' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('note', { name: 'Pregnancy and breastfeeding precautions' })).not.toBeInTheDocument();
     act(() => {
       useStore.getState().updateProfile({ pregnancyOrNursing: originalPregnancySetting });
+    });
+  });
+
+  it('holds retinoids out of the Week plan while pregnant and explains why', () => {
+    const originalState = useStore.getState();
+    const retinol: Product = {
+      id: 'held-retinol',
+      name: 'Held Night Retinol',
+      type: 'serum',
+      ingredients: ['retinol'],
+      productForm: 'leave-on',
+      openedOn: '2026-10-01',
+      monthsValid: 6,
+      bottle: 'dropper',
+      color: '#C496A1',
+      isCombinationProduct: false,
+    };
+    act(() => {
+      useStore.setState({
+        profile: { ...originalState.profile, isOnboarded: true, reproductiveStatus: ['pregnant'], pregnancyOrNursing: true },
+        products: [retinol],
+        checkIns: {},
+      });
+    });
+    const view = render(
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Week />
+      </BrowserRouter>
+    );
+    expect(screen.getByText(/Dermatology guidance is to avoid retinoids during pregnancy/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ask your prescriber or clinician before using it/i)).toBeInTheDocument();
+    view.unmount();
+    act(() => {
+      useStore.setState({
+        profile: originalState.profile,
+        products: originalState.products,
+        checkIns: originalState.checkIns,
+      });
     });
   });
 
@@ -268,6 +305,8 @@ describe('UI Components & Accessibility', () => {
         profile: {
           ...originalState.profile,
           isOnboarded: true,
+          // Breastfeeding flags retinoids for review but does not hold them (pregnancy does)
+          reproductiveStatus: ['breastfeeding'],
           pregnancyOrNursing: true,
           excludedIngredients: ['salicylic-acid'],
         },
@@ -769,14 +808,35 @@ describe('UI Components & Accessibility', () => {
     expect(screen.getByText('Ingredients I prefer not to use')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Edit Ingredients I need to avoid/i })).toBeInTheDocument();
 
-    // Verify Pregnancy and Breastfeeding guidance explanation
-    expect(
-      screen.getByText(/we will flag or leave out ingredients such as retinoids/i)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/talk to your doctor or healthcare practitioner/i)
-    ).toBeInTheDocument();
+    // Pregnancy, planning and breastfeeding are separate, optional choices
     expect(screen.getByText('Optional')).toBeInTheDocument();
+    for (const label of ['Currently pregnant', 'Planning to become pregnant', 'Breastfeeding', 'None of these', 'Prefer not to say']) {
+      expect(screen.getByRole('button', { name: new RegExp(`^${label}`, 'i') })).toHaveAttribute('aria-pressed', 'false');
+    }
+    // The consequence of answering is always visible, and nothing is called "safe"
+    const effects = screen.getByRole('region', { name: 'What this answer changes' });
+    expect(within(effects).getByText(/no pregnancy or breastfeeding rules are applied/i)).toBeInTheDocument();
+    expect(within(effects).getByText(/not medical advice/i)).toBeInTheDocument();
+    expect(screen.queryByText(/pregnancy-safe/i)).not.toBeInTheDocument();
+
+    // Pregnant: retinoids held out, salicylic acid / benzoyl peroxide flagged for review
+    fireEvent.click(screen.getByRole('button', { name: /^Currently pregnant/i }));
+    expect(within(effects).getByText(/Kept out of your routine:/)).toBeInTheDocument();
+    expect(within(effects).getByText(/Flagged for review with a clinician:/)).toBeInTheDocument();
+    expect(within(effects).getByText(/Prescription retinoids/)).toBeInTheDocument();
+    expect(within(effects).getByText(/Other vitamin A derivatives/)).toBeInTheDocument();
+    expect(within(effects).getByText(/We do not certify any ingredient or product as safe/i)).toBeInTheDocument();
+
+    // Breastfeeding is its own case, not the pregnancy rules
+    fireEvent.click(screen.getByRole('button', { name: /^Currently pregnant/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Breastfeeding/i }));
+    expect(within(effects).getByText(/not the same as for pregnancy/i)).toBeInTheDocument();
+    expect(within(effects).queryByText(/Kept out of your routine:/)).not.toBeInTheDocument();
+
+    // The two opt-outs stand alone
+    fireEvent.click(screen.getByRole('button', { name: /^Prefer not to say/i }));
+    expect(screen.getByRole('button', { name: /^Breastfeeding/i })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /^Prefer not to say/i })).toHaveAttribute('aria-pressed', 'true');
 
     // Verify Edit jump action navigates directly back to that step without clicking back repeatedly
     fireEvent.click(screen.getByRole('button', { name: /Edit Skin Type/i }));
@@ -823,7 +883,7 @@ describe('UI Components & Accessibility', () => {
     );
 
     expect(screen.getByText('Suggested Products for Your Skin')).toBeInTheDocument();
-    expect(screen.getByText('Retinoid-free (Pregnancy safety)')).toBeInTheDocument();
+    expect(screen.getByText('Pregnancy & breastfeeding precautions on')).toBeInTheDocument();
     expect(screen.getByText('Build Suggested Starter Shelf')).toBeInTheDocument();
 
     // Add first suggested product to shelf

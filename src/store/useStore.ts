@@ -8,6 +8,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { format, subDays } from 'date-fns';
 import { Product, Profile, CheckInRecord } from '../types';
 import { validateImport, validateProduct, validateCheckIn, validateProfile } from '../lib/validateImport';
+import { normalizeSelection, hasActiveStatus } from '../lib/reproductivePolicy';
 
 export const CURRENT_SCHEMA_VERSION = 1;
 
@@ -77,6 +78,7 @@ const DEFAULT_PROFILE: Profile = {
   skinReactivity: 'rarely',
   excludedIngredients: [],
   experienceLevel: 'beginner',
+  reproductiveStatus: [],
   pregnancyOrNursing: false,
   isOnboarded: false,
 };
@@ -290,9 +292,15 @@ export const useStore = create<AppState>()(
         set((state) => ({ cloudSyncRequest: state.cloudSyncRequest + 1 })),
 
       updateProfile: (updates) =>
-        set((state) => ({
-          profile: { ...state.profile, ...updates },
-        })),
+        set((state) => {
+          const next = { ...updates };
+          // Keep the derived flag in step with the pregnancy / breastfeeding answer
+          if (updates.reproductiveStatus !== undefined) {
+            next.reproductiveStatus = normalizeSelection(updates.reproductiveStatus);
+            next.pregnancyOrNursing = hasActiveStatus(next.reproductiveStatus);
+          }
+          return { profile: { ...state.profile, ...next } };
+        }),
 
       resetOnboarding: () =>
         set(() => ({

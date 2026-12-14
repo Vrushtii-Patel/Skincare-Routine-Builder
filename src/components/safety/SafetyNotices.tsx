@@ -1,5 +1,7 @@
 import React from 'react';
 import { AlertCircle, ShieldAlert, Sparkles, Info, HeartPulse } from 'lucide-react';
+import { useStore } from '../../store/useStore';
+import { getActiveStatuses } from '../../lib/reproductivePolicy';
 
 /**
  * Universal App Disclaimer Footer
@@ -31,29 +33,47 @@ export const RetinoidPregnancyAdvisory: React.FC = () => (
 /**
  * Profile-specific safety context for generated schedules.
  */
-export const PregnancyProfilePlanAdvisory: React.FC = () => (
-  <div
-    role="note"
-    aria-labelledby="pregnancy-plan-advisory-title"
-    className="flex items-start gap-3 p-4 sm:p-5 rounded-3xl bg-rose-50 border-2 border-rose-300 text-sm text-rose-950 leading-relaxed"
-  >
-    <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-    <div className="space-y-2">
-      <h2 id="pregnancy-plan-advisory-title" className="font-semibold">
-        Pregnancy and breastfeeding safety
-      </h2>
-      <p>
-        <strong>Pregnancy or planning pregnancy:</strong> Do not use topical retinoids without medical advice.
-      </p>
-      <p>
-        <strong>Breastfeeding:</strong> Ask your clinician whether your specific product is appropriate.
-      </p>
-      <p className="font-medium">
-        This generated schedule is an organizer, not a safety review or endorsement to use any product. It may still include products with ingredient advisories. Check product ingredients and consult your clinician before use.
-      </p>
+export const PregnancyProfilePlanAdvisory: React.FC = () => {
+  const profile = useStore((state) => state.profile);
+  const statuses = getActiveStatuses(profile);
+  return (
+    <div
+      role="note"
+      aria-labelledby="pregnancy-plan-advisory-title"
+      className="flex items-start gap-3 p-4 sm:p-5 rounded-3xl bg-rose-50 border-2 border-rose-300 text-sm text-rose-950 leading-relaxed"
+    >
+      <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+      <div className="space-y-2">
+        <h2 id="pregnancy-plan-advisory-title" className="font-semibold">
+          Pregnancy and breastfeeding precautions
+        </h2>
+        {statuses.includes('pregnant') && (
+          <p>
+            <strong>Pregnant:</strong> retinoids are kept out of this schedule. Salicylic acid and benzoyl peroxide are
+            flagged for review with your clinician.
+          </p>
+        )}
+        {statuses.includes('planning') && (
+          <p>
+            <strong>Planning pregnancy:</strong> retinoids are kept out of this schedule as a precaution while you try to
+            conceive.
+          </p>
+        )}
+        {statuses.includes('breastfeeding') && (
+          <p>
+            <strong>Breastfeeding:</strong> retinoids are flagged for review. Ask your clinician whether a specific
+            product is appropriate. Guidance differs from pregnancy.
+          </p>
+        )}
+        <p className="font-medium">
+          This schedule is an organizer, not medical advice or a safety review. We do not certify any product or
+          ingredient as safe during pregnancy or breastfeeding, and an ingredient we do not flag is not confirmed safe.
+          Check labels and talk to your clinician before use.
+        </p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const RoutineRetinoidAdvisory: React.FC<{ productName: string }> = ({ productName }) => (
   <div
@@ -184,4 +204,3 @@ export const CombinationProductNotice: React.FC = () => (
     </p>
   </div>
 );
-

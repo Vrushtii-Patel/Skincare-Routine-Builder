@@ -20,6 +20,9 @@ import {
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { SkinType, SkinConcern, SkinReactivity } from '../types';
+import type { ReproductiveSelection } from '../types';
+import { ReproductiveStatusPicker } from '../components/safety/ReproductiveStatusPicker';
+import { getActiveStatuses, hasActiveStatus, normalizeSelection } from '../lib/reproductivePolicy';
 import { Modal } from '../components/ui/Modal';
 import { signInWithGoogleService } from '../services/auth';
 import type { Gender } from '../types';
@@ -135,9 +138,10 @@ export const Quiz: React.FC = () => {
   const [customKind, setCustomKind] = useState<ExclusionKind>('avoid');
   const [customMessage, setCustomMessage] = useState<string | null>(null);
   const knownIngredients = React.useMemo(() => loadReferenceData().ingredients, []);
-  const [pregnancyOrNursing, setPregnancyOrNursing] = useState<boolean>(
-    profile.isOnboarded && profile.pregnancyOrNursing ? profile.pregnancyOrNursing : false
+  const [reproductiveStatus, setReproductiveStatus] = useState<ReproductiveSelection[]>(
+    profile.isOnboarded ? normalizeSelection(profile.reproductiveStatus ?? getActiveStatuses(profile)) : []
   );
+  const pregnancyOrNursing = hasActiveStatus(reproductiveStatus);
 
   const [age, setAge] = useState<string>(
     profile.isOnboarded && profile.age ? String(profile.age) : ''
@@ -275,6 +279,7 @@ export const Quiz: React.FC = () => {
         skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
         experienceLevel: experienceUnsure ? 'beginner' : experience,
         ...exclusionFields,
+        reproductiveStatus,
         pregnancyOrNursing,
         age: ageNumber,
         gender: gender ?? undefined,
@@ -305,6 +310,7 @@ export const Quiz: React.FC = () => {
       skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
       experienceLevel: experienceUnsure ? 'beginner' : experience,
       ...exclusionFields,
+      reproductiveStatus,
       pregnancyOrNursing,
       age: ageNumber,
       gender: gender ?? undefined,
@@ -322,6 +328,7 @@ export const Quiz: React.FC = () => {
       skinReactivity: reactivityUnsure ? 'sometimes' : skinReactivity,
       experienceLevel: experienceUnsure ? 'beginner' : experience,
       ...exclusionFields,
+      reproductiveStatus,
       pregnancyOrNursing,
       age: ageNumber,
       gender: gender ?? undefined,
@@ -1064,52 +1071,15 @@ export const Quiz: React.FC = () => {
                   </span>
                 </div>
                 <h3 className="font-editorial text-lg sm:text-xl font-semibold text-cocoa-900 mt-1">
-                  Are you currently pregnant, planning pregnancy, or breastfeeding?
+                  Do any of these apply to you right now?
                 </h3>
                 <p className="text-xs sm:text-sm text-cocoa-600 mt-1.5 leading-relaxed">
-                  If yes, we will flag or leave out ingredients such as retinoids from your routine. Our products are not tested on pregnant or breastfeeding people, so please talk to your doctor or healthcare practitioner before starting any new skincare product or ingredient.
+                  Pregnancy, planning a pregnancy and breastfeeding are different situations, so we handle each one
+                  separately. Your answer only makes the routine more cautious.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setPregnancyOrNursing(true)}
-                  className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${pregnancyOrNursing
-                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-xs sm:text-sm text-cocoa-900">
-                      Yes, apply safety guidance
-                    </span>
-                    {pregnancyOrNursing && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
-                  </div>
-                  <p className="text-[11px] text-cocoa-500 mt-1 leading-relaxed">
-                    Applies retinoid advisories and prioritizes pregnancy-safe active alternatives.
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPregnancyOrNursing(false)}
-                  className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${!pregnancyOrNursing
-                    ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
-                    : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
-                    }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-xs sm:text-sm text-cocoa-900">
-                      No / Not applicable
-                    </span>
-                    {!pregnancyOrNursing && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
-                  </div>
-                  <p className="text-[11px] text-cocoa-500 mt-1 leading-relaxed">
-                    Standard active formulations without pregnancy-specific exclusions.
-                  </p>
-                </button>
-              </div>
+              <ReproductiveStatusPicker value={reproductiveStatus} onChange={setReproductiveStatus} idPrefix="quiz-repro" />
             </div>
           </div>
         )}
@@ -1172,7 +1142,7 @@ export const Quiz: React.FC = () => {
                 </span>
                 {pregnancyOrNursing && (
                   <span className="px-3 py-1 rounded-full text-xs font-medium bg-amber-100/80 text-amber-900 border border-amber-200/80">
-                    🤰 Retinoid-Safe Filter Active
+                    ⚠️ Pregnancy &amp; breastfeeding precautions on
                   </span>
                 )}
               </div>

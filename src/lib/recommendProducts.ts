@@ -18,6 +18,7 @@ import {
 } from '../types';
 import { loadProductCatalog } from './loadData';
 import { findExclusionMatches } from './ingredientExclusions';
+import { evaluateIngredients, getActiveStatuses } from './reproductivePolicy';
 import { findRuleForIngredientPair } from './matchRules';
 import { format } from 'date-fns';
 
@@ -89,6 +90,7 @@ export function recommendProducts(
 
   const ingredientMap = new Map(data.ingredients.map((i) => [i.id, i]));
   const excludedSet = new Set(profile.excludedIngredients || []);
+  const reproductiveStatuses = getActiveStatuses(profile);
   const activeShelf = currentShelf.filter((p) => !p.isArchived);
   const ownedNames = new Set(activeShelf.map((p) => p.name.trim().toLowerCase()));
   const ownedTypes = new Set(activeShelf.map((p) => p.type));
@@ -125,11 +127,10 @@ export function recommendProducts(
     }
 
     // 2. Pregnancy / nursing safety gate: filter out retinoids & flagged pregnancy advisories
-    if (profile.pregnancyOrNursing) {
-      const hasPregnancyAdvisory = item.ingredients.some(
-        (ingId) => ingredientMap.get(ingId)?.pregnancyAdvisory
-      );
-      if (hasPregnancyAdvisory) continue;
+    // Held AND review-flagged products are not proactively suggested. This is a cautious
+    // policy, not a claim that anything left in is safe (see reproductivePolicy.ts).
+    if (evaluateIngredients(item.ingredients, reproductiveStatuses, ingredientMap).length > 0) {
+      continue;
     }
 
     // 3. Strict skin-type compatibility gate: never suggest dry-only products for oily skin or vice versa

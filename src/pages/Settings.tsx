@@ -20,6 +20,9 @@ import { useAuth } from '../hooks/useAuth';
 import { Modal } from '../components/ui/Modal';
 import { loadReferenceData } from '../lib/loadData';
 import { SkinType, SkinReactivity } from '../types';
+import type { ReproductiveSelection } from '../types';
+import { ReproductiveStatusPicker } from '../components/safety/ReproductiveStatusPicker';
+import { getActiveStatuses, normalizeSelection } from '../lib/reproductivePolicy';
 
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
@@ -41,6 +44,9 @@ export const Settings: React.FC = () => {
   const [skinReactivity, setSkinReactivity] = useState<SkinReactivity>(
     profile.skinReactivity || (profile.sensitive ? 'sometimes' : 'rarely')
   );
+  const [reproductiveStatus, setReproductiveStatus] = useState<ReproductiveSelection[]>(
+    normalizeSelection(profile.reproductiveStatus ?? getActiveStatuses(profile))
+  );
   const [isClearModalOpen, setIsClearModalOpen] = useState(false);
   const [isSampleResetModalOpen, setIsSampleResetModalOpen] = useState(false);
   const [isSignOutModalOpen, setIsSignOutModalOpen] = useState(false);
@@ -61,6 +67,7 @@ export const Settings: React.FC = () => {
       skinType,
       sensitive: skinReactivity !== 'rarely',
       skinReactivity,
+      reproductiveStatus,
     });
   };
 
@@ -266,6 +273,16 @@ export const Settings: React.FC = () => {
                 <option value="easily">Reacts easily (Ultra-gentle barrier pace)</option>
               </select>
             </div>
+          </div>
+
+          <div className="pt-2 space-y-2">
+            <div>
+              <span className="block text-xs font-semibold text-cocoa-700">Pregnancy and breastfeeding</span>
+              <p className="text-[11px] text-cocoa-500 mt-0.5">
+                Optional. Update this whenever your situation changes. It only makes your routine more cautious.
+              </p>
+            </div>
+            <ReproductiveStatusPicker value={reproductiveStatus} onChange={setReproductiveStatus} idPrefix="settings-repro" />
           </div>
 
           <div className="flex justify-end pt-2">
