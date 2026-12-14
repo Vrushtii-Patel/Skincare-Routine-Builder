@@ -332,9 +332,10 @@ export const Quiz: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="quiz-age" className="block text-sm font-semibold text-cocoa-800 mb-2">
+              <label htmlFor="quiz-age" className="block text-sm font-semibold text-cocoa-800 mb-1">
                 How old are you?
               </label>
+              <p className="text-xs text-cocoa-600 mb-2">Purpose: to choose which active ingredients suit you.</p>
               <input
                 id="quiz-age"
                 type="number"
@@ -357,7 +358,7 @@ export const Quiz: React.FC = () => {
               <div className="mt-3">
                 <details className="rounded-lg border border-lavender-200 bg-white/70 px-3 py-2 text-xs text-cocoa-700">
                   <summary className="cursor-pointer font-semibold text-cocoa-800">Why we ask</summary>
-                  <p className="mt-2 leading-relaxed">Skin changes with age. Hormone shifts and lower collagen change how skin behaves, so the right ingredients differ. Age also decides which strong treatments are suitable. We use it only to tailor your advice.</p>
+                  <p className="mt-2 leading-relaxed">Some strong ingredients, such as retinoids, are not recommended for everyone. Age is one factor in whether an ingredient is suitable, so we use it to tailor your advice.</p>
                 </details>
               </div>
             </div>
@@ -366,11 +367,12 @@ export const Quiz: React.FC = () => {
               <legend className="block text-sm font-semibold text-cocoa-800 mb-1">
                 How would you describe your gender?
               </legend>
-              <p className="text-xs text-cocoa-600 mb-3">This helps us tailor advice on hormones and skin changes.</p>
+              <p className="text-xs text-cocoa-600 mb-1">Purpose: to tailor your advice on how your skin behaves.</p>
+              <p className="text-xs text-cocoa-600 mb-3">Your answer is not used to assume your hormone levels.</p>
               <div className="mb-3">
                 <details className="rounded-lg border border-lavender-200 bg-white/70 px-3 py-2 text-xs text-cocoa-700">
                   <summary className="cursor-pointer font-semibold text-cocoa-800">Why we ask</summary>
-                  <p className="mt-2 leading-relaxed">Some skin changes follow hormone patterns, such as breakouts linked to your cycle or changes that come with age. We use this only to tailor advice. We don't share it.</p>
+                  <p className="mt-2 leading-relaxed">Gender does not tell us anyone's hormone levels, so we don't assume them from it. Skin behaviour is what we tailor advice to, and you can tell us directly about any cycle-linked breakouts elsewhere in the quiz. We don't share this answer.</p>
                 </details>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -381,8 +383,8 @@ export const Quiz: React.FC = () => {
                     aria-pressed={gender === option.id}
                     onClick={() => setGender(option.id)}
                     className={`p-3 rounded-xl text-left border text-sm transition-all ${gender === option.id
-                      ? 'border-lavender-700 bg-lavender-100'
-                      : 'border-lavender-200 bg-white hover:border-lavender-400'
+                        ? 'border-lavender-700 bg-lavender-100'
+                        : 'border-lavender-200 bg-white hover:border-lavender-400'
                       }`}
                   >
                     {option.label}
