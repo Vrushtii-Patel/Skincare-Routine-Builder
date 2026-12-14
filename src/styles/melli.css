@@ -243,6 +243,11 @@ body.on-dark .melli-page .nav__links a.active::after {
   margin-left: 0;
 }
 
+/* Log in sits right after Try demo instead of taking its own share of the free space */
+.melli-page .nav__demo+.nav__demo {
+  margin-left: 0;
+}
+
 .melli-page .nav__cta:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px -2px rgba(61, 38, 48, 0.32);
