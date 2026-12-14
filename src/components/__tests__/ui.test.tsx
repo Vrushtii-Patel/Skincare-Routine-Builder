@@ -483,7 +483,7 @@ describe('UI Components & Accessibility', () => {
     // Question and supporting text
     expect(screen.getByText('How does your skin usually feel throughout the day?')).toBeInTheDocument();
     expect(
-      screen.getByText('Think about how your skin feels a few hours after washing it, before applying skincare.')
+      screen.getByText(/Think about how your skin feels a few hours after washing it/)
     ).toBeInTheDocument();
 
     // 4 User-friendly explanations
@@ -510,7 +510,7 @@ describe('UI Components & Accessibility', () => {
     // Click helper link opens modal without leaving the quiz
     fireEvent.click(helperLink);
     expect(screen.getByText('Identifying Your Skin Type')).toBeInTheDocument();
-    expect(screen.getByText('The Bare-Face Observation Test (30–60 Minutes)')).toBeInTheDocument();
+    expect(screen.getByText('Bare-Face Observation (a starting point)')).toBeInTheDocument();
     expect(screen.getByText(/Dehydration is a condition, not a type/i)).toBeInTheDocument();
     expect(screen.getByText(/Skin type is not a medical diagnosis/i)).toBeInTheDocument();
     expect(screen.getByText(/changes over time/i)).toBeInTheDocument();

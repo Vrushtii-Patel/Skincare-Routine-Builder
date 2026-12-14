@@ -89,6 +89,8 @@ export const Quiz: React.FC = () => {
   const [skinType, setSkinType] = useState<SkinType | null>(
     profile.isOnboarded ? profile.skinType ?? null : null
   );
+  const [skinUnsure, setSkinUnsure] = useState<boolean>(false);
+  const hasSkinAnswer = skinType !== null || skinUnsure;
   const [selectedConcerns, setSelectedConcerns] = useState<SkinConcern[]>(
     profile.isOnboarded ? profile.concerns : []
   );
@@ -228,7 +230,7 @@ export const Quiz: React.FC = () => {
       const userSession = await signInWithGoogleService();
       setUser(userSession);
       updateProfile({
-        skinType: skinType || 'combination',
+        skinType: skinType ?? undefined,
         concerns: selectedConcerns,
         sensitive,
         skinReactivity,
@@ -258,7 +260,7 @@ export const Quiz: React.FC = () => {
   // For users who are already authenticated
   const handleCompleteSignedIn = () => {
     updateProfile({
-      skinType: skinType || 'combination',
+      skinType: skinType ?? undefined,
       concerns: selectedConcerns,
       sensitive,
       skinReactivity,
@@ -275,7 +277,7 @@ export const Quiz: React.FC = () => {
   // Safe fallback for dev/test environments without Firebase keys
   const handleDevBypass = () => {
     updateProfile({
-      skinType: skinType || 'combination',
+      skinType: skinType ?? undefined,
       concerns: selectedConcerns,
       sensitive,
       skinReactivity,
@@ -405,7 +407,7 @@ export const Quiz: React.FC = () => {
                 How does your skin usually feel throughout the day?
               </h2>
               <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
-                Think about how your skin feels a few hours after washing it, before applying skincare.
+                Think about how your skin feels a few hours after washing it, before applying skincare. Skin type can shift with seasons, climate, and skincare habits, so treat this as a starting point.
               </p>
               <div className="mt-2.5">
                 <button
@@ -427,7 +429,10 @@ export const Quiz: React.FC = () => {
                   <button
                     key={st.type}
                     type="button"
-                    onClick={() => setSkinType(st.type)}
+                    onClick={() => {
+                      setSkinType(st.type);
+                      setSkinUnsure(false);
+                    }}
                     className={`p-4 rounded-2xl text-left border transition-all ${isSelected
                       ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
                       : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
@@ -441,6 +446,26 @@ export const Quiz: React.FC = () => {
                   </button>
                 );
               })}
+              <button
+                type="button"
+                aria-pressed={skinUnsure}
+                onClick={() => {
+                  setSkinType(null);
+                  setSkinUnsure(true);
+                }}
+                className={`p-4 rounded-2xl text-left border transition-all sm:col-span-2 ${skinUnsure
+                  ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 shadow-2xs'
+                  : 'bg-white/80 border-cream-200 hover:border-cream-300 hover:bg-cream-50'
+                  }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-sm text-cocoa-900">Not sure yet</span>
+                  {skinUnsure && <Check className="w-4 h-4 text-lavender-700 stroke-[3]" />}
+                </div>
+                <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
+                  Skip for now. Products won't be filtered by skin type until you choose one in Settings.
+                </p>
+              </button>
             </div>
           </div>
         )}
@@ -741,7 +766,7 @@ export const Quiz: React.FC = () => {
                   field: 'Skin Type',
                   display: skinType
                     ? SKIN_TYPES.find((st) => st.type === skinType)?.label || skinType
-                    : 'Balanced / Normal',
+                    : 'Not sure yet',
                   step: 1,
                 },
                 {
@@ -1073,13 +1098,13 @@ export const Quiz: React.FC = () => {
             <button
               type="button"
               onClick={handleNext}
-              disabled={(currentStep === 0 && !isAboutComplete) || (currentStep === 1 && !skinType)}
+              disabled={(currentStep === 0 && !isAboutComplete) || (currentStep === 1 && !hasSkinAnswer)}
               className="btn-primary text-xs px-6 py-2.5 disabled:opacity-50 disabled:pointer-events-none"
             >
               <span>
                 {currentStep === 0 && !isAboutComplete
                   ? 'Add Age and Gender'
-                  : currentStep === 1 && !skinType
+                  : currentStep === 1 && !hasSkinAnswer
                     ? 'Select Skin Type'
                     : currentStep === totalSteps - 2
                       ? 'Generate My Ritual'
@@ -1107,10 +1132,10 @@ export const Quiz: React.FC = () => {
           <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-1.5">
             <h4 className="font-semibold text-sm text-cocoa-900 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-lavender-700 shrink-0" />
-              The Bare-Face Observation Test (30–60 Minutes)
+              Bare-Face Observation (a starting point)
             </h4>
             <p className="text-cocoa-600 text-xs">
-              Wash your face with a gentle, non-stripping cleanser and gently pat dry. Leave your skin completely bare without any serums, toners, or moisturisers for 30–60 minutes, then check how it feels:
+              Wash your face with a gentle, non-stripping cleanser and gently pat dry. Leave your skin completely bare without any serums, toners, or moisturisers for 30–60 minutes, then check how it feels. This is a rough guide, not a diagnosis. Weather, sleep, and recent products can change how skin feels, so you can repeat it on another day:
             </p>
             <ul className="space-y-1 pt-0.5 text-xs text-cocoa-700">
               <li className="flex items-start gap-1.5">
