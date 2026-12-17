@@ -11,7 +11,7 @@ describe('ErrorBoundary', () => {
   it('shows a recoverable message instead of a blank screen', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <ErrorBoundary compact>
           <Boom />
         </ErrorBoundary>
@@ -23,7 +23,7 @@ describe('ErrorBoundary', () => {
 
   it('renders children normally', () => {
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <ErrorBoundary>
           <p>fine</p>
         </ErrorBoundary>

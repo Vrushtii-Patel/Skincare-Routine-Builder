@@ -73,7 +73,7 @@ describe('UI Components & Accessibility', () => {
       });
     });
     const signedInView = render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Settings />
       </BrowserRouter>
     );
@@ -86,7 +86,7 @@ describe('UI Components & Accessibility', () => {
       useStore.getState().updateProfile({ concerns: ['dryness'] });
     });
     const guestView = render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Settings />
       </BrowserRouter>
     );
@@ -115,7 +115,7 @@ describe('UI Components & Accessibility', () => {
       });
     });
     const signedInView = render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Shelf />
       </BrowserRouter>
     );
@@ -128,7 +128,7 @@ describe('UI Components & Accessibility', () => {
       useStore.setState({ products: [] });
     });
     const guestView = render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Shelf />
       </BrowserRouter>
     );
@@ -171,7 +171,7 @@ describe('UI Components & Accessibility', () => {
     useStore.getState().updateProfile({ pregnancyOrNursing: true });
 
     const { unmount } = render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Today />
       </BrowserRouter>
     );
@@ -186,7 +186,7 @@ describe('UI Components & Accessibility', () => {
 
     unmount();
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Week />
       </BrowserRouter>
     );
@@ -223,7 +223,7 @@ describe('UI Components & Accessibility', () => {
       });
     });
     const view = render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Week />
       </BrowserRouter>
     );
@@ -316,7 +316,7 @@ describe('UI Components & Accessibility', () => {
     });
 
     const weekView = render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Week />
       </BrowserRouter>
     );
@@ -345,7 +345,7 @@ describe('UI Components & Accessibility', () => {
     weekView.unmount();
 
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Today />
       </BrowserRouter>
     );
@@ -376,7 +376,7 @@ describe('UI Components & Accessibility', () => {
     });
 
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }} initialEntries={['/shelf?edit=prod-serum-retinol']}>
+      <MemoryRouter initialEntries={['/shelf?edit=prod-serum-retinol']}>
         <Shelf />
       </MemoryRouter>
     );
@@ -399,7 +399,7 @@ describe('UI Components & Accessibility', () => {
     });
 
     const { unmount } = render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Week />
       </BrowserRouter>
     );
@@ -432,7 +432,7 @@ describe('UI Components & Accessibility', () => {
 
   it('renders Welcome landing page with call to action', () => {
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Welcome />
       </BrowserRouter>
     );
@@ -463,7 +463,7 @@ describe('UI Components & Accessibility', () => {
 
   it('renders Quiz and navigates to the Ritual Ready Google Sign-In step', () => {
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Quiz />
       </BrowserRouter>
     );
@@ -511,7 +511,7 @@ describe('UI Components & Accessibility', () => {
 
   it('renders updated skin feel question, user-friendly options, and modal explanation helper', () => {
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Quiz />
       </BrowserRouter>
     );
@@ -563,7 +563,7 @@ describe('UI Components & Accessibility', () => {
 
   it('renders updated skincare goals question, live counter, options, and 3-concern limit notice', () => {
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Quiz />
       </BrowserRouter>
     );
@@ -632,7 +632,7 @@ describe('UI Components & Accessibility', () => {
 
   it('renders separated reactivity and ingredient experience questions with 3-tier pacing', () => {
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Quiz />
       </BrowserRouter>
     );
@@ -685,7 +685,7 @@ describe('UI Components & Accessibility', () => {
 
   it('renders updated ingredients exclusion question, concise descriptions, and expandable explanations distinguishing preference from allergy', () => {
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Quiz />
       </BrowserRouter>
     );
@@ -760,7 +760,7 @@ describe('UI Components & Accessibility', () => {
 
   it('renders clean user-friendly labels with Edit actions and optional pregnancy guidance explanation', () => {
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Quiz />
       </BrowserRouter>
     );
@@ -851,7 +851,7 @@ describe('UI Components & Accessibility', () => {
     useStore.getState().resetOnboarding();
 
     const { container: navContainer } = render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Navbar />
       </BrowserRouter>
     );
@@ -859,7 +859,7 @@ describe('UI Components & Accessibility', () => {
     expect(screen.queryByText(/0d streak/i)).not.toBeInTheDocument();
 
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Today />
       </BrowserRouter>
     );
@@ -881,7 +881,7 @@ describe('UI Components & Accessibility', () => {
     });
 
     const { unmount } = render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Shelf />
       </BrowserRouter>
     );
@@ -908,7 +908,7 @@ describe('UI Components & Accessibility', () => {
 
     // Now render Routine and confirm missing slots show suggested real products
     render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Routine />
       </BrowserRouter>
     );
