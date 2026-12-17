@@ -22,9 +22,8 @@ import type { ReproductiveSelection } from '../types';
 import { ReproductiveStatusPicker } from '../components/safety/ReproductiveStatusPicker';
 import { getActiveStatuses, hasActiveStatus, normalizeSelection } from '../lib/reproductivePolicy';
 import { Modal } from '../components/ui/Modal';
-import { signInWithGoogleService } from '../services/auth';
 import type { Gender } from '../types';
-import { isFirebaseConfigured } from '../services/firebase';
+import { isFirebaseConfigured } from '../services/firebaseConfig';
 import { choiceClass, Tick } from '../components/ui/selection';
 import { QUIZ_PRIVACY_SUMMARY } from '../lib/privacyCopy';
 import { CareFields, pickCareAnswers, CareAnswers } from '../components/safety/CareFields';
@@ -299,6 +298,8 @@ export const Quiz: React.FC = () => {
     setAuthLoading(true);
     setAuthError(null);
     try {
+      // Firebase is loaded only when the visitor actually signs in.
+      const { signInWithGoogleService } = await import('../services/auth');
       const userSession = await signInWithGoogleService();
       setUser(userSession);
       updateProfile({

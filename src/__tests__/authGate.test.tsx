@@ -4,8 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 
 const auth = vi.hoisted(() => ({ emit: null as null | ((user: unknown) => void) }));
 
-vi.mock('../services/auth', () => ({
+vi.mock('../services/signedInMarker', () => ({
     hasSignedInBefore: () => true,
+    setSignedInBefore: () => undefined,
+}));
+vi.mock('../services/auth', () => ({
     subscribeToAuth: (cb: (user: unknown) => void) => {
         auth.emit = cb;
         return () => undefined;
@@ -31,6 +34,8 @@ const onboardedProfile = {
     isOnboarded: true,
 };
 const onLanding = () => screen.queryAllByText(/try demo/i).length > 0;
+// The auth listener is attached after the Firebase Auth chunk loads, so wait for it.
+const waitForAuthListener = () => waitFor(() => expect(auth.emit).not.toBeNull());
 
 function renderAt(path: string) {
     return render(
@@ -59,6 +64,7 @@ describe('route guard while the session is being restored', () => {
         expect(screen.getByText(/restoring your session/i)).toBeInTheDocument();
         expect(onLanding()).toBe(false);
 
+        await waitForAuthListener();
         await act(async () => {
             auth.emit?.({ uid: 'u1', displayName: 'Ana', email: 'a@example.com' });
         });
@@ -69,6 +75,7 @@ describe('route guard while the session is being restored', () => {
 
     it('still sends a visitor with no saved session to the landing page once Firebase answers', async () => {
         renderAt('/shelf');
+        await waitForAuthListener();
         await act(async () => {
             auth.emit?.(null);
         });
@@ -78,6 +85,7 @@ describe('route guard while the session is being restored', () => {
     it('lets a local-only visitor (no Firebase keys) into the app', async () => {
         useStore.getState().enterLocalMode();
         renderAt('/shelf');
+        await waitForAuthListener();
         await act(async () => {
             auth.emit?.(null);
         });

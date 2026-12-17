@@ -23,7 +23,6 @@ import { loadReferenceData } from '../lib/loadData';
 import { SkinType, SkinReactivity } from '../types';
 import type { Gender, ReproductiveSelection } from '../types';
 import { PrivacyDetails } from '../components/privacy/PrivacyDetails';
-import { deleteAccountAndData } from '../services/accountDeletion';
 import { CareFields, pickCareAnswers, CareAnswers } from '../components/safety/CareFields';
 import { ReproductiveStatusPicker } from '../components/safety/ReproductiveStatusPicker';
 import { getActiveStatuses, normalizeSelection } from '../lib/reproductivePolicy';
@@ -110,6 +109,8 @@ export const Settings: React.FC = () => {
     if (!user) return;
     setIsDeleting(true);
     setDeleteError(null);
+    // Loaded on demand: it pulls in the Firestore and Auth SDKs.
+    const { deleteAccountAndData } = await import('../services/accountDeletion');
     const outcome = await deleteAccountAndData(user.uid);
     setIsDeleting(false);
     if (!outcome.ok) {

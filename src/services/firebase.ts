@@ -14,11 +14,8 @@ import {
   type Firestore,
 } from 'firebase/firestore';
 
-export function isFirebaseConfigured(): boolean {
-  return Boolean(
-    import.meta.env.VITE_FIREBASE_API_KEY && import.meta.env.VITE_FIREBASE_PROJECT_ID
-  );
-}
+export { isFirebaseConfigured } from './firebaseConfig';
+import { isFirebaseConfigured } from './firebaseConfig';
 
 export interface FirebaseServices {
   app: FirebaseApp;

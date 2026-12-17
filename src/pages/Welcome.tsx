@@ -5,8 +5,6 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useStore } from '../store/useStore';
 import { createSerumBottle } from '../components/skincare/SerumBottle3D';
-import { signInWithGoogleService } from '../services/auth';
-import { fetchUserDataFromRemote } from '../services/db';
 import '../styles/melli.css';
 
 // Exact Flight Keyframes from Melli Specification
@@ -178,6 +176,9 @@ export const Welcome: React.FC = () => {
     setLoginBusy(true);
     setLoginError(null);
     try {
+      // Firebase is loaded only when the visitor actually signs in.
+      const { signInWithGoogleService } = await import('../services/auth');
+      const { fetchUserDataFromRemote } = await import('../services/db');
       const session = await signInWithGoogleService();
       const remote = await fetchUserDataFromRemote(session.uid);
       if (remote?.profile.isOnboarded) {

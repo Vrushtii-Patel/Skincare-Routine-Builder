@@ -2,24 +2,28 @@ import React, { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useStore } from './store/useStore';
 import { AppLayout } from './components/layout/AppLayout';
-import { Quiz } from './pages/Quiz';
-import { Today } from './pages/Today';
-import { Routine } from './pages/Routine';
-import { Shelf } from './pages/Shelf';
-import { Week } from './pages/Week';
-import { Compatibility } from './pages/Compatibility';
-import { Settings } from './pages/Settings';
-import { NotFound } from './pages/NotFound';
-import { Privacy } from './pages/Privacy';
 import { useCloudSync } from './hooks/useCloudSync';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { SkincareLoader } from './components/ui/SkincareLoader';
 
-// Welcome is the only page that uses Three.js (its 3D hero bottle). Loading it lazily keeps
-// Three.js out of the main bundle, so returning users who land on /today never download it.
-const Welcome = React.lazy(() =>
-  import('./pages/Welcome').then((module) => ({ default: module.Welcome }))
-);
+// Every page is a separate chunk, so a visitor downloads only the screen they open. Welcome is
+// the only page that uses Three.js (its 3D hero bottle), so Three.js stays out of the main
+// bundle, and Firebase is loaded only when a visitor signs in (see services/).
+const lazyPage = <K extends string>(
+  load: () => Promise<Record<K, React.ComponentType>>,
+  name: K
+) => React.lazy(() => load().then((module) => ({ default: module[name] })));
+
+const Welcome = lazyPage(() => import('./pages/Welcome'), 'Welcome');
+const Quiz = lazyPage(() => import('./pages/Quiz'), 'Quiz');
+const Today = lazyPage(() => import('./pages/Today'), 'Today');
+const Routine = lazyPage(() => import('./pages/Routine'), 'Routine');
+const Shelf = lazyPage(() => import('./pages/Shelf'), 'Shelf');
+const Week = lazyPage(() => import('./pages/Week'), 'Week');
+const Compatibility = lazyPage(() => import('./pages/Compatibility'), 'Compatibility');
+const Settings = lazyPage(() => import('./pages/Settings'), 'Settings');
+const NotFound = lazyPage(() => import('./pages/NotFound'), 'NotFound');
+const Privacy = lazyPage(() => import('./pages/Privacy'), 'Privacy');
 
 export const App: React.FC = () => {
   const isOnboarded = useStore((state) => state.profile.isOnboarded);

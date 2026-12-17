@@ -12,7 +12,11 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../../services/auth', () => ({
   subscribeToAuth: mocks.subscribeToAuth,
+}));
+
+vi.mock('../../services/signedInMarker', () => ({
   hasSignedInBefore: mocks.hasSignedInBefore,
+  setSignedInBefore: vi.fn(),
 }));
 
 vi.mock('../../services/db', () => ({
