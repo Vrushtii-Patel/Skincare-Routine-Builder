@@ -36,6 +36,8 @@ export default mergeConfig(
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
       globalSetup: ['./src/test/globalSetup.ts'],
+      // Security-rules tests need the Firestore emulator; run them with `npm run test:rules`.
+      exclude: ['**/node_modules/**', '**/dist/**', 'rules-tests/**'],
     },
   })
 );
