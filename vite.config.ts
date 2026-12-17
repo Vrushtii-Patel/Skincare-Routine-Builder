@@ -24,10 +24,10 @@ export default mergeConfig(
           },
         },
       },
-      // The remaining warning is for these two lazy chunks, which are not on the first-load
-      // path (the main app bundle is about 244 KB). Set to 800 KB so a real regression in the
-      // main bundle still shows up in the build output.
-      chunkSizeWarningLimit: 800,
+      // The remaining warning is for the lazy Firebase and Three.js chunks, which are not on the
+      // first-load path (the main app bundle is about 261 KB). Set to 850 KB so a real
+      // regression in the main bundle still shows up in the build output.
+      chunkSizeWarningLimit: 850,
     },
   }),
   defineVitestConfig({

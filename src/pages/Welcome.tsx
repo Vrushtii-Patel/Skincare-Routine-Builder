@@ -702,7 +702,9 @@ export const Welcome: React.FC = () => {
           >
             <img
               className="flower flower--cosmos"
-              src="/assets/skincare/cream-swirl.png"
+              src="/assets/skincare/cream-swirl.webp"
+              width={1024}
+              height={1024}
               alt="Silky whipped moisturizing cream swirl with dewy hydration"
             />
           </div>
@@ -747,7 +749,10 @@ export const Welcome: React.FC = () => {
           >
             <img
               className="flower flower--hang"
-              src="/assets/skincare/moisture-drops.png"
+              src="/assets/skincare/moisture-drops.webp"
+              width={896}
+              height={1200}
+              loading="lazy"
               alt="Crystalline hydrating essence droplets cascading with moisture"
             />
           </div>
@@ -915,7 +920,10 @@ export const Welcome: React.FC = () => {
           >
             <img
               className="flower flower--iris"
-              src="/assets/skincare/peptide-swatch.png"
+              src="/assets/skincare/peptide-swatch.webp"
+              width={1024}
+              height={1024}
+              loading="lazy"
               alt="Luminous translucent rose peptide gel-cream swatch"
             />
           </div>
@@ -930,7 +938,10 @@ export const Welcome: React.FC = () => {
           >
             <img
               className="flower flower--passion"
-              src="/assets/skincare/hydration-spheres.png"
+              src="/assets/skincare/hydration-spheres.webp"
+              width={1024}
+              height={1024}
+              loading="lazy"
               alt="Sculptural hydrating water spheres and hyaluronic acid gel cluster"
             />
           </div>
