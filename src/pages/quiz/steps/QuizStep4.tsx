@@ -80,13 +80,15 @@ export const QuizStep4: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                                     onClick={() => toggleExpandedIngredient(item.id)}
                                     className="inline-flex items-center gap-1 text-xs font-medium text-lavender-700 hover:text-lavender-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 rounded transition-colors cursor-pointer"
                                     aria-expanded={isExpanded}
+                                    // Only link to the panel while it is on screen; an id that doesn't exist is an error
+                                    aria-controls={isExpanded ? `ingredient-details-${item.id}` : undefined}
                                 >
                                     <span>{isExpanded ? 'Hide details' : 'Learn more'}</span>
                                     {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                                 </button>
 
                                 {isExpanded && (
-                                    <div className="mt-2.5 p-3 rounded-xl bg-white/95 border border-cream-200/90 text-xs space-y-2 animate-fade-in shadow-2xs">
+                                    <div id={`ingredient-details-${item.id}`} className="mt-2.5 p-3 rounded-xl bg-white/95 border border-cream-200/90 text-xs space-y-2 animate-fade-in shadow-2xs">
                                         <div>
                                             <span className="font-semibold text-cocoa-900 block text-[11px] uppercase tracking-wider mb-0.5">
                                                 Benefits
