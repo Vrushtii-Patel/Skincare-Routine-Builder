@@ -72,7 +72,9 @@ describe('Welcome page Log in button', () => {
         mocks.signInWithGoogleService.mockRejectedValueOnce(new Error('network down'));
         renderWelcome();
         fireEvent.click(screen.getByRole('button', { name: /log in with google/i }));
-        expect(await screen.findByRole('alert')).toHaveTextContent('network down');
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent("Sign-in didn't work. Please try again in a moment.");
+        expect(alert).not.toHaveTextContent('network down');
     });
 
     it('stays quiet when the user closes the popup', async () => {

@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useStore } from '../store/useStore';
 import { createSerumBottle } from '../components/skincare/SerumBottle3D';
+import { logError } from '../lib/safeLog';
+import { friendlySignInError, isCancelledSignIn } from '../lib/signInErrors';
 import '../styles/melli.css';
 
 // Exact Flight Keyframes from Melli Specification
@@ -201,9 +203,9 @@ export const Welcome: React.FC = () => {
         navigate('/quiz');
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : '';
-      if (!msg.includes('auth/popup-closed-by-user') && !msg.includes('auth/cancelled-popup-request')) {
-        setLoginError(msg || 'Sign-in failed. Please try again.');
+      if (!isCancelledSignIn(err)) {
+        logError('Landing sign-in', err);
+        setLoginError(friendlySignInError(err));
       }
     } finally {
       setLoginBusy(false);

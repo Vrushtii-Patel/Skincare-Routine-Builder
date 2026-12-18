@@ -8,6 +8,8 @@ import { Gender } from '../../types';
 import { pickCareAnswers, CareAnswers } from '../../components/safety/CareFields';
 import { TREATMENT_OPTIONS } from '../../lib/carePolicy';
 import { loadReferenceData } from '../../lib/loadData';
+import { logError } from '../../lib/safeLog';
+import { friendlySignInError, isCancelledSignIn } from '../../lib/signInErrors';
 import { type ExclusionKind, MAX_EXCLUSIONS, getAvoidIds, getPreferNotIds, isCustomId, resolveIngredientInput, unionExcluded } from '../../lib/ingredientExclusions';
 
 export function useQuizState() {
@@ -219,14 +221,11 @@ export function useQuizState() {
             });
             navigate('/today');
         } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Sign-in failed';
-            if (
-                msg.includes('auth/popup-closed-by-user') ||
-                msg.includes('auth/cancelled-popup-request')
-            ) {
+            if (isCancelledSignIn(err)) {
                 setAuthError(null);
             } else {
-                setAuthError(msg);
+                logError('Quiz sign-in', err);
+                setAuthError(friendlySignInError(err));
             }
         } finally {
             setAuthLoading(false);
