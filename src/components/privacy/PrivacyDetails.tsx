@@ -8,20 +8,27 @@ import {
     YOUR_CONTROLS,
 } from '../../lib/privacyCopy';
 
-const Block: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-    <section className="space-y-1.5">
-        <h4 className="text-sm font-semibold text-cocoa-900">{title}</h4>
-        <div className="text-xs text-cocoa-700 leading-relaxed space-y-1.5">{children}</div>
-    </section>
-);
+const Block: React.FC<{ title: string; children: React.ReactNode; level?: 2 | 3 }> = ({
+    title,
+    children,
+    level = 2,
+}) => {
+    const Heading = level === 3 ? 'h3' : 'h2';
+    return (
+        <section className="space-y-1.5">
+            <Heading className="text-sm font-semibold text-cocoa-900">{title}</Heading>
+            <div className="text-xs text-cocoa-700 leading-relaxed space-y-1.5">{children}</div>
+        </section>
+    );
+};
 
 /**
  * The full privacy explanation, used in Settings and on the public /privacy page.
  * All wording comes from lib/privacyCopy.ts.
  */
-export const PrivacyDetails: React.FC = () => (
+export const PrivacyDetails: React.FC<{ headingLevel?: 3 }> = ({ headingLevel }) => (
     <div className="space-y-5">
-        <Block title="What we ask, and why">
+        <Block level={headingLevel} title="What we ask, and why">
             <ul className="space-y-2">
                 {FIELD_NOTES.map((field) => (
                     <li key={field.id}>
@@ -35,21 +42,21 @@ export const PrivacyDetails: React.FC = () => (
             </ul>
         </Block>
 
-        <Block title="Where your answers are stored">
+        <Block level={headingLevel} title="Where your answers are stored">
             <p>{WHERE_IT_LIVES.device}</p>
             <p>{WHERE_IT_LIVES.account}</p>
             <p>{WHERE_IT_LIVES.offline}</p>
         </Block>
 
-        <Block title="How long we keep them">
+        <Block level={headingLevel} title="How long we keep them">
             <p>{RETENTION}</p>
         </Block>
 
-        <Block title="What the app does not do">
+        <Block level={headingLevel} title="What the app does not do">
             <p>{WHAT_THE_APP_DOES_NOT_DO}</p>
         </Block>
 
-        <Block title="Your controls">
+        <Block level={headingLevel} title="Your controls">
             <ul className="list-disc pl-4 space-y-0.5">
                 {YOUR_CONTROLS.map((item) => (
                     <li key={item}>{item}</li>

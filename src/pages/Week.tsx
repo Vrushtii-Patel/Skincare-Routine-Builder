@@ -386,9 +386,9 @@ export const Week: React.FC = () => {
         {/* Selected Day View Card */}
         <div className="card-editorial p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cream-200">
-            <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
+            <h2 className="font-editorial text-xl font-semibold text-cocoa-900">
               {DAY_LABELS[selectedDay].full}
-            </h3>
+            </h2>
             {plan.grid.PM[selectedDay].length === 0 && (
               <span className="badge-sage">Rest Night</span>
             )}
@@ -485,9 +485,9 @@ export const Week: React.FC = () => {
       {/* Explanations & Algorithmic Rationale Drawer */}
       <div className="card-editorial p-6 sm:p-7 space-y-4">
         <div>
-          <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
+          <h2 className="font-editorial text-xl font-semibold text-cocoa-900">
             Scheduling Explanations
-          </h3>
+          </h2>
           <p className="text-xs text-cocoa-600">
             Why items were placed, separated by time of day, or alternated:
           </p>

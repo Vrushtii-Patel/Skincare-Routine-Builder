@@ -17,7 +17,8 @@ export const Quiz: React.FC = () => {
   const { currentStep, hasSkinAnswer, age, gender, isAgeInvalid, isSkinGuideOpen, setIsSkinGuideOpen, totalSteps, handleNext, handleBack } = quiz;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 pb-6 sm:pb-10">
+    <main className="max-w-2xl mx-auto px-4 pb-6 sm:pb-10">
+      <h1 className="sr-only">Skin profile quiz</h1>
       {/* Progress header: stays in view while a long step scrolls */}
       <div className="sticky top-0 z-30 -mx-4 px-4 py-3 mb-5 space-y-2 bg-cream-50/95 backdrop-blur-md">
         <div className="flex items-center justify-between gap-3 text-xs text-cocoa-600">
@@ -175,6 +176,6 @@ export const Quiz: React.FC = () => {
           </div>
         </div>
       </Modal>
-    </div>
+    </main>
   );
 };

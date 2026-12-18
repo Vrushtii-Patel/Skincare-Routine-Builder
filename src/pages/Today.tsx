@@ -180,9 +180,9 @@ export const Today: React.FC = () => {
                   <Sun className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
+                  <h2 className="font-editorial text-xl font-semibold text-cocoa-900">
                     Morning Routine
-                  </h3>
+                  </h2>
                   <span className="text-[11px] text-cocoa-600">Protect & Hydrate</span>
                 </div>
               </div>
@@ -303,9 +303,9 @@ export const Today: React.FC = () => {
                   <Moon className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
+                  <h2 className="font-editorial text-xl font-semibold text-cocoa-900">
                     Evening Routine
-                  </h3>
+                  </h2>
                   <span className="text-[11px] text-cocoa-600">Repair & Reset</span>
                 </div>
               </div>
@@ -421,9 +421,9 @@ export const Today: React.FC = () => {
       {/* Daily Skin Check-In & Journaling Section */}
       <div className="card-editorial p-6 sm:p-7 space-y-4">
         <div>
-          <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
+          <h2 className="font-editorial text-xl font-semibold text-cocoa-900">
             How does your skin feel today?
-          </h3>
+          </h2>
           <p className="text-xs text-cocoa-600">
             Tracking your skin feel over time helps identify subtle irritation early.
           </p>
@@ -473,9 +473,9 @@ export const Today: React.FC = () => {
         {/* Expiring Products Alert */}
         <div className="card-editorial p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="font-editorial text-base font-semibold text-cocoa-900">
+            <h3 className="font-editorial text-base font-semibold text-cocoa-900">
               Freshness & Expiry
-            </h4>
+            </h3>
             <span className="badge-cream text-[10px]">PAO Monitor</span>
           </div>
 
@@ -516,9 +516,9 @@ export const Today: React.FC = () => {
 
         {/* Quick Active Checker */}
         <div className="card-editorial p-5 space-y-3">
-          <h4 className="font-editorial text-base font-semibold text-cocoa-900">
+          <h3 className="font-editorial text-base font-semibold text-cocoa-900">
             Ingredient Safety
-          </h4>
+          </h3>
           <p className="text-xs text-cocoa-600 leading-relaxed">
             Verify compatibility between all products currently resting on your shelf.
           </p>
@@ -533,9 +533,9 @@ export const Today: React.FC = () => {
 
         {/* Calendar Shortcut */}
         <div className="card-editorial p-5 space-y-3">
-          <h4 className="font-editorial text-base font-semibold text-cocoa-900">
+          <h3 className="font-editorial text-base font-semibold text-cocoa-900">
             Weekly Schedule
-          </h4>
+          </h3>
           <p className="text-xs text-cocoa-600 leading-relaxed">
             See how your actives are spaced across the 7 days of the week.
           </p>

@@ -24,12 +24,12 @@ export const AppLayout: React.FC = () => {
       <Navbar />
 
       {isGuest && !user && (
-        <div className="relative z-10 bg-lavender-100/80 text-cocoa-800 text-xs sm:text-sm text-center px-4 py-2 border-b border-lavender-200">
+        <aside aria-label="Demo notice" className="relative z-10 bg-lavender-100/80 text-cocoa-800 text-xs sm:text-sm text-center px-4 py-2 border-b border-lavender-200">
           You&apos;re viewing a demo with sample data.{' '}
           <Link to="/settings" className="font-semibold underline underline-offset-2">
             Sign in to keep your own routine
           </Link>
-        </div>
+        </aside>
       )}
 
       {/* Main Content Area */}

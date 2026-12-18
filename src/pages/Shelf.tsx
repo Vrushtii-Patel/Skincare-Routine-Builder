@@ -253,9 +253,9 @@ export const Shelf: React.FC = () => {
             <BottleIllustration shape="dropper" color="#C496A1" size="lg" />
           </div>
           <div>
-            <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
+            <h2 className="font-editorial text-xl font-semibold text-cocoa-900">
               Your shelf is empty
-            </h3>
+            </h2>
             <p className="text-xs text-cocoa-600 mt-1 leading-relaxed">
               Add the skincare products you currently use to begin building your personalised routine and weekly calendar.
             </p>
@@ -346,9 +346,9 @@ export const Shelf: React.FC = () => {
 
                   {/* Name and Details */}
                   <div>
-                    <h3 className="font-editorial text-lg font-semibold text-cocoa-900 leading-snug line-clamp-2">
+                    <h2 className="font-editorial text-lg font-semibold text-cocoa-900 leading-snug line-clamp-2">
                       {prod.name}
-                    </h3>
+                    </h2>
 
                     <div className="flex items-center gap-2 text-[11px] text-cocoa-600 mt-1">
                       <span>Opened: {prod.openedOn || 'Not logged'}</span>
@@ -525,9 +525,9 @@ export const Shelf: React.FC = () => {
                       <span className="text-[10px] uppercase tracking-wider font-semibold text-rose-700 block">
                         {catalogProduct.brand}
                       </span>
-                      <h3 className="font-editorial text-lg font-semibold text-cocoa-900 leading-snug mt-0.5">
+                      <h2 className="font-editorial text-lg font-semibold text-cocoa-900 leading-snug mt-0.5">
                         {catalogProduct.name}
-                      </h3>
+                      </h2>
                       <p className="text-xs text-cocoa-600 mt-1.5 leading-relaxed">
                         {catalogProduct.summary}
                       </p>

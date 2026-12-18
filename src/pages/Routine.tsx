@@ -120,9 +120,9 @@ export const Routine: React.FC = () => {
             {activeTab === 'AM' ? <Sun className="w-4 h-4 text-rose-500" /> : <Moon className="w-4 h-4 text-lavender-700" />}
           </div>
           <div>
-            <h3 className="font-semibold text-sm text-cocoa-900">
+            <h2 className="font-semibold text-sm text-cocoa-900">
               {activeTab === 'AM' ? 'Morning Routine Steps' : 'Evening Routine Steps'}
-            </h3>
+            </h2>
             <span className="text-xs text-cocoa-600">
               {currentSlots.length} sequenced application step(s)
             </span>
@@ -184,9 +184,9 @@ export const Routine: React.FC = () => {
                       )}
                     </div>
 
-                    <h4 className="font-editorial text-lg font-semibold text-cocoa-900">
+                    <h3 className="font-editorial text-lg font-semibold text-cocoa-900">
                       {product ? product.name : `Missing ${item.slot}`}
-                    </h4>
+                    </h3>
 
                     <p className="text-xs text-cocoa-600 leading-relaxed font-light">
                       {item.guidance}
@@ -297,9 +297,9 @@ export const Routine: React.FC = () => {
               <span className="text-[11px] uppercase tracking-widest text-rose-700 font-semibold">
                 Tailored To Your Profile
               </span>
-              <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
+              <h2 className="font-editorial text-xl font-semibold text-cocoa-900">
                 Suggested Additions for Your Routine
-              </h3>
+              </h2>
             </div>
             <Link
               to="/shelf#suggested-products"
@@ -332,9 +332,9 @@ export const Routine: React.FC = () => {
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-rose-700 block">
                     {catalogProduct.brand}
                   </span>
-                  <h4 className="font-semibold text-xs sm:text-sm text-cocoa-900 leading-snug mt-0.5">
+                  <h3 className="font-semibold text-xs sm:text-sm text-cocoa-900 leading-snug mt-0.5">
                     {catalogProduct.name}
-                  </h4>
+                  </h3>
                   <p className="text-[11px] text-cocoa-600 mt-1 line-clamp-2 leading-relaxed">
                     {catalogProduct.summary}
                   </p>

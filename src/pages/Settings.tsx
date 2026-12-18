@@ -171,7 +171,7 @@ export const Settings: React.FC = () => {
 
       {/* Account */}
       <div className="card-editorial p-6 space-y-3">
-        <h3 className="font-editorial text-xl font-semibold text-cocoa-900">Account</h3>
+        <h2 className="font-editorial text-xl font-semibold text-cocoa-900">Account</h2>
         {user ? (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
@@ -278,9 +278,9 @@ export const Settings: React.FC = () => {
       <div className="card-editorial p-6 sm:p-7 space-y-5">
         <div className="flex items-center justify-between pb-3 border-b border-cream-100">
           <div>
-            <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
+            <h2 className="font-editorial text-xl font-semibold text-cocoa-900">
               Skin Profile Settings
-            </h3>
+            </h2>
             <p className="text-xs text-cocoa-600">
               Update your base skin type and sensitivity preference.
             </p>
@@ -418,9 +418,9 @@ export const Settings: React.FC = () => {
       {/* Data Backup & Migration */}
       <div className="card-editorial p-6 sm:p-7 space-y-5">
         <div>
-          <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
+          <h2 className="font-editorial text-xl font-semibold text-cocoa-900">
             Data Portability & Storage
-          </h3>
+          </h2>
           <p className="text-xs text-cocoa-600">
             {user
               ? 'Your data is stored in this browser and synced to your account in Google Firebase (Cloud Firestore). Offline changes remain on this device until a connection is available. Export a backup or transfer data with JSON.'
@@ -481,10 +481,10 @@ export const Settings: React.FC = () => {
       <div id="privacy" className="card-editorial p-6 sm:p-7 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-editorial text-xl font-semibold text-cocoa-900 flex items-center gap-2">
+            <h2 className="font-editorial text-xl font-semibold text-cocoa-900 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-sage-700" aria-hidden="true" />
               <span>Privacy &amp; Your Data</span>
-            </h3>
+            </h2>
             <p className="text-xs text-cocoa-600 mt-1">
               What this app saves, where it lives and how long it stays.
             </p>
@@ -499,7 +499,7 @@ export const Settings: React.FC = () => {
             Read the details
           </summary>
           <div className="mt-3">
-            <PrivacyDetails />
+            <PrivacyDetails headingLevel={3} />
           </div>
         </details>
 
@@ -522,9 +522,9 @@ export const Settings: React.FC = () => {
       {/* Danger Zone */}
       <div className="card-editorial p-6 sm:p-7 space-y-4 border-rose-200/80 bg-rose-50/20">
         <div>
-          <h3 className="font-editorial text-xl font-semibold text-rose-900">
+          <h2 className="font-editorial text-xl font-semibold text-rose-900">
             Reset All Application Data
-          </h3>
+          </h2>
           <p className="text-xs text-cocoa-600 mt-1">
             {user
               ? 'Clears all products, routines, check-in history and answers on this device and in your account. Your account stays so you can start again. To remove the account itself, use the delete option below.'
@@ -544,7 +544,7 @@ export const Settings: React.FC = () => {
         {user && (
           <div className="pt-4 border-t border-rose-200/70 space-y-3">
             <div>
-              <h4 className="text-sm font-semibold text-rose-900">Delete my account and cloud data</h4>
+              <h3 className="text-sm font-semibold text-rose-900">Delete my account and cloud data</h3>
               <p className="text-xs text-cocoa-600 mt-1">
                 Permanently deletes your profile, shelf, check-ins and sync records from the cloud, removes your sign-in
                 from this app, and clears this device. This cannot be undone, so export a backup first if you want one.
@@ -568,10 +568,10 @@ export const Settings: React.FC = () => {
       {/* Authoritative Sources & About */}
       <div className="card-editorial p-6 sm:p-7 space-y-4">
         <div>
-          <h3 className="font-editorial text-xl font-semibold text-cocoa-900 flex items-center gap-2">
+          <h2 className="font-editorial text-xl font-semibold text-cocoa-900 flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-sage-700" />
             <span>Clinical References & Evidence Sources</span>
-          </h3>
+          </h2>
           <p className="text-xs text-cocoa-600 mt-1">
             This educational tool adheres to published guidance from professional dermatological bodies:
           </p>

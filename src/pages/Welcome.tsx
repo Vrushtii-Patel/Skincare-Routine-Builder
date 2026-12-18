@@ -638,8 +638,7 @@ export const Welcome: React.FC = () => {
       <canvas
         id="bee"
         ref={canvasRef}
-        role="img"
-        aria-label="Rotating 3D render of a pink serum dropper bottle"
+        aria-hidden="true"
         style={{ opacity: 1 }}
       />
 
@@ -1138,7 +1137,7 @@ export const Welcome: React.FC = () => {
             <div className="foot__grid">
               {/* Column 1: Skincare Ritual */}
               <div className="foot__col foot__col--brand">
-                <h4 className="foot__col-title">About</h4>
+                <h3 className="foot__col-title">About</h3>
                 <div className="brand">
                   <strong className="brand__name">Skincare Ritual</strong>
                   <p className="brand__desc">
@@ -1149,7 +1148,7 @@ export const Welcome: React.FC = () => {
 
               {/* Column 2: Explore */}
               <div className="foot__col">
-                <h4 className="foot__col-title">Explore</h4>
+                <h3 className="foot__col-title">Explore</h3>
                 <ul className="foot__links">
                   <li><a href="#how-it-works">How It Works</a></li>
                   <li><a href="#science">The Science</a></li>
@@ -1159,7 +1158,7 @@ export const Welcome: React.FC = () => {
 
               {/* Column 3: Resources */}
               <div className="foot__col">
-                <h4 className="foot__col-title">Resources</h4>
+                <h3 className="foot__col-title">Resources</h3>
                 <ul className="foot__links">
                   <li><a href="#clinical-guidelines">Clinical Guidelines</a></li>
                   <li><a href="#ingredient-safety">Ingredient Safety</a></li>
@@ -1180,7 +1179,7 @@ export const Welcome: React.FC = () => {
 
               {/* Column 4: Connect */}
               <div className="foot__col">
-                <h4 className="foot__col-title">Connect</h4>
+                <h3 className="foot__col-title">Connect</h3>
                 <ul className="foot__links">
                   <li><a href="mailto:support@skincareritual.app">Contact Support</a></li>
                   <li><a href="#top">Back to Top</a></li>
