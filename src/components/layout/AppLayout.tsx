@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { useStore } from '../../store/useStore';
@@ -10,6 +10,16 @@ export const AppLayout: React.FC = () => {
   const isGuest = useStore((state) => state.isGuest);
   const user = useStore((state) => state.user);
   const location = useLocation();
+  // When a page changes, the element that had focus is usually gone and focus falls back to the
+  // body. Move it to the main content so keyboard and screen reader users start at the new page.
+  // Only when focus has fallen back to the body, so a control that kept focus is left alone.
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const active = document.activeElement;
+    if (!active || active === document.body) {
+      mainRef.current?.focus({ preventScroll: true });
+    }
+  }, [location.pathname]);
 
   return (
     <div className="min-h-screen flex flex-col relative overflow-x-hidden pb-20 md:pb-8">
@@ -33,7 +43,11 @@ export const AppLayout: React.FC = () => {
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 relative z-10">
+      <main
+        ref={mainRef}
+        tabIndex={-1}
+        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 relative z-10 focus:outline-none"
+      >
         <CareNotice />
         {/* Keyed by route so navigating away from a crashed page recovers; the navbar stays usable */}
         <ErrorBoundary key={location.pathname} compact>
