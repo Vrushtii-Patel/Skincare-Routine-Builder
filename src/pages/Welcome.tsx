@@ -1183,7 +1183,6 @@ export const Welcome: React.FC = () => {
               <div className="foot__col">
                 <h3 className="foot__col-title">Connect</h3>
                 <ul className="foot__links">
-                  <li><a href="mailto:support@skincareritual.app">Contact Support</a></li>
                   <li><a href="#top">Back to Top</a></li>
                   <li>
                     <a
