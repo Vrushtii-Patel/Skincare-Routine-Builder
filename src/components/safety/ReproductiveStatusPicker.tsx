@@ -81,12 +81,12 @@ export const ReproductiveStatusPicker: React.FC<Props> = ({ value, onChange, idP
                                 <span className="font-semibold text-xs sm:text-sm text-cocoa-900">{STATUS_LABELS[opt.id]}</span>
                                 {selected && <Check className="w-4 h-4 text-lavender-700 stroke-[3] shrink-0" />}
                             </div>
-                            <p className="text-[11px] text-cocoa-500 mt-1 leading-relaxed">{opt.hint}</p>
+                            <p className="text-[11px] text-cocoa-600 mt-1 leading-relaxed">{opt.hint}</p>
                         </button>
                     );
                 })}
             </div>
-            <p className="text-[11px] text-cocoa-400">Select all that apply. "None of these" and "Prefer not to say" stand alone.</p>
+            <p className="text-[11px] text-cocoa-600">Select all that apply. "None of these" and "Prefer not to say" stand alone.</p>
 
             {/* What happens next: always visible so the person knows the effect of their answer */}
             <div

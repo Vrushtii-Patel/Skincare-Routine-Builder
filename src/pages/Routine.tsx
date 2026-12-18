@@ -76,7 +76,7 @@ export const Routine: React.FC = () => {
       {/* Page Title & Tab Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-cream-200">
         <div>
-          <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold flex items-center gap-1.5">
+          <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Daily Application Order</span>
           </span>
@@ -90,11 +90,10 @@ export const Routine: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('AM')}
-            className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold transition-all ${
-              activeTab === 'AM'
+            className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold transition-all ${activeTab === 'AM'
                 ? 'bg-rose-500 text-white shadow-sm'
                 : 'text-cocoa-600 hover:text-cocoa-900'
-            }`}
+              }`}
           >
             <Sun className="w-4 h-4" />
             <span>Morning (AM)</span>
@@ -103,11 +102,10 @@ export const Routine: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('PM')}
-            className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold transition-all ${
-              activeTab === 'PM'
+            className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold transition-all ${activeTab === 'PM'
                 ? 'bg-lavender-700 text-white shadow-sm'
                 : 'text-cocoa-600 hover:text-cocoa-900'
-            }`}
+              }`}
           >
             <Moon className="w-4 h-4" />
             <span>Evening (PM)</span>
@@ -119,13 +117,13 @@ export const Routine: React.FC = () => {
       <div className="flex items-center justify-between p-4 rounded-3xl bg-cream-50 border border-cream-200">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-cocoa-700 shadow-2xs">
-            {activeTab === 'AM' ? <Sun className="w-4 h-4 text-rose-500" /> : <Moon className="w-4 h-4 text-lavender-600" />}
+            {activeTab === 'AM' ? <Sun className="w-4 h-4 text-rose-500" /> : <Moon className="w-4 h-4 text-lavender-700" />}
           </div>
           <div>
             <h3 className="font-semibold text-sm text-cocoa-900">
               {activeTab === 'AM' ? 'Morning Routine Steps' : 'Evening Routine Steps'}
             </h3>
-            <span className="text-xs text-cocoa-500">
+            <span className="text-xs text-cocoa-600">
               {currentSlots.length} sequenced application step(s)
             </span>
           </div>
@@ -134,9 +132,8 @@ export const Routine: React.FC = () => {
         <button
           type="button"
           onClick={handleToggleComplete}
-          className={`btn-primary text-xs px-4 py-2 ${
-            isCompleted ? 'bg-sage-600 hover:bg-sage-700' : ''
-          }`}
+          className={`btn-primary text-xs px-4 py-2 ${isCompleted ? 'bg-sage-600 hover:bg-sage-700' : ''
+            }`}
         >
           {isCompleted ? (
             <>
@@ -164,11 +161,10 @@ export const Routine: React.FC = () => {
           return (
             <div
               key={idx}
-              className={`p-5 rounded-3xl border transition-all ${
-                isGap
+              className={`p-5 rounded-3xl border transition-all ${isGap
                   ? 'bg-cream-50/60 border-dashed border-cream-300'
                   : 'bg-card border-cream-200 shadow-soft hover:border-cream-300 hover:bg-cream-50'
-              }`}
+                }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
@@ -192,7 +188,7 @@ export const Routine: React.FC = () => {
                       {product ? product.name : `Missing ${item.slot}`}
                     </h4>
 
-                    <p className="text-xs text-cocoa-500 leading-relaxed font-light">
+                    <p className="text-xs text-cocoa-600 leading-relaxed font-light">
                       {item.guidance}
                     </p>
 
@@ -237,7 +233,7 @@ export const Routine: React.FC = () => {
               {/* Contextual Actual Product Suggestions for Missing Slot */}
               {isGap && (
                 <div className="mt-4 pt-3.5 border-t border-cream-200/80 space-y-2.5">
-                  <span className="text-[11px] uppercase tracking-wider font-semibold text-rose-600 block">
+                  <span className="text-[11px] uppercase tracking-wider font-semibold text-rose-700 block">
                     Suggested {item.slot} options for your skin
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -255,7 +251,7 @@ export const Routine: React.FC = () => {
                             size="sm"
                           />
                           <div className="min-w-0 flex-1">
-                            <span className="text-[10px] font-semibold uppercase tracking-wider text-cocoa-400 block">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-cocoa-600 block">
                               {catalogProduct.brand} • {catalogProduct.retailer}
                             </span>
                             <a
@@ -265,7 +261,7 @@ export const Routine: React.FC = () => {
                               className="font-semibold text-xs text-cocoa-900 hover:text-lavender-800 truncate inline-flex items-center gap-1 max-w-full"
                             >
                               <span className="truncate">{catalogProduct.name}</span>
-                              <ExternalLink className="w-2.5 h-2.5 shrink-0 text-cocoa-400" />
+                              <ExternalLink className="w-2.5 h-2.5 shrink-0 text-cocoa-600" />
                             </a>
                             {matchReasons[0] && (
                               <span className="inline-flex items-center gap-1 text-[10px] text-lavender-700 mt-0.5 block">
@@ -298,7 +294,7 @@ export const Routine: React.FC = () => {
         <div className="card-editorial p-5 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-cream-100">
             <div>
-              <span className="text-[11px] uppercase tracking-widest text-rose-600 font-semibold">
+              <span className="text-[11px] uppercase tracking-widest text-rose-700 font-semibold">
                 Tailored To Your Profile
               </span>
               <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
@@ -333,13 +329,13 @@ export const Routine: React.FC = () => {
                       {catalogProduct.type}
                     </span>
                   </div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-rose-600 block">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-rose-700 block">
                     {catalogProduct.brand}
                   </span>
                   <h4 className="font-semibold text-xs sm:text-sm text-cocoa-900 leading-snug mt-0.5">
                     {catalogProduct.name}
                   </h4>
-                  <p className="text-[11px] text-cocoa-500 mt-1 line-clamp-2 leading-relaxed">
+                  <p className="text-[11px] text-cocoa-600 mt-1 line-clamp-2 leading-relaxed">
                     {catalogProduct.summary}
                   </p>
                   {matchReasons[0] && (
@@ -363,7 +359,7 @@ export const Routine: React.FC = () => {
                     href={catalogProduct.productUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-1 text-[10px] font-medium text-cocoa-500 hover:text-lavender-800"
+                    className="w-full inline-flex items-center justify-center gap-1 text-[10px] font-medium text-cocoa-600 hover:text-lavender-800"
                   >
                     <span>Verified on {catalogProduct.retailer}</span>
                     <ExternalLink className="w-2.5 h-2.5" />

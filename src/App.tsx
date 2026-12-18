@@ -96,7 +96,7 @@ const SessionSplash: React.FC = () => (
   <div
     role="status"
     aria-live="polite"
-    className="min-h-screen flex items-center justify-center text-sm text-cocoa-500"
+    className="min-h-screen flex items-center justify-center text-sm text-cocoa-600"
   >
     Restoring your session…
   </div>

@@ -98,11 +98,11 @@ export const Today: React.FC = () => {
       {/* Header & Personal Profile Overview */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-cream-200">
         <div>
-          <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold flex items-center gap-1.5">
+          <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Today's Skincare Journal</span>
             <span className="text-cocoa-300">•</span>
-            <span className="text-cocoa-500 font-medium">
+            <span className="text-cocoa-600 font-medium">
               {format(parseISO(todayDate), 'EEEE, MMMM d')}
             </span>
           </span>
@@ -137,7 +137,7 @@ export const Today: React.FC = () => {
       {/* Plan Status Notice (if warnings or decisions exist) */}
       {plan.status === 'needs-decision' && (
         <div className="p-4 rounded-3xl bg-rose-50 border border-rose-300 flex items-start gap-3 text-xs text-rose-900">
-          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
           <div className="flex-1">
             <span className="font-semibold block mb-0.5">Plan requires your decision</span>
             <div className="space-y-2 mt-1">
@@ -183,7 +183,7 @@ export const Today: React.FC = () => {
                   <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
                     Morning Routine
                   </h3>
-                  <span className="text-[11px] text-cocoa-400">Protect & Hydrate</span>
+                  <span className="text-[11px] text-cocoa-600">Protect & Hydrate</span>
                 </div>
               </div>
 
@@ -221,7 +221,7 @@ export const Today: React.FC = () => {
                     className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/70 border border-cream-100 hover:bg-white transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-5 h-5 rounded-full bg-cream-100 text-[11px] font-bold text-cocoa-500 flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-cream-100 text-[11px] font-bold text-cocoa-600 flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <div className="min-w-0">
@@ -233,7 +233,7 @@ export const Today: React.FC = () => {
                             {item.slot}
                           </span>
                         </div>
-                        <p className="text-[11px] text-cocoa-500 font-light mt-0.5 line-clamp-1">
+                        <p className="text-[11px] text-cocoa-600 font-light mt-0.5 line-clamp-1">
                           {item.isGap && topPick
                             ? `Suggested: ${topPick.catalogProduct.name}`
                             : item.guidance}
@@ -287,7 +287,7 @@ export const Today: React.FC = () => {
 
           <Link
             to="/routine"
-            className="inline-flex items-center gap-1.5 text-xs text-rose-600 hover:text-rose-800 font-medium pt-2"
+            className="inline-flex items-center gap-1.5 text-xs text-rose-700 hover:text-rose-800 font-medium pt-2"
           >
             <span>View full AM routine steps & guidance</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -306,7 +306,7 @@ export const Today: React.FC = () => {
                   <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
                     Evening Routine
                   </h3>
-                  <span className="text-[11px] text-cocoa-400">Repair & Reset</span>
+                  <span className="text-[11px] text-cocoa-600">Repair & Reset</span>
                 </div>
               </div>
 
@@ -344,7 +344,7 @@ export const Today: React.FC = () => {
                     className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/70 border border-cream-100 hover:bg-white transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-5 h-5 rounded-full bg-cream-100 text-[11px] font-bold text-cocoa-500 flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-cream-100 text-[11px] font-bold text-cocoa-600 flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <div className="min-w-0">
@@ -356,7 +356,7 @@ export const Today: React.FC = () => {
                             {item.slot}
                           </span>
                         </div>
-                        <p className="text-[11px] text-cocoa-500 font-light mt-0.5 line-clamp-1">
+                        <p className="text-[11px] text-cocoa-600 font-light mt-0.5 line-clamp-1">
                           {item.isGap && topPick
                             ? `Suggested: ${topPick.catalogProduct.name}`
                             : item.guidance}
@@ -424,7 +424,7 @@ export const Today: React.FC = () => {
           <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
             How does your skin feel today?
           </h3>
-          <p className="text-xs text-cocoa-500">
+          <p className="text-xs text-cocoa-600">
             Tracking your skin feel over time helps identify subtle irritation early.
           </p>
         </div>
@@ -463,7 +463,7 @@ export const Today: React.FC = () => {
             onChange={(e) => setReactionNotes(e.target.value)}
             onBlur={handleNotesBlur}
             placeholder="Optional daily skin notes (e.g. slight flaking around nose, loved the moisturizer feeling)..."
-            className="w-full p-3 rounded-2xl border border-cream-200 bg-white/70 text-xs text-cocoa-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 placeholder:text-cocoa-400 resize-none"
+            className="w-full p-3 rounded-2xl border border-cream-200 bg-white/70 text-xs text-cocoa-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 placeholder:text-cocoa-600 resize-none"
           />
         </div>
       </div>
@@ -519,14 +519,14 @@ export const Today: React.FC = () => {
           <h4 className="font-editorial text-base font-semibold text-cocoa-900">
             Ingredient Safety
           </h4>
-          <p className="text-xs text-cocoa-500 leading-relaxed">
+          <p className="text-xs text-cocoa-600 leading-relaxed">
             Verify compatibility between all products currently resting on your shelf.
           </p>
           <Link
             to="/compatibility"
             className="btn-outline w-full text-xs text-center justify-center"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-sage-600" />
+            <ShieldCheck className="w-3.5 h-3.5 text-sage-700" />
             <span>Open Compatibility Checker</span>
           </Link>
         </div>
@@ -536,7 +536,7 @@ export const Today: React.FC = () => {
           <h4 className="font-editorial text-base font-semibold text-cocoa-900">
             Weekly Schedule
           </h4>
-          <p className="text-xs text-cocoa-500 leading-relaxed">
+          <p className="text-xs text-cocoa-600 leading-relaxed">
             See how your actives are spaced across the 7 days of the week.
           </p>
           <Link

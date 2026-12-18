@@ -28,7 +28,7 @@ export const Navbar: React.FC = () => {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Logo & Brand */}
           <NavLink to="/today" className="flex items-center gap-3 group focus:outline-none">
-            <div className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 shadow-2xs group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center text-rose-700 shadow-2xs group-hover:scale-105 transition-transform">
               <svg viewBox="0 0 40 40" fill="currentColor" className="w-4.5 h-4.5">
                 <path d="M20 0c1.2 11.5 8.5 18.8 20 20-11.5 1.2-18.8 8.5-20 20-1.2-11.5-8.5-18.8-20-20C11.5 18.8 18.8 11.5 20 0z" />
               </svg>
@@ -37,7 +37,7 @@ export const Navbar: React.FC = () => {
               <span className="font-bold text-lg text-cocoa-900 tracking-tight leading-tight">
                 Skincare Ritual
               </span>
-              <span className="text-[10px] uppercase tracking-widest text-cocoa-500 font-semibold">
+              <span className="text-[10px] uppercase tracking-widest text-cocoa-600 font-semibold">
                 Routine Builder & Planner
               </span>
             </div>
@@ -52,7 +52,7 @@ export const Navbar: React.FC = () => {
                 className={({ isActive }) =>
                   `px-5 py-1.5 rounded-full text-[13.5px] whitespace-nowrap transition-all duration-200 ${focusRing} ${isActive
                     ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] text-white shadow-xs font-semibold'
-                    : 'text-cocoa-500 hover:text-cocoa-900 hover:bg-white/60 font-medium'
+                    : 'text-cocoa-600 hover:text-cocoa-900 hover:bg-white/60 font-medium'
                   }`
                 }
               >
@@ -89,7 +89,7 @@ export const Navbar: React.FC = () => {
             className={({ isActive }) =>
               `flex-1 min-w-0 px-1 py-1.5 rounded-2xl text-[11px] text-center whitespace-nowrap transition-all ${focusRing} ${isActive
                 ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] text-white font-semibold shadow-2xs'
-                : 'text-cocoa-500 hover:text-cocoa-900 font-medium'
+                : 'text-cocoa-600 hover:text-cocoa-900 font-medium'
               }`
             }
           >

@@ -94,7 +94,7 @@ export const Week: React.FC = () => {
         ))}
       </div>
     ) : (
-      <p className="text-[11px] text-cocoa-400 italic">No basic products in your shelf.</p>
+      <p className="text-[11px] text-cocoa-600 italic">No basic products in your shelf.</p>
     );
   };
 
@@ -103,7 +103,7 @@ export const Week: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-cream-200">
         <div>
-          <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold flex items-center gap-1.5">
+          <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold flex items-center gap-1.5">
             <CalendarIcon className="w-3.5 h-3.5" />
             <span>Deterministic 7-Day Schedule</span>
           </span>
@@ -116,16 +116,16 @@ export const Week: React.FC = () => {
         <div className="flex items-center gap-2 self-start sm:self-center">
           <span
             className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold ${plan.status === 'ok'
-                ? 'bg-sage-100 text-sage-900 border border-sage-300'
-                : plan.status === 'ok-with-warnings'
-                  ? 'bg-cream-200 text-cocoa-900 border border-cream-400'
-                  : 'bg-rose-100 text-rose-900 border border-rose-300'
+              ? 'bg-sage-100 text-sage-900 border border-sage-300'
+              : plan.status === 'ok-with-warnings'
+                ? 'bg-cream-200 text-cocoa-900 border border-cream-400'
+                : 'bg-rose-100 text-rose-900 border border-rose-300'
               }`}
           >
             {plan.status === 'ok' ? (
-              <CheckCircle className="w-3.5 h-3.5 text-sage-600" />
+              <CheckCircle className="w-3.5 h-3.5 text-sage-700" />
             ) : (
-              <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
+              <AlertCircle className="w-3.5 h-3.5 text-rose-700" />
             )}
             <span className="capitalize">{plan.status.replace(/-/g, ' ')}</span>
           </span>
@@ -170,7 +170,7 @@ export const Week: React.FC = () => {
       {plan.decisions.length > 0 && (
         <div className="p-4 rounded-3xl bg-rose-50 border border-rose-300 space-y-2">
           <span className="text-xs font-bold text-rose-900 uppercase tracking-wider flex items-center gap-1.5">
-            <ShieldAlert className="w-4 h-4 text-rose-600" />
+            <ShieldAlert className="w-4 h-4 text-rose-700" />
             <span>Action Required:</span>
           </span>
           {plan.decisions.map((d, idx) => (
@@ -217,7 +217,7 @@ export const Week: React.FC = () => {
                     onClick={() => toggleDayRoutine(d)}
                     aria-expanded={expandedDay === d}
                     aria-label={`${expandedDay === d ? 'Hide' : 'Show'} ${DAY_LABELS[d].full}'s full routine`}
-                    className="inline-flex items-center gap-1 text-[10px] font-medium text-cocoa-500 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-400 rounded"
+                    className="inline-flex items-center gap-1 text-[10px] font-medium text-cocoa-600 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-400 rounded"
                   >
                     {expandedDay === d ? (
                       <>
@@ -251,7 +251,7 @@ export const Week: React.FC = () => {
                     </div>
 
                     {actives.length === 0 ? (
-                      <span className="text-[11px] text-cocoa-400 italic block py-2">
+                      <span className="text-[11px] text-cocoa-600 italic block py-2">
                         Gentle basic routine
                       </span>
                     ) : (
@@ -278,11 +278,11 @@ export const Week: React.FC = () => {
                   </div>
                   {isExpanded ? (
                     <div className="pt-2 space-y-1">
-                      <span className="text-[10px] font-semibold text-cocoa-500 block">Basic steps</span>
+                      <span className="text-[10px] font-semibold text-cocoa-600 block">Basic steps</span>
                       {renderBasicSteps(every, 'AM')}
                     </div>
                   ) : (
-                    <span className="text-[10px] text-cocoa-400 block pt-1">
+                    <span className="text-[10px] text-cocoa-600 block pt-1">
                       +{every.length} basic step(s)
                     </span>
                   )}
@@ -308,7 +308,7 @@ export const Week: React.FC = () => {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-lavender-700 mb-1">
                       <div className="flex items-center gap-1">
-                        <Moon className="w-3 h-3 text-lavender-600" />
+                        <Moon className="w-3 h-3 text-lavender-700" />
                         <span>Evening (PM)</span>
                       </div>
                       {isRestNight && (
@@ -321,7 +321,7 @@ export const Week: React.FC = () => {
                         <span className="text-xs font-editorial text-sage-800 block">
                           Skin Recovery
                         </span>
-                        <span className="text-[10px] text-sage-600">
+                        <span className="text-[10px] text-sage-700">
                           Barrier hydration only
                         </span>
                       </div>
@@ -330,30 +330,30 @@ export const Week: React.FC = () => {
                         const prod = productMap.get(pId);
                         if (!prod) return null;
                         return (
-                            <div key={pId} className="space-y-1">
-                              <button
-                                type="button"
-                                onClick={() => setInspectProductId(pId)}
-                                className="w-full text-left p-2 rounded-xl bg-lavender-50/90 border border-lavender-200 hover:bg-lavender-100 transition-all text-[11px] text-cocoa-900 block"
-                              >
-                                <span className="font-semibold block truncate">{prod.name}</span>
-                                <span className="text-[10px] text-lavender-700 capitalize">{prod.type}</span>
-                              </button>
-                              {profile.pregnancyOrNursing && hasRetinoid(pId) && (
-                                <RoutineRetinoidAdvisory productName={prod.name} />
-                              )}
-                            </div>
+                          <div key={pId} className="space-y-1">
+                            <button
+                              type="button"
+                              onClick={() => setInspectProductId(pId)}
+                              className="w-full text-left p-2 rounded-xl bg-lavender-50/90 border border-lavender-200 hover:bg-lavender-100 transition-all text-[11px] text-cocoa-900 block"
+                            >
+                              <span className="font-semibold block truncate">{prod.name}</span>
+                              <span className="text-[10px] text-lavender-700 capitalize">{prod.type}</span>
+                            </button>
+                            {profile.pregnancyOrNursing && hasRetinoid(pId) && (
+                              <RoutineRetinoidAdvisory productName={prod.name} />
+                            )}
+                          </div>
                         );
                       })
                     )}
                   </div>
                   {isExpanded ? (
                     <div className="pt-2 space-y-1">
-                      <span className="text-[10px] font-semibold text-cocoa-500 block">Basic steps</span>
+                      <span className="text-[10px] font-semibold text-cocoa-600 block">Basic steps</span>
                       {renderBasicSteps(every, 'PM')}
                     </div>
                   ) : (
-                    <span className="text-[10px] text-cocoa-400 block pt-1">
+                    <span className="text-[10px] text-cocoa-600 block pt-1">
                       +{every.length} basic step(s)
                     </span>
                   )}
@@ -374,8 +374,8 @@ export const Week: React.FC = () => {
               type="button"
               onClick={() => setSelectedDay(d)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${selectedDay === d
-                  ? 'bg-rose-500 text-white shadow-2xs'
-                  : 'bg-cream-100 text-cocoa-600'
+                ? 'bg-rose-500 text-white shadow-2xs'
+                : 'bg-cream-100 text-cocoa-600'
                 }`}
             >
               {DAY_LABELS[d].short}
@@ -421,7 +421,7 @@ export const Week: React.FC = () => {
               <span>Morning Actives:</span>
             </div>
             {plan.grid.AM[selectedDay].length === 0 ? (
-              <p className="text-xs text-cocoa-400 italic">No scheduled active. Standard cleansing & SPF.</p>
+              <p className="text-xs text-cocoa-600 italic">No scheduled active. Standard cleansing & SPF.</p>
             ) : (
               plan.grid.AM[selectedDay].map((pId) => {
                 const prod = productMap.get(pId);
@@ -429,7 +429,7 @@ export const Week: React.FC = () => {
                   <div key={pId} className="space-y-1.5">
                     <div className="p-2.5 rounded-xl bg-white border border-rose-200 text-xs">
                       <span className="font-semibold block text-cocoa-900">{prod?.name}</span>
-                      <span className="text-[10px] text-cocoa-500 capitalize">{prod?.type}</span>
+                      <span className="text-[10px] text-cocoa-600 capitalize">{prod?.type}</span>
                     </div>
                     {profile.pregnancyOrNursing && hasRetinoid(pId) && prod && (
                       <RoutineRetinoidAdvisory productName={prod.name} />
@@ -463,7 +463,7 @@ export const Week: React.FC = () => {
                   <div key={pId} className="space-y-1.5">
                     <div className="p-2.5 rounded-xl bg-white border border-lavender-200 text-xs">
                       <span className="font-semibold block text-cocoa-900">{prod?.name}</span>
-                      <span className="text-[10px] text-cocoa-500 capitalize">{prod?.type}</span>
+                      <span className="text-[10px] text-cocoa-600 capitalize">{prod?.type}</span>
                     </div>
                     {profile.pregnancyOrNursing && hasRetinoid(pId) && prod && (
                       <RoutineRetinoidAdvisory productName={prod.name} />
@@ -488,13 +488,13 @@ export const Week: React.FC = () => {
           <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
             Scheduling Explanations
           </h3>
-          <p className="text-xs text-cocoa-500">
+          <p className="text-xs text-cocoa-600">
             Why items were placed, separated by time of day, or alternated:
           </p>
         </div>
 
         {plan.explanations.length === 0 ? (
-          <p className="text-xs text-cocoa-400 italic">
+          <p className="text-xs text-cocoa-600 italic">
             Standard schedule without complex active separations.
           </p>
         ) : (
@@ -531,7 +531,7 @@ export const Week: React.FC = () => {
               />
               <div>
                 <span className="badge-sage capitalize text-xs">{inspectedProduct.type}</span>
-                <p className="text-xs text-cocoa-500 mt-1">
+                <p className="text-xs text-cocoa-600 mt-1">
                   Form: {inspectedProduct.productForm} • PAO: {inspectedProduct.monthsValid}M
                 </p>
               </div>

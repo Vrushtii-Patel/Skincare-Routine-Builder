@@ -24,7 +24,7 @@ const chip = (on: boolean) =>
 const Group: React.FC<{ title: string; hint?: string; children: React.ReactNode }> = ({ title, hint, children }) => (
     <fieldset className="space-y-2">
         <legend className="text-sm font-semibold text-cocoa-900">{title}</legend>
-        {hint && <p className="text-xs text-cocoa-500 leading-relaxed">{hint}</p>}
+        {hint && <p className="text-xs text-cocoa-600 leading-relaxed">{hint}</p>}
         <div className="flex flex-wrap gap-2">{children}</div>
     </fieldset>
 );

@@ -7,7 +7,7 @@ import { getActiveStatuses } from '../../lib/reproductivePolicy';
  * Universal App Disclaimer Footer
  */
 export const AppDisclaimerFooter: React.FC = () => (
-  <footer className="mt-16 py-8 border-t border-cream-200 text-center text-xs text-cocoa-400 max-w-4xl mx-auto px-4">
+  <footer className="mt-16 py-8 border-t border-cream-200 text-center text-xs text-cocoa-600 max-w-4xl mx-auto px-4">
     <div className="flex items-center justify-center gap-2 mb-2 font-medium text-cocoa-600">
       <Sparkles className="w-3.5 h-3.5 text-rose-500" />
       <span>Skincare Routine Builder</span>
@@ -42,7 +42,7 @@ export const PregnancyProfilePlanAdvisory: React.FC = () => {
       aria-labelledby="pregnancy-plan-advisory-title"
       className="flex items-start gap-3 p-4 sm:p-5 rounded-3xl bg-rose-50 border-2 border-rose-300 text-sm text-rose-950 leading-relaxed"
     >
-      <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+      <ShieldAlert className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
       <div className="space-y-2">
         <h2 id="pregnancy-plan-advisory-title" className="font-semibold">
           Pregnancy and breastfeeding precautions
@@ -80,7 +80,7 @@ export const RoutineRetinoidAdvisory: React.FC<{ productName: string }> = ({ pro
     role="note"
     className="flex items-start gap-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900 leading-relaxed"
   >
-    <ShieldAlert className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
+    <ShieldAlert className="w-3.5 h-3.5 text-rose-700 shrink-0 mt-0.5" />
     <p>
       <strong>{productName}</strong> contains a topical retinoid. During pregnancy or when
       planning pregnancy, do not use without medical advice. While breastfeeding, ask your
@@ -95,7 +95,7 @@ export const RoutineRetinoidAdvisory: React.FC<{ productName: string }> = ({ pro
  */
 export const ClinicianPrescriberNotice: React.FC = () => (
   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-50 border border-sage-200 text-xs text-sage-800 font-medium">
-    <HeartPulse className="w-3.5 h-3.5 text-sage-600" />
+    <HeartPulse className="w-3.5 h-3.5 text-sage-700" />
     <span>Following your prescriber's directions. This app won't change them.</span>
   </div>
 );
@@ -127,7 +127,7 @@ export const IrritationGuidanceNotice: React.FC<{ compact?: boolean }> = ({ comp
 
   return (
     <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-rose-50/90 border border-rose-200 text-xs text-rose-900 leading-relaxed my-3">
-      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+      <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
       <div>
         <p className="font-medium mb-0.5">Reaction or Irritation Notice</p>
         <p>
@@ -143,7 +143,7 @@ export const IrritationGuidanceNotice: React.FC<{ compact?: boolean }> = ({ comp
  */
 export const PatchTestGuidanceNotice: React.FC = () => (
   <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-lavender-50/80 border border-lavender-200 text-xs text-lavender-900 leading-relaxed my-2">
-    <Info className="w-4 h-4 text-lavender-600 shrink-0 mt-0.5" />
+    <Info className="w-4 h-4 text-lavender-700 shrink-0 mt-0.5" />
     <div>
       <span className="font-semibold block mb-0.5">Patch test guidance</span>
       <p>
@@ -169,7 +169,7 @@ export const SunscreenGuidanceNotice: React.FC = () => (
  * Sensitive Skin Toggle Disclaimer
  */
 export const SensitiveToggleDisclaimer: React.FC = () => (
-  <span className="text-xs text-cocoa-400 block mt-1.5">
+  <span className="text-xs text-cocoa-600 block mt-1.5">
     This only lowers suggested frequencies. It isn't a diagnosis.
   </span>
 );
@@ -178,7 +178,7 @@ export const SensitiveToggleDisclaimer: React.FC = () => (
  * Excluded Ingredients Disclaimer
  */
 export const ExcludedIngredientsDisclaimer: React.FC = () => (
-  <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
+  <p className="text-xs sm:text-sm text-cocoa-600 mt-1 leading-relaxed">
     Tell us ingredients you avoid and we'll keep products containing them out of your plan. We can't diagnose allergies.
   </p>
 );
@@ -198,7 +198,7 @@ export const DefaultsDisclosureNotice: React.FC = () => (
  */
 export const CombinationProductNotice: React.FC = () => (
   <div className="flex items-start gap-2 p-2.5 rounded-xl bg-sage-50/70 border border-sage-200 text-xs text-sage-900">
-    <Info className="w-3.5 h-3.5 text-sage-600 shrink-0 mt-0.5" />
+    <Info className="w-3.5 h-3.5 text-sage-700 shrink-0 mt-0.5" />
     <p>
       This product combines several actives in one formula. Combined products can behave differently from the same ingredients used separately, so follow its directions.
     </p>

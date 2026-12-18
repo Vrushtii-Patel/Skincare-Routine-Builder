@@ -10,13 +10,13 @@ export const QuizStep4: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
     return (
         <div className="space-y-4 animate-fade-in">
             <div>
-                <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
+                <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold">
                     Exclusions
                 </span>
                 <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900 mt-1">
                     Which ingredients should we keep out of your routine?
                 </h2>
-                <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-cocoa-600 mt-1 leading-relaxed">
                     For each ingredient, tell us whether you need to avoid it or just prefer not to use it. Skip anything that doesn't apply.
                 </p>
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -29,8 +29,8 @@ export const QuizStep4: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                         A personal preference, or something you simply don't want in your routine. We'll leave it out of suggestions.
                     </div>
                 </div>
-                <div className="mt-2 text-xs text-cocoa-400 flex items-start gap-1.5">
-                    <AlertCircle className="w-3.5 h-3.5 text-cocoa-400 shrink-0 mt-0.5" />
+                <div className="mt-2 text-xs text-cocoa-600 flex items-start gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 text-cocoa-600 shrink-0 mt-0.5" />
                     <span>We can't diagnose allergies. If you've had a serious reaction, check with a clinician.</span>
                 </div>
             </div>
@@ -50,7 +50,7 @@ export const QuizStep4: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                                     <span className="font-semibold text-sm text-cocoa-900">{item.label}</span>
                                     <Tick on={isAvoid || isPrefer} />
                                 </span>
-                                <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">{item.desc}</p>
+                                <p className="text-xs text-cocoa-600 mt-1.5 leading-relaxed">{item.desc}</p>
                             </div>
 
                             <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`${item.label} exclusion type`}>
@@ -117,7 +117,7 @@ export const QuizStep4: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
             <div className="p-4 rounded-2xl border border-cream-200 bg-white/80 space-y-3">
                 <div>
                     <h3 className="font-semibold text-sm text-cocoa-900">Don't see yours? Add another ingredient</h3>
-                    <p className="text-xs text-cocoa-500 mt-1 leading-relaxed">
+                    <p className="text-xs text-cocoa-600 mt-1 leading-relaxed">
                         Type any ingredient and choose which list it belongs in.
                     </p>
                 </div>
@@ -173,7 +173,7 @@ export const QuizStep4: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                 {customMessage && (
                     <p className="text-xs text-amber-800" role="status">{customMessage}</p>
                 )}
-                <p className="text-[11px] text-cocoa-400 leading-relaxed">
+                <p className="text-[11px] text-cocoa-600 leading-relaxed">
                     Ingredients we don't track in detail are matched by product name and notes only, so always check the label before using a product.
                 </p>
             </div>
@@ -190,7 +190,7 @@ export const QuizStep4: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                                 {title} ({ids.length})
                             </span>
                             {ids.length === 0 ? (
-                                <p className="text-xs text-cocoa-400">None</p>
+                                <p className="text-xs text-cocoa-600">None</p>
                             ) : (
                                 <ul className="flex flex-wrap gap-1.5">
                                     {ids.map((id) => {

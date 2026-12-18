@@ -10,7 +10,7 @@ export const QuizStep5: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                 <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900">
                     What is your skin dealing with now?
                 </h2>
-                <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-cocoa-600 mt-1 leading-relaxed">
                     All optional. The first two answers matter most for safety. After setup, add products you
                     already own to your Shelf so we don't suggest duplicates.
                 </p>

@@ -170,7 +170,7 @@ export const Shelf: React.FC = () => {
       {/* Header and Add Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-cream-200">
         <div>
-          <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold flex items-center gap-1.5">
+          <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold flex items-center gap-1.5">
             <Layers className="w-3.5 h-3.5" />
             <span>Product Collection & Shelf Life</span>
           </span>
@@ -197,19 +197,19 @@ export const Shelf: React.FC = () => {
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Search bar */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-cocoa-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-cocoa-600" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search shelf by product name or ingredient..."
-              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-full border border-cream-200 bg-white/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 text-cocoa-900 placeholder:text-cocoa-400"
+              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-full border border-cream-200 bg-white/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 text-cocoa-900 placeholder:text-cocoa-600"
             />
           </div>
 
           {/* Expiry filter status */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-            <span className="text-[11px] font-semibold text-cocoa-500 mr-1 flex items-center gap-1">
+            <span className="text-[11px] font-semibold text-cocoa-600 mr-1 flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" /> Status:
             </span>
             {['all', 'fresh', 'expiring-soon', 'expired'].map((filterKey) => (
@@ -249,14 +249,14 @@ export const Shelf: React.FC = () => {
       {/* Product Shelf Grid or Empty State */}
       {filteredProducts.length === 0 ? (
         <div className="card-editorial p-10 sm:p-14 text-center space-y-4 max-w-md mx-auto">
-          <div className="w-16 h-16 rounded-3xl bg-cream-100 flex items-center justify-center mx-auto text-cocoa-400">
+          <div className="w-16 h-16 rounded-3xl bg-cream-100 flex items-center justify-center mx-auto text-cocoa-600">
             <BottleIllustration shape="dropper" color="#C496A1" size="lg" />
           </div>
           <div>
             <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
               Your shelf is empty
             </h3>
-            <p className="text-xs text-cocoa-500 mt-1 leading-relaxed">
+            <p className="text-xs text-cocoa-600 mt-1 leading-relaxed">
               Add the skincare products you currently use to begin building your personalised routine and weekly calendar.
             </p>
           </div>
@@ -284,7 +284,7 @@ export const Shelf: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsSampleShelfModalOpen(true)}
-                className="btn-ghost text-xs w-full sm:w-auto text-cocoa-500"
+                className="btn-ghost text-xs w-full sm:w-auto text-cocoa-600"
               >
                 <Sparkles className="w-3.5 h-3.5 text-rose-500" />
                 <span>Load Sample Shelf</span>
@@ -350,7 +350,7 @@ export const Shelf: React.FC = () => {
                       {prod.name}
                     </h3>
 
-                    <div className="flex items-center gap-2 text-[11px] text-cocoa-500 mt-1">
+                    <div className="flex items-center gap-2 text-[11px] text-cocoa-600 mt-1">
                       <span>Opened: {prod.openedOn || 'Not logged'}</span>
                       <span>•</span>
                       <span>PAO: {prod.monthsValid}M</span>
@@ -390,7 +390,7 @@ export const Shelf: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setDeletingProductId(prod.id)}
-                      className="p-1.5 rounded-full hover:bg-rose-50 text-cocoa-400 hover:text-rose-600 transition-colors"
+                      className="p-1.5 rounded-full hover:bg-rose-50 text-cocoa-600 hover:text-rose-700 transition-colors"
                       aria-label="Delete product"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -412,7 +412,7 @@ export const Shelf: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toggleArchiveProduct(prod.id)}
-                      className="text-[11px] text-cocoa-500 hover:text-cocoa-800 underline"
+                      className="text-[11px] text-cocoa-600 hover:text-cocoa-800 underline"
                     >
                       {prod.isArchived ? 'Unarchive' : 'Archive'}
                     </button>
@@ -428,14 +428,14 @@ export const Shelf: React.FC = () => {
       <section id="suggested-products" className="pt-6 border-t border-cream-200 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold flex items-center gap-1.5">
+            <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Personalized Real-World Picks</span>
             </span>
             <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900 mt-1">
               Suggested Products for Your Skin
             </h2>
-            <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
+            <p className="text-xs sm:text-sm text-cocoa-600 mt-1 leading-relaxed">
               Curated OTC options matched to your skin profile, sensitivity, and avoided ingredients.
             </p>
           </div>
@@ -486,7 +486,7 @@ export const Shelf: React.FC = () => {
 
         {/* Recommendations Grid */}
         {recommendations.length === 0 ? (
-          <div className="card-editorial p-6 text-center text-xs text-cocoa-500">
+          <div className="card-editorial p-6 text-center text-xs text-cocoa-600">
             No catalog products match all of your current exclusion filters in this category.
           </div>
         ) : (
@@ -514,7 +514,7 @@ export const Shelf: React.FC = () => {
                         <span className="badge-cream text-[10px] capitalize">
                           {catalogProduct.type}
                         </span>
-                        <span className="text-[10px] font-medium text-cocoa-500 px-2 py-0.5 rounded-full bg-cream-100/80 border border-cream-200">
+                        <span className="text-[10px] font-medium text-cocoa-600 px-2 py-0.5 rounded-full bg-cream-100/80 border border-cream-200">
                           {PRICE_LABELS[catalogProduct.priceTier]}
                         </span>
                       </div>
@@ -522,13 +522,13 @@ export const Shelf: React.FC = () => {
 
                     {/* Brand & Name */}
                     <div>
-                      <span className="text-[10px] uppercase tracking-wider font-semibold text-rose-600 block">
+                      <span className="text-[10px] uppercase tracking-wider font-semibold text-rose-700 block">
                         {catalogProduct.brand}
                       </span>
                       <h3 className="font-editorial text-lg font-semibold text-cocoa-900 leading-snug mt-0.5">
                         {catalogProduct.name}
                       </h3>
-                      <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
+                      <p className="text-xs text-cocoa-600 mt-1.5 leading-relaxed">
                         {catalogProduct.summary}
                       </p>
                     </div>
@@ -553,7 +553,7 @@ export const Shelf: React.FC = () => {
                             key={reason}
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-lavender-50 border border-lavender-200/80 text-[10px] font-medium text-lavender-800"
                           >
-                            <Check className="w-2.5 h-2.5 text-lavender-600" />
+                            <Check className="w-2.5 h-2.5 text-lavender-700" />
                             {reason}
                           </span>
                         ))}
@@ -593,7 +593,7 @@ export const Shelf: React.FC = () => {
                       href={catalogProduct.productUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-1 text-[11px] font-medium text-cocoa-500 hover:text-lavender-800 transition-colors pt-0.5"
+                      className="w-full inline-flex items-center justify-center gap-1 text-[11px] font-medium text-cocoa-600 hover:text-lavender-800 transition-colors pt-0.5"
                     >
                       <span>Verified on {catalogProduct.retailer}</span>
                       <ExternalLink className="w-3 h-3" />
@@ -619,7 +619,7 @@ export const Shelf: React.FC = () => {
           </>
         )}
 
-        <p className="text-[11px] text-cocoa-400 text-center pt-1">
+        <p className="text-[11px] text-cocoa-600 text-center pt-1">
           Suggestions are based on your quiz profile and excluded ingredients. Formulations can change—always check product packaging and patch-test new additions.
         </p>
       </section>

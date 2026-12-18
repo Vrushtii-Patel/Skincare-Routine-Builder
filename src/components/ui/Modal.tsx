@@ -60,7 +60,7 @@ export const Modal: React.FC<ModalProps> = ({
           <button
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-1.5 rounded-full text-cocoa-400 hover:text-cocoa-800 hover:bg-cream-100 transition-colors ml-auto focus:outline-none focus:ring-2 focus:ring-rose-400"
+            className="p-1.5 rounded-full text-cocoa-600 hover:text-cocoa-800 hover:bg-cream-100 transition-colors ml-auto focus:outline-none focus:ring-2 focus:ring-rose-400"
           >
             <X className="w-5 h-5" />
           </button>
@@ -70,4 +70,3 @@ export const Modal: React.FC<ModalProps> = ({
     </div>
   );
 };
-

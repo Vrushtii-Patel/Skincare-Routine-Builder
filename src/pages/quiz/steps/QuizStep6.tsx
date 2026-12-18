@@ -9,13 +9,13 @@ export const QuizStep6: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
     return (
         <div className="space-y-6 animate-fade-in">
             <div>
-                <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
+                <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold">
                     Profile Confirmation
                 </span>
                 <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900 mt-1">
                     Review your skin profile
                 </h2>
-                <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-cocoa-600 mt-1 leading-relaxed">
                     Review your profile before we formulate your customized morning and evening routine.
                 </p>
             </div>
@@ -110,7 +110,7 @@ export const QuizStep6: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                         className="p-4 rounded-2xl bg-white/85 border border-cream-200/90 hover:border-cream-300 transition-all flex items-center justify-between gap-3 shadow-2xs"
                     >
                         <div className="flex-1 min-w-0">
-                            <span className="text-[11px] uppercase tracking-wider font-semibold text-rose-600 block">
+                            <span className="text-[11px] uppercase tracking-wider font-semibold text-rose-700 block">
                                 {item.field}
                             </span>
                             <div className="font-semibold text-sm sm:text-base text-cocoa-900 mt-0.5 break-words">
@@ -149,10 +149,10 @@ export const QuizStep6: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
             <div className="p-5 sm:p-6 rounded-2xl bg-white/90 border border-cream-200/90 shadow-2xs space-y-3">
                 <div>
                     <div className="flex items-center justify-between">
-                        <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
+                        <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold">
                             Health Guidance
                         </span>
-                        <span className="text-[11px] font-medium text-cocoa-500 bg-cream-100/80 px-2 py-0.5 rounded-full border border-cream-200">
+                        <span className="text-[11px] font-medium text-cocoa-600 bg-cream-100/80 px-2 py-0.5 rounded-full border border-cream-200">
                             Optional
                         </span>
                     </div>

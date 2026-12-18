@@ -171,15 +171,15 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       isCombinationProduct,
       directions: hasCustomDirections
         ? {
-            source: directionSource,
-            nightsPerWeek: fixedDays.length > 0 ? fixedDays.length : nightsPerWeek,
-            fixedDays: directionSource === 'clinician' && fixedDays.length > 0 ? fixedDays : undefined,
-            time: preferredTime,
-            directedTogetherWith:
-              directionSource === 'clinician' && directedTogetherWith.length > 0
-                ? directedTogetherWith
-                : undefined,
-          }
+          source: directionSource,
+          nightsPerWeek: fixedDays.length > 0 ? fixedDays.length : nightsPerWeek,
+          fixedDays: directionSource === 'clinician' && fixedDays.length > 0 ? fixedDays : undefined,
+          time: preferredTime,
+          directedTogetherWith:
+            directionSource === 'clinician' && directedTogetherWith.length > 0
+              ? directedTogetherWith
+              : undefined,
+        }
         : undefined,
     };
 
@@ -217,7 +217,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
             <div className="flex flex-wrap items-center gap-2 mt-1">
               <span className="badge-sage capitalize">{type}</span>
               <span className="badge-cream">{productForm}</span>
-              <span className="text-xs text-cocoa-500">PAO: {monthsValid}M</span>
+              <span className="text-xs text-cocoa-600">PAO: {monthsValid}M</span>
             </div>
           </div>
         </div>
@@ -268,18 +268,16 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
               <button
                 type="button"
                 onClick={() => setProductForm('leave-on')}
-                className={`flex-1 py-1.5 text-xs rounded-lg font-medium transition-all ${
-                  productForm === 'leave-on' ? 'bg-white text-cocoa-900 shadow-2xs' : 'text-cocoa-500'
-                }`}
+                className={`flex-1 py-1.5 text-xs rounded-lg font-medium transition-all ${productForm === 'leave-on' ? 'bg-white text-cocoa-900 shadow-2xs' : 'text-cocoa-600'
+                  }`}
               >
                 Leave-on
               </button>
               <button
                 type="button"
                 onClick={() => setProductForm('rinse-off')}
-                className={`flex-1 py-1.5 text-xs rounded-lg font-medium transition-all ${
-                  productForm === 'rinse-off' ? 'bg-white text-cocoa-900 shadow-2xs' : 'text-cocoa-500'
-                }`}
+                className={`flex-1 py-1.5 text-xs rounded-lg font-medium transition-all ${productForm === 'rinse-off' ? 'bg-white text-cocoa-900 shadow-2xs' : 'text-cocoa-600'
+                  }`}
               >
                 Rinse-off
               </button>
@@ -313,9 +311,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                   type="button"
                   onClick={() => setColor(c)}
                   style={{ backgroundColor: c }}
-                  className={`w-6 h-6 rounded-full border transition-transform ${
-                    color === c ? 'scale-125 border-cocoa-900 shadow-sm' : 'border-white hover:scale-110'
-                  }`}
+                  className={`w-6 h-6 rounded-full border transition-transform ${color === c ? 'scale-125 border-cocoa-900 shadow-sm' : 'border-white hover:scale-110'
+                    }`}
                   aria-label={`Select color ${c}`}
                 />
               ))}
@@ -470,11 +467,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                           key={key}
                           type="button"
                           onClick={() => toggleFixedDay(key)}
-                          className={`w-8 h-8 rounded-full text-xs font-medium transition-all ${
-                            isSelected
+                          className={`w-8 h-8 rounded-full text-xs font-medium transition-all ${isSelected
                               ? 'bg-sage-600 text-white shadow-xs'
                               : 'bg-white border border-cream-200 text-cocoa-600 hover:bg-cream-100'
-                          }`}
+                            }`}
                         >
                           {label}
                         </button>

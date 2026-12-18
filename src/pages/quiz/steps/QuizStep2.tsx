@@ -9,7 +9,7 @@ export const QuizStep2: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
         <div className="space-y-4 animate-fade-in">
             <div>
                 <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
+                    <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold">
                         Goals
                     </span>
                     <span
@@ -23,7 +23,7 @@ export const QuizStep2: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                 <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900 mt-1">
                     What would you like your skincare routine to help with?
                 </h2>
-                <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-cocoa-600 mt-1 leading-relaxed">
                     Choose up to 3 concerns. Pick the ones that matter most to you. We'll focus on these first. A single routine can't treat everything at once, so start with your top priorities.
                 </p>
             </div>
@@ -44,7 +44,7 @@ export const QuizStep2: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                                 <span className="font-semibold text-sm text-cocoa-900">{c.label}</span>
                                 <Tick on={isSelected} />
                             </div>
-                            <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">{c.desc}</p>
+                            <p className="text-xs text-cocoa-600 mt-1.5 leading-relaxed">{c.desc}</p>
                         </button>
                     );
                 })}

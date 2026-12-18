@@ -160,7 +160,7 @@ export const Settings: React.FC = () => {
     <div className="space-y-8 animate-fade-in max-w-4xl mx-auto">
       {/* Header */}
       <div className="pb-4 border-b border-cream-200">
-        <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold flex items-center gap-1.5">
+        <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold flex items-center gap-1.5">
           <SettingsIcon className="w-3.5 h-3.5" />
           <span>Preferences & Data Management</span>
         </span>
@@ -281,7 +281,7 @@ export const Settings: React.FC = () => {
             <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
               Skin Profile Settings
             </h3>
-            <p className="text-xs text-cocoa-500">
+            <p className="text-xs text-cocoa-600">
               Update your base skin type and sensitivity preference.
             </p>
           </div>
@@ -332,7 +332,7 @@ export const Settings: React.FC = () => {
           <div className="pt-2 space-y-2">
             <div>
               <span className="block text-xs font-semibold text-cocoa-700">About you (optional)</span>
-              <p className="text-[11px] text-cocoa-500 mt-0.5">
+              <p className="text-[11px] text-cocoa-600 mt-0.5">
                 Clear a box to remove that answer. Age is only used to show a caution under 18. Gender does not change your
                 routine and is never used to guess hormone or health information.
               </p>
@@ -389,7 +389,7 @@ export const Settings: React.FC = () => {
           <div className="pt-2 space-y-2">
             <div>
               <span className="block text-xs font-semibold text-cocoa-700">Pregnancy and breastfeeding</span>
-              <p className="text-[11px] text-cocoa-500 mt-0.5">
+              <p className="text-[11px] text-cocoa-600 mt-0.5">
                 Optional. Update this whenever your situation changes. It only makes your routine more cautious.
               </p>
             </div>
@@ -419,7 +419,7 @@ export const Settings: React.FC = () => {
           <h3 className="font-editorial text-xl font-semibold text-cocoa-900">
             Data Portability & Storage
           </h3>
-          <p className="text-xs text-cocoa-500">
+          <p className="text-xs text-cocoa-600">
             {user
               ? 'Your data is stored in this browser and synced to your account in Google Firebase (Cloud Firestore). Offline changes remain on this device until a connection is available. Export a backup or transfer data with JSON.'
               : "Your data is stored in this browser's local storage. Sign in to sync it with your Firestore account, or export a backup to transfer it between devices."}
@@ -469,7 +469,7 @@ export const Settings: React.FC = () => {
             </button>
           )}
         </div>
-        <p className="text-xs text-cocoa-500">
+        <p className="text-xs text-cocoa-600">
           Importing merges with what you have: matching products and days are updated, and nothing
           already on your shelf is deleted.
         </p>
@@ -480,10 +480,10 @@ export const Settings: React.FC = () => {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="font-editorial text-xl font-semibold text-cocoa-900 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-sage-600" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-sage-700" aria-hidden="true" />
               <span>Privacy &amp; Your Data</span>
             </h3>
-            <p className="text-xs text-cocoa-500 mt-1">
+            <p className="text-xs text-cocoa-600 mt-1">
               What this app saves, where it lives and how long it stays.
             </p>
           </div>
@@ -511,7 +511,7 @@ export const Settings: React.FC = () => {
             <span>Remove personal &amp; health answers</span>
           </button>
         </div>
-        <p className="text-xs text-cocoa-500">
+        <p className="text-xs text-cocoa-600">
           Removes your age, gender, pregnancy and breastfeeding answer, current treatments and skin irritation answer. Your
           skin type, goals, ingredient exclusions, products and check-ins stay. Check-in notes you typed are not removed here.
         </p>
@@ -523,7 +523,7 @@ export const Settings: React.FC = () => {
           <h3 className="font-editorial text-xl font-semibold text-rose-900">
             Reset All Application Data
           </h3>
-          <p className="text-xs text-cocoa-500 mt-1">
+          <p className="text-xs text-cocoa-600 mt-1">
             {user
               ? 'Clears all products, routines, check-in history and answers on this device and in your account. Your account stays so you can start again. To remove the account itself, use the delete option below.'
               : 'Permanently clear all products, routines, check-in history, and custom settings from this device.'}
@@ -535,7 +535,7 @@ export const Settings: React.FC = () => {
           onClick={() => setIsClearModalOpen(true)}
           className="btn-outline text-xs text-rose-700 border-rose-300 hover:bg-rose-50"
         >
-          <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+          <Trash2 className="w-3.5 h-3.5 text-rose-700" />
           <span>Clear All Data</span>
         </button>
 
@@ -543,7 +543,7 @@ export const Settings: React.FC = () => {
           <div className="pt-4 border-t border-rose-200/70 space-y-3">
             <div>
               <h4 className="text-sm font-semibold text-rose-900">Delete my account and cloud data</h4>
-              <p className="text-xs text-cocoa-500 mt-1">
+              <p className="text-xs text-cocoa-600 mt-1">
                 Permanently deletes your profile, shelf, check-ins and sync records from the cloud, removes your sign-in
                 from this app, and clears this device. This cannot be undone, so export a backup first if you want one.
               </p>
@@ -556,7 +556,7 @@ export const Settings: React.FC = () => {
               }}
               className="btn-outline text-xs text-rose-700 border-rose-300 hover:bg-rose-50"
             >
-              <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+              <Trash2 className="w-3.5 h-3.5 text-rose-700" />
               <span>Delete Account &amp; Cloud Data</span>
             </button>
           </div>
@@ -567,10 +567,10 @@ export const Settings: React.FC = () => {
       <div className="card-editorial p-6 sm:p-7 space-y-4">
         <div>
           <h3 className="font-editorial text-xl font-semibold text-cocoa-900 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-sage-600" />
+            <BookOpen className="w-4 h-4 text-sage-700" />
             <span>Clinical References & Evidence Sources</span>
           </h3>
-          <p className="text-xs text-cocoa-500 mt-1">
+          <p className="text-xs text-cocoa-600 mt-1">
             This educational tool adheres to published guidance from professional dermatological bodies:
           </p>
         </div>
@@ -586,9 +586,9 @@ export const Settings: React.FC = () => {
             >
               <div>
                 <span className="font-semibold text-cocoa-900 block">{s.title}</span>
-                <span className="text-[11px] text-cocoa-500">{s.organization} ({s.tier})</span>
+                <span className="text-[11px] text-cocoa-600">{s.organization} ({s.tier})</span>
               </div>
-              <ExternalLink className="w-3.5 h-3.5 text-cocoa-400" />
+              <ExternalLink className="w-3.5 h-3.5 text-cocoa-600" />
             </a>
           ))}
         </div>

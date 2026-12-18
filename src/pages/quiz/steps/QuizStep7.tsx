@@ -11,17 +11,17 @@ export const QuizStep7: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
         <div className="space-y-6 animate-fade-in text-center">
             {/* Header / Celebration */}
             <div className="space-y-2">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-rose-100 text-rose-600 mb-1 shadow-2xs">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-rose-100 text-rose-700 mb-1 shadow-2xs">
                     <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
-                    <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
+                    <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold">
                         Personal Ritual Ready
                     </span>
                     <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900 mt-1">
                         Your Personal Skin Ritual is Ready
                     </h2>
-                    <p className="text-xs sm:text-sm text-cocoa-500 max-w-md mx-auto mt-1 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-cocoa-600 max-w-md mx-auto mt-1 leading-relaxed">
                         We’ve analyzed your profile and built a science-backed morning and evening routine tailored to your skin barrier.
                     </p>
                 </div>
@@ -34,7 +34,7 @@ export const QuizStep7: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                         Calibrated For You
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-lavender-700 bg-lavender-50 px-2.5 py-0.5 rounded-full border border-lavender-200">
-                        <ShieldCheck className="w-3.5 h-3.5 text-lavender-600" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-lavender-700" />
                         Verified Conflict-Free
                     </span>
                 </div>
@@ -76,16 +76,16 @@ export const QuizStep7: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                             <Sun className="w-4 h-4 text-amber-500" />
                             <span>AM Defense</span>
                         </div>
-                        <p className="text-xs text-cocoa-500 leading-relaxed">
+                        <p className="text-xs text-cocoa-600 leading-relaxed">
                             Hydration, antioxidant protection & UV barrier
                         </p>
                     </div>
                     <div className="p-4 rounded-2xl bg-white/80 border border-cream-200 hover:border-cream-300 hover:bg-cream-50 text-xs transition-all">
                         <div className="flex items-center gap-1.5 font-semibold text-cocoa-900 mb-1">
-                            <Moon className="w-4 h-4 text-lavender-600" />
+                            <Moon className="w-4 h-4 text-lavender-700" />
                             <span>PM Recovery</span>
                         </div>
-                        <p className="text-xs text-cocoa-500 leading-relaxed">
+                        <p className="text-xs text-cocoa-600 leading-relaxed">
                             {care.skinIrritated || hasTreatment({ ...profile, ...care })
                                 ? 'Gentle care alongside your skin barrier'
                                 : 'Targeted active treatment & lipid barrier renewal'}
@@ -96,7 +96,7 @@ export const QuizStep7: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                             <Calendar className="w-4 h-4 text-rose-500" />
                             <span>Weekly Cadence</span>
                         </div>
-                        <p className="text-xs text-cocoa-500 leading-relaxed">
+                        <p className="text-xs text-cocoa-600 leading-relaxed">
                             Rest nights & alternating active cycling
                         </p>
                     </div>
@@ -119,7 +119,7 @@ export const QuizStep7: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                                 Signed in as <strong className="text-cocoa-900">{user.displayName || user.email}</strong>
                             </span>
                         </div>
-                        <p className="text-xs text-cocoa-500">
+                        <p className="text-xs text-cocoa-600">
                             Your answers will be saved to your account in Google Firebase so they sync across your devices. You can edit or delete them any time in Settings.
                         </p>
                         <button
@@ -137,7 +137,7 @@ export const QuizStep7: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                             <Lock className="w-3.5 h-3.5 text-rose-500" />
                             <span>Sign in with Google to unlock your routine</span>
                         </div>
-                        <p className="text-xs text-cocoa-500 max-w-sm mx-auto leading-relaxed">
+                        <p className="text-xs text-cocoa-600 max-w-sm mx-auto leading-relaxed">
                             Signing in saves your answers, shelf products and check-ins to your account in Google Firebase so they sync across your devices. You can edit or delete them any time in Settings.
                         </p>
 
@@ -171,13 +171,13 @@ export const QuizStep7: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                             <button
                                 type="button"
                                 onClick={handleDevBypass}
-                                className="text-xs text-cocoa-500 underline hover:text-cocoa-800 pt-1 block mx-auto cursor-pointer"
+                                className="text-xs text-cocoa-600 underline hover:text-cocoa-800 pt-1 block mx-auto cursor-pointer"
                             >
                                 Firebase keys not configured — Continue in local mode
                             </button>
                         )}
 
-                        <p className="text-[11px] text-cocoa-400">
+                        <p className="text-[11px] text-cocoa-600">
                             Sign-in and storage are provided by Google Firebase.
                         </p>
                     </div>

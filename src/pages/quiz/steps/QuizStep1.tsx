@@ -9,13 +9,13 @@ export const QuizStep1: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
     return (
         <div className="space-y-4 animate-fade-in">
             <div>
-                <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">
+                <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold">
                     Foundation
                 </span>
                 <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-cocoa-900 mt-1">
                     How does your skin usually feel throughout the day?
                 </h2>
-                <p className="text-xs sm:text-sm text-cocoa-500 mt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-cocoa-600 mt-1 leading-relaxed">
                     Think about how your skin feels a few hours after washing it, before applying skincare. Skin type can shift with seasons, climate, and skincare habits, so treat this as a starting point.
                 </p>
                 <div className="mt-2.5">
@@ -49,7 +49,7 @@ export const QuizStep1: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                                 <span className="font-semibold text-sm text-cocoa-900">{st.label}</span>
                                 <Tick on={isSelected} />
                             </div>
-                            <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">{st.desc}</p>
+                            <p className="text-xs text-cocoa-600 mt-1.5 leading-relaxed">{st.desc}</p>
                         </button>
                     );
                 })}
@@ -66,7 +66,7 @@ export const QuizStep1: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                         <span className="font-semibold text-sm text-cocoa-900">Not sure yet</span>
                         <Tick on={skinUnsure} />
                     </div>
-                    <p className="text-xs text-cocoa-500 mt-1.5 leading-relaxed">
+                    <p className="text-xs text-cocoa-600 mt-1.5 leading-relaxed">
                         Skip for now. Products won't be filtered by skin type until you choose one in Settings.
                     </p>
                 </button>

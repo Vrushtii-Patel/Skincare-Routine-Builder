@@ -8,7 +8,7 @@ export const QuizStep0: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
     return (
         <div className="space-y-6 animate-fade-in">
             <div>
-                <span className="text-xs uppercase tracking-widest text-rose-600 font-semibold">About you · Optional</span>
+                <span className="text-xs uppercase tracking-widest text-rose-700 font-semibold">About you · Optional</span>
                 <h2 className="font-editorial text-2xl text-cocoa-900 mt-1">Age and gender</h2>
                 <p className="text-sm text-cocoa-600 mt-2">
                     Both questions are optional. You can skip this step and still get a full routine.
@@ -29,7 +29,7 @@ export const QuizStep0: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
 
             <div>
                 <label htmlFor="quiz-age" className="block text-sm font-semibold text-cocoa-800 mb-1">
-                    How old are you? <span className="font-normal text-cocoa-500">(optional)</span>
+                    How old are you? <span className="font-normal text-cocoa-600">(optional)</span>
                 </label>
                 <p className="text-xs text-cocoa-600 mb-2">
                     Why we ask: only to show a caution if you are under 18. It does not change your routine.
@@ -60,7 +60,7 @@ export const QuizStep0: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
 
             <fieldset>
                 <legend className="block text-sm font-semibold text-cocoa-800 mb-1">
-                    How would you describe your gender? <span className="font-normal text-cocoa-500">(optional)</span>
+                    How would you describe your gender? <span className="font-normal text-cocoa-600">(optional)</span>
                 </legend>
                 <p className="text-xs text-cocoa-600 mb-3 leading-relaxed">
                     Why we ask: it does not change your routine or product suggestions. We never use it to
@@ -81,7 +81,7 @@ export const QuizStep0: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                         </button>
                     ))}
                 </div>
-                <p className="text-xs text-cocoa-500 mt-2">Tap a selected option again to clear it.</p>
+                <p className="text-xs text-cocoa-600 mt-2">Tap a selected option again to clear it.</p>
             </fieldset>
         </div>
     );

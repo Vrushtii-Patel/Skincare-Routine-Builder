@@ -26,7 +26,7 @@ export const PrivacyDetails: React.FC = () => (
                 {FIELD_NOTES.map((field) => (
                     <li key={field.id}>
                         <span className="font-semibold text-cocoa-900">{field.label}</span>
-                        <span className="ml-1.5 text-[11px] uppercase tracking-wide text-cocoa-500">
+                        <span className="ml-1.5 text-[11px] uppercase tracking-wide text-cocoa-600">
                             {field.optional ? 'Optional' : 'Needed for your routine'}
                         </span>
                         <p>{field.why}</p>
@@ -62,7 +62,7 @@ export const PrivacyDetails: React.FC = () => (
 /** Small heading badge shared by the places that show the details. */
 export const PrivacyHeading: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <span className="inline-flex items-center gap-1.5">
-        <ShieldCheck className="w-4 h-4 text-sage-600" aria-hidden="true" />
+        <ShieldCheck className="w-4 h-4 text-sage-700" aria-hidden="true" />
         <span>{children}</span>
     </span>
 );
