@@ -18,6 +18,7 @@ import { format, parseISO } from 'date-fns';
 import { useStore } from '../store/useStore';
 import { CheckInHistory } from '../components/history/CheckInHistory';
 import { FEEL_OPTIONS } from '../lib/history';
+import { buildSkinPatternsFromPlan } from '../lib/skinPatterns';
 import { useRoutineSlots } from '../hooks/useRoutineSlots';
 import { useStreak } from '../hooks/useStreak';
 import { useWeeklyPlan } from '../hooks/useWeeklyPlan';
@@ -50,6 +51,10 @@ export const Today: React.FC = () => {
   const retinoidIngredientIds = useMemo(
     () => new Set(refData.ingredients.filter((ingredient) => ingredient.tags.includes('retinoid')).map((ingredient) => ingredient.id)),
     [refData]
+  );
+  const skinPattern = useMemo(
+    () => buildSkinPatternsFromPlan(checkIns, plan, products, retinoidIngredientIds),
+    [checkIns, plan, products, retinoidIngredientIds]
   );
 
   const todayRecord = checkIns[todayDate] || { am: false, pm: false };
@@ -478,7 +483,7 @@ export const Today: React.FC = () => {
         </div>
       </div>
 
-      <CheckInHistory checkIns={checkIns} todayDate={todayDate} />
+      <CheckInHistory checkIns={checkIns} todayDate={todayDate} pattern={skinPattern} />
 
       {/* Freshness & Quick Navigation Shelf */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

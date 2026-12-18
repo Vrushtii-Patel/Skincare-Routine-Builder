@@ -1,12 +1,16 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { format, parseISO } from 'date-fns';
+import { Sparkles } from 'lucide-react';
 import { buildHistory, describeHistoryDay, FEEL_OPTIONS } from '../../lib/history';
+import type { SkinPatternResult } from '../../lib/skinPatterns';
+import { IrritationGuidanceNotice } from '../safety/SafetyNotices';
 import { CheckInRecord } from '../../types';
 
 interface CheckInHistoryProps {
     checkIns: Record<string, CheckInRecord>;
     todayDate: string;
     span?: number;
+    pattern?: SkinPatternResult | null;
 }
 
 /**
@@ -14,8 +18,14 @@ interface CheckInHistoryProps {
  * morning and evening, the skin feel emoji, and a full sentence for screen readers), so nothing
  * depends on colour alone.
  */
-export const CheckInHistory: React.FC<CheckInHistoryProps> = ({ checkIns, todayDate, span = 30 }) => {
+export const CheckInHistory: React.FC<CheckInHistoryProps> = ({
+    checkIns,
+    todayDate,
+    span = 30,
+    pattern,
+}) => {
     const summary = useMemo(() => buildHistory(checkIns, todayDate, span), [checkIns, todayDate, span]);
+    const [showGuidance, setShowGuidance] = useState(false);
 
     return (
         <section aria-labelledby="history-heading" className="card-editorial p-6 sm:p-7 space-y-4">
@@ -79,6 +89,31 @@ export const CheckInHistory: React.FC<CheckInHistoryProps> = ({ checkIns, todayD
                 </span>
                 <span>Emoji shows how your skin felt</span>
             </p>
+
+            {pattern?.message && (
+                <div
+                    role="note"
+                    aria-label="Skin pattern observation"
+                    className="rounded-2xl border border-lavender-200 bg-lavender-50/60 p-4 space-y-2.5"
+                >
+                    <div className="flex items-start gap-2.5">
+                        <Sparkles className="w-4 h-4 text-lavender-700 shrink-0 mt-0.5" aria-hidden="true" />
+                        <div className="space-y-1.5 text-xs text-cocoa-800 leading-relaxed">
+                            <p className="font-semibold text-cocoa-900">Pattern from your logs</p>
+                            <p>{pattern.message}</p>
+                            <button
+                                type="button"
+                                onClick={() => setShowGuidance((prev) => !prev)}
+                                aria-expanded={showGuidance}
+                                className="inline-flex items-center font-semibold text-lavender-800 hover:text-lavender-950 underline underline-offset-2 cursor-pointer"
+                            >
+                                {showGuidance ? 'Hide irritation guidance' : 'View irritation guidance'}
+                            </button>
+                        </div>
+                    </div>
+                    {showGuidance && <IrritationGuidanceNotice />}
+                </div>
+            )}
         </section>
     );
 };

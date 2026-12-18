@@ -30,6 +30,33 @@ describe('CheckInHistory', () => {
                 .length
         ).toBeGreaterThan(0);
     });
+
+    it('shows the skin pattern observation and reveals irritation guidance on click', async () => {
+        render(
+            <CheckInHistory
+                checkIns={{}}
+                todayDate="2026-12-18"
+                pattern={{
+                    irritatedDays: 4,
+                    afterRetinoid: 3,
+                    baselineRetinoidDays: 0,
+                    baselineDays: 4,
+                    message:
+                        '3 of your 4 irritated days came the morning after a scheduled retinol night. This is only an observation from your check-ins, not a diagnosis, and other things can cause irritation. See the irritation guidance for next steps.',
+                }}
+            />
+        );
+
+        expect(screen.getByRole('note', { name: 'Skin pattern observation' })).toBeInTheDocument();
+        expect(screen.getByText(/3 of your 4 irritated days/i)).toBeInTheDocument();
+        expect(screen.queryByText(/Reaction or Irritation Notice/i)).not.toBeInTheDocument();
+
+        const toggle = screen.getByRole('button', { name: 'View irritation guidance' });
+        await userEvent.click(toggle);
+
+        expect(screen.getByText(/Reaction or Irritation Notice/i)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Hide irritation guidance' })).toBeInTheDocument();
+    });
 });
 
 describe('AppLayout skip link', () => {
