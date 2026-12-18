@@ -63,7 +63,7 @@ export const Week: React.FC = () => {
   const handleExportCalendar = () => {
     const ics = buildRoutineIcs(plan, products, { today: todayDate, amTime, pmTime });
     if (!ics) {
-      setExportMessage('Add products to your shelf first. There are no routine steps to export yet.');
+      setExportMessage('Add products to your shelf first. There are no routine steps or expiry dates to export yet.');
       return;
     }
     try {
@@ -75,7 +75,7 @@ export const Week: React.FC = () => {
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      setExportMessage('Downloaded skincare-routine.ics. Open it to add the weekly reminders to your calendar.');
+      setExportMessage('Downloaded skincare-routine.ics. Open it to add your weekly routine and expiry reminders to your calendar.');
     } catch {
       setExportMessage('Could not create the calendar file in this browser.');
     }
@@ -166,8 +166,8 @@ export const Week: React.FC = () => {
               Add your routine to a calendar
             </h2>
             <p className="text-xs text-cocoa-600 max-w-md">
-              Download weekly reminders for the mornings and evenings in this plan. They repeat each week and
-              list that day&apos;s steps.
+              Download weekly reminders for the mornings and evenings in this plan, plus a &ldquo;check or
+              replace&rdquo; reminder on each product&apos;s expiry date.
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-3">

@@ -1,11 +1,12 @@
 /**
- * Exports the weekly plan as an iCalendar (.ics) file with one repeating weekly event per
- * day and time of day. Built entirely in the browser: nothing about the routine is sent anywhere.
- * Times are "floating" (no time zone), so the reminder fires at the same wall-clock time wherever
- * the person is.
+ * Exports the weekly plan as an iCalendar (.ics) file with repeating weekly routine events and
+ * one-time all-day "check or replace" reminders on each product's expiry date. Built entirely in
+ * the browser: nothing about the routine is sent anywhere. Times are "floating" (no time zone),
+ * so reminders fire at the same wall-clock time wherever the person is.
  */
 
 import { addDays, format, parseISO } from 'date-fns';
+import { calculateProductExpiry } from './expiry';
 import { Day, Product, WeekPlan } from '../types';
 
 const DAY_ORDER: Day[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -30,6 +31,8 @@ export interface IcsOptions {
     amTime?: string;
     pmTime?: string;
     durationMinutes?: number;
+    /** Include a "check or replace" all-day reminder on each active product's expiry date. Defaults to true. */
+    includeExpiryReminders?: boolean;
     /** Stamp for DTSTAMP. Injected so tests are deterministic. */
     now?: Date;
 }
@@ -104,13 +107,14 @@ function stepNames(plan: WeekPlan, products: Product[], slot: 'AM' | 'PM', day: 
     return result;
 }
 
-/** Returns the .ics text, or an empty string when the plan has no steps to export. */
+/** Returns the .ics text, or an empty string when there are no routine steps or expiry dates to export. */
 export function buildRoutineIcs(plan: WeekPlan, products: Product[], options: IcsOptions): string {
     const times = {
         AM: validTime(options.amTime, DEFAULT_AM_TIME),
         PM: validTime(options.pmTime, DEFAULT_PM_TIME),
     };
     const duration = options.durationMinutes ?? 10;
+    const includeExpiry = options.includeExpiryReminders ?? true;
     const stamp = (options.now ?? new Date()).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
     const events: string[] = [];
@@ -142,6 +146,38 @@ export function buildRoutineIcs(plan: WeekPlan, products: Product[], options: Ic
             );
         }
     }
+
+    if (includeExpiry) {
+        for (const product of products) {
+            if (product.isArchived) continue;
+            const expiry = calculateProductExpiry(product, options.today);
+            if (!expiry.calculatedExpiryDate) continue;
+
+            const startDateCompact = expiry.calculatedExpiryDate.replace(/-/g, '');
+            const endDateCompact = format(addDays(parseISO(expiry.calculatedExpiryDate), 1), 'yyyyMMdd');
+            const months =
+                Number.isFinite(product.monthsValid) && product.monthsValid > 0 ? product.monthsValid : 12;
+            const safeId = product.id.replace(/[^a-zA-Z0-9._-]/g, '-');
+            const description = [
+                `${product.name} reaches its ${months}-month Period After Opening (PAO) on ${expiry.calculatedExpiryDate} (opened ${product.openedOn}).`,
+                'Check texture, scent, and colour, or replace the product if needed.',
+                '',
+                'From Skincare Ritual. General information, not medical advice.',
+            ].join('\n');
+
+            events.push(
+                'BEGIN:VEVENT',
+                `UID:expiry-${safeId}@skincare-ritual`,
+                `DTSTAMP:${stamp}`,
+                `DTSTART;VALUE=DATE:${startDateCompact}`,
+                `DTEND;VALUE=DATE:${endDateCompact}`,
+                `SUMMARY:${escapeIcsText(`Check or replace: ${product.name}`)}`,
+                `DESCRIPTION:${escapeIcsText(description)}`,
+                'END:VEVENT'
+            );
+        }
+    }
+
     if (events.length === 0) return '';
 
     const lines = [

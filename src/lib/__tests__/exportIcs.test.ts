@@ -4,7 +4,7 @@ import { Product, WeekPlan } from '../../types';
 
 const emptyDays = () => ({ mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] });
 
-const product = (id: string, name: string): Product => ({
+const product = (id: string, name: string, overrides: Partial<Product> = {}): Product => ({
     id,
     name,
     type: 'serum',
@@ -15,6 +15,7 @@ const product = (id: string, name: string): Product => ({
     bottle: 'dropper',
     color: '#fff',
     isCombinationProduct: false,
+    ...overrides,
 });
 
 const plan = (): WeekPlan => ({
@@ -57,13 +58,37 @@ describe('foldLine', () => {
 });
 
 describe('buildRoutineIcs', () => {
-    it('creates a weekly event for every day with steps, mornings and evenings', () => {
+    it('creates a weekly event for every day with steps, plus expiry events for shelf products', () => {
         const ics = buildRoutineIcs(plan(), products, options);
         expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
         expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
-        // 7 mornings + 7 evenings (the daily cleanser is in every evening)
-        expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(14);
+        // 7 mornings + 7 evenings (the daily cleanser is in every evening) + 3 expiry reminders
+        expect(ics.match(/RRULE:FREQ=WEEKLY/g)).toHaveLength(14);
+        expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(17);
         expect(ics).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO');
+    });
+
+    it('adds a check-or-replace all-day event on each active product expiry date', () => {
+        const shelf = [
+            product('vitc', 'Vitamin C Serum', { openedOn: '2026-09-15', monthsValid: 3 }), // expires 2026-12-15
+            product('ret', 'Retinol 0.3%', { openedOn: '2026-07-01', monthsValid: 6 }), // expires 2027-01-01
+            product('archived', 'Old Toner', { openedOn: '2026-01-01', monthsValid: 6, isArchived: true }),
+            product('unopened', 'Unopened Balm', { openedOn: '' }),
+        ];
+        const ics = buildRoutineIcs(plan(), shelf, options).replace(/\r\n /g, '');
+
+        expect(ics).toContain('UID:expiry-vitc@skincare-ritual');
+        expect(ics).toContain('DTSTART;VALUE=DATE:20261215');
+        expect(ics).toContain('DTEND;VALUE=DATE:20261216');
+        expect(ics).toContain('SUMMARY:Check or replace: Vitamin C Serum');
+
+        expect(ics).toContain('UID:expiry-ret@skincare-ritual');
+        expect(ics).toContain('DTSTART;VALUE=DATE:20270101');
+        expect(ics).toContain('DTEND;VALUE=DATE:20270102');
+        expect(ics).toContain('SUMMARY:Check or replace: Retinol 0.3%');
+
+        expect(ics).not.toContain('Old Toner');
+        expect(ics).not.toContain('Unopened Balm');
     });
 
     it('starts each event on the next matching weekday at the chosen time', () => {
@@ -86,13 +111,20 @@ describe('buildRoutineIcs', () => {
         expect(ics).toContain('T210000');
     });
 
+    it('omits expiry events when includeExpiryReminders is false', () => {
+        const ics = buildRoutineIcs(plan(), products, { ...options, includeExpiryReminders: false });
+        expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(14);
+        expect(ics).not.toContain('Check or replace');
+    });
+
     it('returns an empty string when there is nothing to export', () => {
         const none: WeekPlan = {
             ...plan(),
             grid: { AM: emptyDays(), PM: emptyDays() },
             everyRoutine: { AM: [], PM: [] },
         };
-        expect(buildRoutineIcs(none, products, options)).toBe('');
+        expect(buildRoutineIcs(none, [], options)).toBe('');
+        expect(buildRoutineIcs(none, products, { ...options, includeExpiryReminders: false })).toBe('');
     });
 
     it('skips steps whose product is no longer on the shelf', () => {
