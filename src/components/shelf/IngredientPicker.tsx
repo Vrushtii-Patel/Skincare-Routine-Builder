@@ -92,7 +92,7 @@ export const IngredientPicker: React.FC<IngredientPickerProps> = ({
             type="button"
             onClick={() => setActiveCategory(cat.id)}
             className={`px-3 py-1 rounded-full whitespace-nowrap transition-all ${activeCategory === cat.id
-                ? 'bg-rose-500 text-white font-medium'
+                ? 'bg-rose-600 text-white font-medium'
                 : 'bg-cream-100 text-cocoa-600 hover:bg-cream-200'
               }`}
           >
@@ -152,7 +152,7 @@ export const IngredientPicker: React.FC<IngredientPickerProps> = ({
                 <div className="flex items-center gap-2">
                   <div
                     className={`w-4 h-4 rounded-full flex items-center justify-center border text-[10px] ${isSelected
-                        ? 'bg-rose-500 border-rose-500 text-white'
+                        ? 'bg-rose-600 border-rose-600 text-white'
                         : 'border-cocoa-300'
                       }`}
                   >

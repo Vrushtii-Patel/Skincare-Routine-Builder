@@ -302,6 +302,7 @@ export const Settings: React.FC = () => {
                 Skin Type
               </label>
               <select
+                aria-label="Skin type"
                 value={skinType}
                 onChange={(e) => setSkinType(e.target.value as SkinType)}
                 className="w-full px-4 py-2.5 rounded-2xl border border-cream-200 bg-white text-xs sm:text-sm text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-rose-400"
@@ -318,6 +319,7 @@ export const Settings: React.FC = () => {
                 Skin Reactivity
               </label>
               <select
+                aria-label="Skin reactivity"
                 value={skinReactivity}
                 onChange={(e) => setSkinReactivity(e.target.value as SkinReactivity)}
                 className="w-full px-4 py-2.5 rounded-2xl border border-cream-200 bg-white text-xs sm:text-sm text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-rose-400"

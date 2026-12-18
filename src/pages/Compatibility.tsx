@@ -187,6 +187,7 @@ export const Compatibility: React.FC = () => {
               Ingredient A
             </label>
             <select
+              aria-label="Ingredient A"
               value={testIngA}
               onChange={(e) => setTestIngA(e.target.value)}
               className="w-full px-4 py-2.5 rounded-2xl border border-cream-200 bg-white text-xs sm:text-sm text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-rose-400"
@@ -204,6 +205,7 @@ export const Compatibility: React.FC = () => {
               Ingredient B
             </label>
             <select
+              aria-label="Ingredient B"
               value={testIngB}
               onChange={(e) => setTestIngB(e.target.value)}
               className="w-full px-4 py-2.5 rounded-2xl border border-cream-200 bg-white text-xs sm:text-sm text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-rose-400"

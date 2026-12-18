@@ -216,7 +216,7 @@ export const Week: React.FC = () => {
                     type="button"
                     onClick={() => toggleDayRoutine(d)}
                     aria-expanded={expandedDay === d}
-                    aria-label={`${expandedDay === d ? 'Hide' : 'Show'} ${DAY_LABELS[d].full}'s full routine`}
+                    aria-label={`${expandedDay === d ? 'Hide' : 'Show'} steps for ${DAY_LABELS[d].full}`}
                     className="inline-flex items-center gap-1 text-[10px] font-medium text-cocoa-600 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-400 rounded"
                   >
                     {expandedDay === d ? (
@@ -374,7 +374,7 @@ export const Week: React.FC = () => {
               type="button"
               onClick={() => setSelectedDay(d)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${selectedDay === d
-                ? 'bg-rose-500 text-white shadow-2xs'
+                ? 'bg-rose-600 text-white shadow-2xs'
                 : 'bg-cream-100 text-cocoa-600'
                 }`}
             >

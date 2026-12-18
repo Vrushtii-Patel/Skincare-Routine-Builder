@@ -236,7 +236,7 @@ export const Shelf: React.FC = () => {
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all ${selectedCategory === cat.id
-                ? 'bg-rose-500 text-white font-medium shadow-2xs'
+                ? 'bg-rose-600 text-white font-medium shadow-2xs'
                 : 'bg-cream-100 text-cocoa-600 hover:bg-cream-200'
                 }`}
             >

@@ -91,7 +91,7 @@ export const Routine: React.FC = () => {
             type="button"
             onClick={() => setActiveTab('AM')}
             className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold transition-all ${activeTab === 'AM'
-                ? 'bg-rose-500 text-white shadow-sm'
+                ? 'bg-rose-600 text-white shadow-sm'
                 : 'text-cocoa-600 hover:text-cocoa-900'
               }`}
           >
