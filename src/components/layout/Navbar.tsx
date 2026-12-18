@@ -1,12 +1,14 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Flame } from 'lucide-react';
+import { Flame, Moon, Sun } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { useStreak } from '../../hooks/useStreak';
+import { useTheme } from '../../lib/theme';
 
 export const Navbar: React.FC = () => {
   const profile = useStore((state) => state.profile);
   const { currentStreak, isTodayAmComplete, isTodayPmComplete } = useStreak();
+  const { isDark, toggleTheme } = useTheme();
 
   // `short` is the label on the narrow mobile bar only; `label` is the full name used everywhere else
   const navItems = [
@@ -51,7 +53,7 @@ export const Navbar: React.FC = () => {
                 to={item.to}
                 className={({ isActive }) =>
                   `px-5 py-1.5 rounded-full text-[13.5px] whitespace-nowrap transition-all duration-200 ${focusRing} ${isActive
-                    ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] text-white shadow-xs font-semibold'
+                    ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] dark:from-[#9E4E68] dark:to-[#7C374F] text-white shadow-xs font-semibold'
                     : 'text-cocoa-600 hover:text-cocoa-900 hover:bg-white/60 font-medium'
                   }`
                 }
@@ -61,9 +63,9 @@ export const Navbar: React.FC = () => {
             ))}
           </nav>
 
-          {/* Streak Badge: Only show if user is onboarded AND has an active streak */}
-          {profile.isOnboarded && currentStreak > 0 && (
-            <div className="flex items-center gap-3">
+          {/* Right controls: Streak Badge + Dark Mode Toggle */}
+          <div className="flex items-center gap-2.5">
+            {profile.isOnboarded && currentStreak > 0 && (
               <div
                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border backdrop-blur-md transition-all bg-white/85 text-rose-800 border-rose-300 shadow-2xs"
                 title={`${currentStreak} day streak. Today: AM ${isTodayAmComplete ? '✓' : '—'}, PM ${isTodayPmComplete ? '✓' : '—'}`}
@@ -74,8 +76,22 @@ export const Navbar: React.FC = () => {
                   {`. Today: morning routine ${isTodayAmComplete ? 'complete' : 'not complete'}, evening routine ${isTodayPmComplete ? 'complete' : 'not complete'}`}
                 </span>
               </div>
-            </div>
-          )}
+            )}
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className={`w-9 h-9 rounded-full flex items-center justify-center border backdrop-blur-md bg-white/80 border-cream-200 text-cocoa-700 hover:text-cocoa-900 hover:bg-white transition-all shadow-2xs ${focusRing}`}
+            >
+              {isDark ? (
+                <Sun className="w-4 h-4 text-rose-400" aria-hidden="true" />
+              ) : (
+                <Moon className="w-4 h-4 text-cocoa-700" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -88,7 +104,7 @@ export const Navbar: React.FC = () => {
             aria-label={item.label}
             className={({ isActive }) =>
               `flex-1 min-w-0 px-1 py-1.5 rounded-2xl text-[11px] text-center whitespace-nowrap transition-all ${focusRing} ${isActive
-                ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] text-white font-semibold shadow-2xs'
+                ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] dark:from-[#9E4E68] dark:to-[#7C374F] text-white font-semibold shadow-2xs'
                 : 'text-cocoa-600 hover:text-cocoa-900 font-medium'
               }`
             }

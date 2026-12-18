@@ -15,7 +15,11 @@ import {
   Cloud,
   CloudOff,
   ShieldCheck,
+  Monitor,
+  Moon,
+  Sun,
 } from 'lucide-react';
+import { useTheme, type ThemePreference } from '../lib/theme';
 import { useStore } from '../store/useStore';
 import { useAuth } from '../hooks/useAuth';
 import { Modal } from '../components/ui/Modal';
@@ -29,6 +33,7 @@ import { getActiveStatuses, normalizeSelection } from '../lib/reproductivePolicy
 
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
+  const { preference: themePreference, setTheme } = useTheme();
   const profile = useStore((state) => state.profile);
   const updateProfile = useStore((state) => state.updateProfile);
   const resetOnboarding = useStore((state) => state.resetOnboarding);
@@ -272,6 +277,42 @@ export const Settings: React.FC = () => {
           </div>
         )}
         {error && <p className="text-xs text-red-600">{error}</p>}
+      </div>
+
+      {/* Appearance */}
+      <div className="card-editorial p-6 space-y-3">
+        <div>
+          <h2 className="font-editorial text-xl font-semibold text-cocoa-900">Appearance</h2>
+          <p className="text-xs text-cocoa-600 mt-0.5">
+            Choose light, dark, or match your device setting.
+          </p>
+        </div>
+        <div role="group" aria-label="Color theme" className="grid grid-cols-3 gap-2.5 max-w-md">
+          {(
+            [
+              { id: 'system', label: 'System', Icon: Monitor },
+              { id: 'light', label: 'Light', Icon: Sun },
+              { id: 'dark', label: 'Dark', Icon: Moon },
+            ] as const satisfies ReadonlyArray<{ id: ThemePreference; label: string; Icon: React.ComponentType<{ className?: string }> }>
+          ).map(({ id, label, Icon }) => {
+            const active = themePreference === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTheme(id)}
+                aria-pressed={active}
+                className={`flex items-center justify-center gap-2 px-3 py-2 rounded-2xl border text-xs font-medium transition-all ${active
+                  ? 'bg-rose-50 border-rose-400 text-rose-900 ring-1 ring-rose-400 font-semibold'
+                  : 'bg-white/70 border-cream-200 text-cocoa-700 hover:bg-cream-50'
+                  }`}
+              >
+                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Profile Preferences */}

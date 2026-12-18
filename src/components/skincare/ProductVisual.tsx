@@ -32,6 +32,7 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
   if (imageUrl && !imgFailed) {
     return (
       <div
+        data-product-photo
         className={`${CONTAINER_SIZES[size]} bg-white border border-cream-200/90 shadow-2xs overflow-hidden flex items-center justify-center shrink-0`}
       >
         <img

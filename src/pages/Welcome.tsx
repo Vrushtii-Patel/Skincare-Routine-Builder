@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { ShieldCheck } from 'lucide-react';
+import { Moon, ShieldCheck, Sun } from 'lucide-react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useStore } from '../store/useStore';
 import { createSerumBottle } from '../components/skincare/SerumBottle3D';
 import { logError } from '../lib/safeLog';
 import { friendlySignInError, isCancelledSignIn } from '../lib/signInErrors';
+import { useTheme } from '../lib/theme';
 import '../styles/melli.css';
 
 // Exact Flight Keyframes from Melli Specification
@@ -148,6 +149,7 @@ function computeScrollProgress(vh: number): number {
 
 export const Welcome: React.FC = () => {
   const navigate = useNavigate();
+  const { isDark, toggleTheme } = useTheme();
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const isOnboarded = useStore((state) => state.profile.isOnboarded);
@@ -596,7 +598,7 @@ export const Welcome: React.FC = () => {
     <div className="melli-page">
       {/* 4-Point Star Loader */}
       <div className="loader" id="loader" ref={loaderRef}>
-        <svg viewBox="0 0 40 40" fill="#3D2630" aria-label="Loading Skincare Routine">
+        <svg viewBox="0 0 40 40" fill="currentColor" aria-label="Loading Skincare Routine">
           <path d="M20 0c1.2 11.5 8.5 18.8 20 20-11.5 1.2-18.8 8.5-20 20-1.2-11.5-8.5-18.8-20-20C11.5 18.8 18.8 11.5 20 0z" />
         </svg>
       </div>
@@ -614,6 +616,15 @@ export const Welcome: React.FC = () => {
           <a href="#science">The Science</a>
           <a href="#contact">Get in Touch</a>
         </div>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="nav__theme"
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {isDark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
+        </button>
         <button onClick={handleTryDemo} className="nav__demo nav__try" aria-label="Try demo without signing in">
           Try demo
         </button>
