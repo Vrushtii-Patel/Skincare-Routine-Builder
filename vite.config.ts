@@ -1,12 +1,61 @@
-import { defineConfig as defineViteConfig } from 'vite';
+import { defineConfig as defineViteConfig, type Plugin } from 'vite';
 import { defineConfig as defineVitestConfig, mergeConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import crypto from 'crypto';
+import fs from 'fs';
 import path from 'path';
+
+function collectDistFiles(dir: string, root: string): string[] {
+  const results: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '.DS_Store') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectDistFiles(full, root));
+    } else {
+      const rel = '/' + path.relative(root, full).split(path.sep).join('/');
+      results.push(rel);
+    }
+  }
+  return results;
+}
+
+/** Injects built static assets and route chunks into dist/sw.js for full offline support. */
+function pwaPrecachePlugin(): Plugin {
+  return {
+    name: 'pwa-precache',
+    apply: 'build',
+    closeBundle() {
+      const distDir = path.resolve(__dirname, 'dist');
+      const swPath = path.join(distDir, 'sw.js');
+      if (!fs.existsSync(swPath)) return;
+
+      const assets = collectDistFiles(distDir, distDir)
+        .filter((url) => url !== '/sw.js' && !url.startsWith('/assets/firebase-'))
+        .sort();
+      const precacheUrls = Array.from(new Set(['/', ...assets]));
+      const hash = crypto
+        .createHash('sha256')
+        .update(precacheUrls.join('|'))
+        .digest('hex')
+        .slice(0, 12);
+
+      const source = fs.readFileSync(swPath, 'utf8');
+      const updated = source
+        .replace(/const CACHE_VERSION = '[^']*';/, `const CACHE_VERSION = 'skincare-ritual-${hash}';`)
+        .replace(
+          /const PRECACHE_URLS = \[[^\]]*\];/,
+          `const PRECACHE_URLS = ${JSON.stringify(precacheUrls, null, 2)};`
+        );
+      fs.writeFileSync(swPath, updated, 'utf8');
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default mergeConfig(
   defineViteConfig({
-    plugins: [react()],
+    plugins: [react(), pwaPrecachePlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

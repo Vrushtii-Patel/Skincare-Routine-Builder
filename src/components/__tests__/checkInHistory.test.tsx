@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { CheckInHistory } from '../history/CheckInHistory';
@@ -70,5 +70,24 @@ describe('AppLayout skip link', () => {
         const skip = screen.getByRole('link', { name: 'Skip to main content' });
         await userEvent.click(skip);
         expect(screen.getByRole('main')).toHaveFocus();
+    });
+
+    it('shows an offline notice when the browser goes offline and hides it when back online', () => {
+        render(
+            <MemoryRouter initialEntries={['/today']}>
+                <AppLayout />
+            </MemoryRouter>
+        );
+        expect(screen.queryByRole('complementary', { name: 'Offline notice' })).not.toBeInTheDocument();
+
+        act(() => {
+            window.dispatchEvent(new Event('offline'));
+        });
+        expect(screen.getByRole('complementary', { name: 'Offline notice' })).toBeInTheDocument();
+
+        act(() => {
+            window.dispatchEvent(new Event('online'));
+        });
+        expect(screen.queryByRole('complementary', { name: 'Offline notice' })).not.toBeInTheDocument();
     });
 });

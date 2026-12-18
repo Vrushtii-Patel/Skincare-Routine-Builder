@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { useStore } from '../../store/useStore';
@@ -10,6 +10,19 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 export const AppLayout: React.FC = () => {
   const isGuest = useStore((state) => state.isGuest);
   const user = useStore((state) => state.user);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine
+  );
+  useEffect(() => {
+    const goOnline = () => setIsOnline(true);
+    const goOffline = () => setIsOnline(false);
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => {
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+    };
+  }, []);
   const location = useLocation();
   useDocumentTitle(location.pathname);
   // When a page changes, the element that had focus is usually gone and focus falls back to the
@@ -57,6 +70,12 @@ export const AppLayout: React.FC = () => {
           <Link to="/settings" className="font-semibold underline underline-offset-2">
             Sign in to keep your own routine
           </Link>
+        </aside>
+      )}
+
+      {!isOnline && (
+        <aside aria-label="Offline notice" className="relative z-10 bg-cream-100 text-cocoa-800 text-xs sm:text-sm text-center px-4 py-2 border-b border-cream-200">
+          You&apos;re offline — your routine, shelf, and check-ins work and stay saved on this device.
         </aside>
       )}
 
