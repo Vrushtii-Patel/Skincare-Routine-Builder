@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowRight, Sparkles, ShieldCheck, AlertCircle } from 'lucide-react';
 import { Modal } from '../components/ui/Modal';
 import { useQuizState } from './quiz/useQuizState';
@@ -14,6 +14,17 @@ import { QuizStep7 } from './quiz/steps/QuizStep7';
 
 export const Quiz: React.FC = () => {
   const quiz = useQuizState();
+  // When a step changes, the button that was focused is removed from the page. Move focus to the
+  // new step's container so keyboard users stay in the flow and screen readers announce it.
+  const stepRef = useRef<HTMLDivElement>(null);
+  const isFirstStep = useRef(true);
+  useEffect(() => {
+    if (isFirstStep.current) {
+      isFirstStep.current = false;
+      return;
+    }
+    stepRef.current?.focus();
+  }, [quiz.currentStep]);
   const { currentStep, hasSkinAnswer, age, gender, isAgeInvalid, isSkinGuideOpen, setIsSkinGuideOpen, totalSteps, handleNext, handleBack } = quiz;
 
   return (
@@ -44,7 +55,7 @@ export const Quiz: React.FC = () => {
       </div>
 
       {/* Step Content */}
-      <div className="card-editorial p-6 sm:p-8 space-y-6 [&_h2]:break-words">
+      <div ref={stepRef} tabIndex={-1} className="card-editorial p-6 sm:p-8 space-y-6 [&_h2]:break-words focus:outline-none">
         {quiz.currentStep === 0 && <QuizStep0 quiz={quiz} />}
         {quiz.currentStep === 1 && <QuizStep1 quiz={quiz} />}
         {quiz.currentStep === 2 && <QuizStep2 quiz={quiz} />}
