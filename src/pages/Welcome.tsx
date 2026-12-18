@@ -1186,7 +1186,7 @@ export const Welcome: React.FC = () => {
                   <li><a href="#top">Back to Top</a></li>
                   <li>
                     <a
-                      href="https://github.com/vrushti-gates/Skincare-routine-builder"
+                      href="https://github.com/Vrushtii-Patel/Skincare-Routine-Builder"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="foot__github-link"
