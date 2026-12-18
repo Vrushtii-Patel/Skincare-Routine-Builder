@@ -191,8 +191,8 @@ export const Today: React.FC = () => {
                 type="button"
                 onClick={() => handleToggleCheckIn('am')}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${isTodayAmComplete
-                    ? 'bg-sage-600 text-white shadow-2xs'
-                    : 'bg-cream-100 text-cocoa-700 hover:bg-cream-200'
+                  ? 'bg-sage-600 text-white shadow-2xs'
+                  : 'bg-cream-100 text-cocoa-700 hover:bg-cream-200'
                   }`}
               >
                 {isTodayAmComplete ? (
@@ -203,7 +203,7 @@ export const Today: React.FC = () => {
                 ) : (
                   <>
                     <Circle className="w-4 h-4" />
-                    <span>Mark Complete</span>
+                    <span className="whitespace-nowrap">Mark Complete</span>
                   </>
                 )}
               </button>
@@ -226,7 +226,7 @@ export const Today: React.FC = () => {
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-xs sm:text-sm text-cocoa-900 truncate">
+                          <span className="font-medium text-xs sm:text-sm text-cocoa-900 line-clamp-2 break-words leading-snug">
                             {item.product ? item.product.name : `Missing ${item.slot}`}
                           </span>
                           <span className="badge-cream text-[10px] capitalize shrink-0">
@@ -314,8 +314,8 @@ export const Today: React.FC = () => {
                 type="button"
                 onClick={() => handleToggleCheckIn('pm')}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${isTodayPmComplete
-                    ? 'bg-lavender-700 text-white shadow-2xs'
-                    : 'bg-cream-100 text-cocoa-700 hover:bg-cream-200'
+                  ? 'bg-lavender-700 text-white shadow-2xs'
+                  : 'bg-cream-100 text-cocoa-700 hover:bg-cream-200'
                   }`}
               >
                 {isTodayPmComplete ? (
@@ -326,7 +326,7 @@ export const Today: React.FC = () => {
                 ) : (
                   <>
                     <Circle className="w-4 h-4" />
-                    <span>Mark Complete</span>
+                    <span className="whitespace-nowrap">Mark Complete</span>
                   </>
                 )}
               </button>
@@ -349,7 +349,7 @@ export const Today: React.FC = () => {
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-xs sm:text-sm text-cocoa-900 truncate">
+                          <span className="font-medium text-xs sm:text-sm text-cocoa-900 line-clamp-2 break-words leading-snug">
                             {item.product ? item.product.name : `Missing ${item.slot}`}
                           </span>
                           <span className="badge-lavender text-[10px] capitalize shrink-0">
@@ -442,8 +442,8 @@ export const Today: React.FC = () => {
               type="button"
               onClick={() => handleFeelSelect(feel.id)}
               className={`p-3 rounded-2xl border text-center transition-all ${selectedFeel === feel.id
-                  ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 text-lavender-950 font-semibold shadow-2xs'
-                  : 'bg-white/80 border-cream-200 text-cocoa-700 hover:border-cream-300 hover:bg-cream-50'
+                ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 text-lavender-950 font-semibold shadow-2xs'
+                : 'bg-white/80 border-cream-200 text-cocoa-700 hover:border-cream-300 hover:bg-cream-50'
                 }`}
             >
               <span className="text-lg block mb-0.5">{feel.emoji}</span>
@@ -495,8 +495,8 @@ export const Today: React.FC = () => {
                   </span>
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${expiry.isExpired
-                        ? 'bg-rose-100 text-rose-800'
-                        : 'bg-cream-200 text-cocoa-800'
+                      ? 'bg-rose-100 text-rose-800'
+                      : 'bg-cream-200 text-cocoa-800'
                       }`}
                   >
                     {expiry.status === 'expired' ? 'Expired' : `${expiry.daysRemaining}d left`}

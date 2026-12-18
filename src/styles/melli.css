@@ -2757,3 +2757,17 @@ body.at-foot #bee {
     display: none !important;
   }
 }
+
+/* Header buttons stay on one line when the bar is narrow (e.g. 390px phones) */
+.melli-page .nav__cta,
+.melli-page .nav__demo {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Very narrow phones: the header's demo link is also in the footer, so drop it here to keep the CTA on screen */
+@media (max-width: 420px) {
+  .melli-page .nav__try {
+    display: none;
+  }
+}

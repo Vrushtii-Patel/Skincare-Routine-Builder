@@ -612,7 +612,7 @@ export const Welcome: React.FC = () => {
           <a href="#science">The Science</a>
           <a href="#contact">Get in Touch</a>
         </div>
-        <button onClick={handleTryDemo} className="nav__demo" aria-label="Try the demo without signing in">
+        <button onClick={handleTryDemo} className="nav__demo nav__try" aria-label="Try the demo without signing in">
           Try demo
         </button>
         <button

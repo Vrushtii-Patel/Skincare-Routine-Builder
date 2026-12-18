@@ -8,14 +8,18 @@ export const Navbar: React.FC = () => {
   const profile = useStore((state) => state.profile);
   const { currentStreak, isTodayAmComplete, isTodayPmComplete } = useStreak();
 
+  // `short` is the label on the narrow mobile bar only; `label` is the full name used everywhere else
   const navItems = [
-    { to: '/today', label: 'Today' },
-    { to: '/routine', label: 'Routine' },
-    { to: '/week', label: 'Week Plan' },
-    { to: '/shelf', label: 'Shelf' },
-    { to: '/compatibility', label: 'Checker' },
-    { to: '/settings', label: 'Profile' },
+    { to: '/today', label: 'Today', short: 'Today' },
+    { to: '/routine', label: 'Routine', short: 'Routine' },
+    { to: '/week', label: 'Week Plan', short: 'Week' },
+    { to: '/shelf', label: 'Shelf', short: 'Shelf' },
+    { to: '/compatibility', label: 'Checker', short: 'Checker' },
+    { to: '/settings', label: 'Profile', short: 'Profile' },
   ];
+
+  const focusRing =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2';
 
   return (
     <>
@@ -40,16 +44,15 @@ export const Navbar: React.FC = () => {
           </NavLink>
 
           {/* Desktop Frosted Links Pill (No icons, matching landing page) */}
-          <nav className="hidden md:flex items-center gap-1.5 bg-white/75 backdrop-blur-md p-1.5 rounded-full border border-white/90 shadow-2xs">
+          <nav aria-label="Main" className="hidden md:flex items-center gap-1.5 bg-white/75 backdrop-blur-md p-1.5 rounded-full border border-white/90 shadow-2xs">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `px-5 py-1.5 rounded-full text-[13.5px] transition-all duration-200 ${
-                    isActive
-                      ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] text-white shadow-xs font-semibold'
-                      : 'text-cocoa-500 hover:text-cocoa-900 hover:bg-white/60 font-medium'
+                  `px-5 py-1.5 rounded-full text-[13.5px] whitespace-nowrap transition-all duration-200 ${focusRing} ${isActive
+                    ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] text-white shadow-xs font-semibold'
+                    : 'text-cocoa-500 hover:text-cocoa-900 hover:bg-white/60 font-medium'
                   }`
                 }
               >
@@ -65,8 +68,11 @@ export const Navbar: React.FC = () => {
                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border backdrop-blur-md transition-all bg-white/85 text-rose-800 border-rose-300 shadow-2xs"
                 title={`${currentStreak} day streak. Today: AM ${isTodayAmComplete ? '✓' : '—'}, PM ${isTodayPmComplete ? '✓' : '—'}`}
               >
-                <Flame className="w-3.5 h-3.5 text-rose-500 fill-rose-500 animate-pulse" />
+                <Flame aria-hidden="true" className="w-3.5 h-3.5 text-rose-500 fill-rose-500 animate-pulse" />
                 <span>{currentStreak}d streak</span>
+                <span className="sr-only">
+                  {`. Today: morning routine ${isTodayAmComplete ? 'complete' : 'not complete'}, evening routine ${isTodayPmComplete ? 'complete' : 'not complete'}`}
+                </span>
               </div>
             </div>
           )}
@@ -74,20 +80,20 @@ export const Navbar: React.FC = () => {
       </header>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/85 backdrop-blur-xl border-t border-white/80 px-2 py-2 flex items-center justify-around shadow-soft-lg">
+      <nav aria-label="Main" className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/85 backdrop-blur-xl border-t border-white/80 px-2 py-2 flex items-center justify-around shadow-soft-lg">
         {navItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
+            aria-label={item.label}
             className={({ isActive }) =>
-              `px-3 py-1.5 rounded-2xl text-[12px] transition-all ${
-                isActive
-                  ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] text-white font-semibold shadow-2xs'
-                  : 'text-cocoa-500 hover:text-cocoa-900 font-medium'
+              `flex-1 min-w-0 px-1 py-1.5 rounded-2xl text-[11px] text-center whitespace-nowrap transition-all ${focusRing} ${isActive
+                ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] text-white font-semibold shadow-2xs'
+                : 'text-cocoa-500 hover:text-cocoa-900 font-medium'
               }`
             }
           >
-            <span>{item.label}</span>
+            <span>{item.short}</span>
           </NavLink>
         ))}
       </nav>
