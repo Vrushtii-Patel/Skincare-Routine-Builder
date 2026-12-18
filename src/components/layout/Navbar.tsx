@@ -27,7 +27,7 @@ export const Navbar: React.FC = () => {
       <header className="sticky top-0 z-40 bg-white/65 backdrop-blur-xl border-b border-white/70 px-4 sm:px-8 py-3.5 transition-all shadow-2xs">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Logo & Brand */}
-          <NavLink to="/today" className="flex items-center gap-3 group focus:outline-none">
+          <NavLink to="/today" className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-4 rounded-full">
             <div className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center text-rose-700 shadow-2xs group-hover:scale-105 transition-transform">
               <svg viewBox="0 0 40 40" fill="currentColor" className="w-4.5 h-4.5">
                 <path d="M20 0c1.2 11.5 8.5 18.8 20 20-11.5 1.2-18.8 8.5-20 20-1.2-11.5-8.5-18.8-20-20C11.5 18.8 18.8 11.5 20 0z" />

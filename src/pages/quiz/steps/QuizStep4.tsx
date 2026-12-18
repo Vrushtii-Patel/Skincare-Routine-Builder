@@ -78,7 +78,7 @@ export const QuizStep4: React.FC<{ quiz: QuizState }> = ({ quiz }) => {
                                 <button
                                     type="button"
                                     onClick={() => toggleExpandedIngredient(item.id)}
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-lavender-700 hover:text-lavender-900 focus:outline-none transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-lavender-700 hover:text-lavender-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 rounded transition-colors cursor-pointer"
                                     aria-expanded={isExpanded}
                                 >
                                     <span>{isExpanded ? 'Hide details' : 'Learn more'}</span>
