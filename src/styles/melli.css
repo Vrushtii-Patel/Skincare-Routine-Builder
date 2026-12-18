@@ -2771,3 +2771,10 @@ body.at-foot #bee {
     display: none;
   }
 }
+
+/* Phone header: keep a visible gap between the wordmark and the header links */
+@media (max-width: 580px) {
+  .melli-page .logo {
+    margin-right: 14px;
+  }
+}
