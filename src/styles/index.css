@@ -45,6 +45,13 @@
     font-family: inherit;
   }
 
+  /* Every control gets a visible keyboard focus ring. Components that draw their own ring
+     (focus-visible:ring-*) override this, because utilities load after base styles. */
+  :focus-visible {
+    outline: 2px solid #9A4A68;
+    outline-offset: 2px;
+  }
+
   h1,
   h2,
   h3,

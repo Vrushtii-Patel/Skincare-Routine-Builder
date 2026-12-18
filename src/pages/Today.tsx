@@ -16,6 +16,8 @@ import {
 import confetti from 'canvas-confetti';
 import { format, parseISO } from 'date-fns';
 import { useStore } from '../store/useStore';
+import { CheckInHistory } from '../components/history/CheckInHistory';
+import { FEEL_OPTIONS } from '../lib/history';
 import { useRoutineSlots } from '../hooks/useRoutineSlots';
 import { useStreak } from '../hooks/useStreak';
 import { useWeeklyPlan } from '../hooks/useWeeklyPlan';
@@ -55,6 +57,7 @@ export const Today: React.FC = () => {
     todayRecord.skinFeel || undefined
   );
   const [reactionNotes, setReactionNotes] = useState(todayRecord.notes || '');
+  const [announcement, setAnnouncement] = useState('');
 
   // Products expiring soon or expired
   const expiringProducts = products
@@ -64,6 +67,9 @@ export const Today: React.FC = () => {
   const handleToggleCheckIn = (routine: 'am' | 'pm') => {
     const nextState = routine === 'am' ? !isTodayAmComplete : !isTodayPmComplete;
     recordRoutineCheckIn(todayDate, routine, nextState);
+    setAnnouncement(
+      `${routine === 'am' ? 'Morning' : 'Evening'} routine ${nextState ? 'marked complete' : 'marked not complete'}`
+    );
 
     if (nextState) {
       try {
@@ -72,6 +78,7 @@ export const Today: React.FC = () => {
           spread: 60,
           origin: { y: 0.8 },
           colors: ['#C496A1', '#919D85', '#8E88A3', '#EBE1C6'],
+          disableForReducedMotion: true,
         });
       } catch {
         // Fallback gracefully
@@ -95,6 +102,11 @@ export const Today: React.FC = () => {
 
   return (
     <div className="space-y-8 animate-fade-in">
+      {/* Reads out check-in changes to screen reader users */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
+
       {/* Header & Personal Profile Overview */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-cream-200">
         <div>
@@ -190,6 +202,7 @@ export const Today: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleToggleCheckIn('am')}
+                aria-label={isTodayAmComplete ? 'Completed: morning routine. Press to undo' : 'Mark Complete: morning routine'}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${isTodayAmComplete
                   ? 'bg-sage-600 text-white shadow-2xs'
                   : 'bg-cream-100 text-cocoa-700 hover:bg-cream-200'
@@ -313,6 +326,7 @@ export const Today: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleToggleCheckIn('pm')}
+                aria-label={isTodayPmComplete ? 'Completed: evening routine. Press to undo' : 'Mark Complete: evening routine'}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${isTodayPmComplete
                   ? 'bg-lavender-700 text-white shadow-2xs'
                   : 'bg-cream-100 text-cocoa-700 hover:bg-cream-200'
@@ -429,24 +443,19 @@ export const Today: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-          {([
-            { id: 'great', label: 'Radiant', emoji: '✨' },
-            { id: 'good', label: 'Balanced', emoji: '🌿' },
-            { id: 'neutral', label: 'Normal', emoji: '☁️' },
-            { id: 'tight', label: 'Dry / Tight', emoji: '💧' },
-            { id: 'irritated', label: 'Irritated', emoji: '⚠️' },
-          ] as const).map((feel) => (
+        <div role="group" aria-label="Skin feel today" className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          {FEEL_OPTIONS.map((feel) => (
             <button
               key={feel.id}
               type="button"
               onClick={() => handleFeelSelect(feel.id)}
+              aria-pressed={selectedFeel === feel.id}
               className={`p-3 rounded-2xl border text-center transition-all ${selectedFeel === feel.id
                 ? 'bg-lavender-50/90 border-lavender-400 ring-1 ring-lavender-400 text-lavender-950 font-semibold shadow-2xs'
                 : 'bg-white/80 border-cream-200 text-cocoa-700 hover:border-cream-300 hover:bg-cream-50'
                 }`}
             >
-              <span className="text-lg block mb-0.5">{feel.emoji}</span>
+              <span aria-hidden="true" className="text-lg block mb-0.5">{feel.emoji}</span>
               <span className="text-xs">{feel.label}</span>
             </button>
           ))}
@@ -459,6 +468,7 @@ export const Today: React.FC = () => {
         <div>
           <textarea
             rows={2}
+            aria-label="Skin notes for today"
             value={reactionNotes}
             onChange={(e) => setReactionNotes(e.target.value)}
             onBlur={handleNotesBlur}
@@ -467,6 +477,8 @@ export const Today: React.FC = () => {
           />
         </div>
       </div>
+
+      <CheckInHistory checkIns={checkIns} todayDate={todayDate} />
 
       {/* Freshness & Quick Navigation Shelf */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

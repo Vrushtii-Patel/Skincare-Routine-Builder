@@ -242,3 +242,13 @@ npm run preview
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+---
+
+## Accessibility & journaling additions
+
+- **Skip link and page titles:** keyboard users get a "Skip to main content" link as the first Tab stop, and the browser tab title follows the current screen (`useDocumentTitle`).
+- **Keyboard focus:** every control shows a visible focus ring (2px, 5.4:1 contrast on the page background).
+- **Screen reader announcements:** ticking off a routine is announced, the skin-feel picker reports which option is selected, and confetti respects reduced-motion settings.
+- **30-day history (Today page):** `lib/history.ts` turns saved check-ins into a window of days. Each day is shown with dots, an emoji and a full sentence for screen readers, so nothing relies on colour alone.
+- **Calendar export (Week page):** `lib/exportIcs.ts` builds a weekly repeating `.ics` file for the mornings and evenings in the plan, with the day's steps in each event. It is built in the browser and nothing is uploaded.

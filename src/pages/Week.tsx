@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  CalendarPlus,
   Calendar as CalendarIcon,
   AlertCircle,
   CheckCircle,
@@ -20,6 +21,7 @@ import { loadReferenceData } from '../lib/loadData';
 import { Day } from '../types';
 import { ProductVisual } from '../components/skincare/ProductVisual';
 import { Modal } from '../components/ui/Modal';
+import { buildRoutineIcs, DEFAULT_AM_TIME, DEFAULT_PM_TIME } from '../lib/exportIcs';
 import {
   DefaultsDisclosureNotice,
   PregnancyProfilePlanAdvisory,
@@ -46,6 +48,9 @@ export const Week: React.FC = () => {
   const [selectedDay, setSelectedDay] = useState<Day>(() => getDayOfWeek(todayDate));
   const [expandedDay, setExpandedDay] = useState<Day | null>(null);
   const [inspectProductId, setInspectProductId] = useState<string | null>(null);
+  const [amTime, setAmTime] = useState(DEFAULT_AM_TIME);
+  const [pmTime, setPmTime] = useState(DEFAULT_PM_TIME);
+  const [exportMessage, setExportMessage] = useState('');
 
   const ingredientMap = useMemo(() => {
     const refData = loadReferenceData();
@@ -55,6 +60,27 @@ export const Week: React.FC = () => {
   const productMap = new Map(products.map((p) => [p.id, p]));
 
   const inspectedProduct = inspectProductId ? productMap.get(inspectProductId) : null;
+  const handleExportCalendar = () => {
+    const ics = buildRoutineIcs(plan, products, { today: todayDate, amTime, pmTime });
+    if (!ics) {
+      setExportMessage('Add products to your shelf first. There are no routine steps to export yet.');
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'skincare-routine.ics';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setExportMessage('Downloaded skincare-routine.ics. Open it to add the weekly reminders to your calendar.');
+    } catch {
+      setExportMessage('Could not create the calendar file in this browser.');
+    }
+  };
+
   const hasBasicSteps =
     plan.everyRoutine.AM.length > 0 || plan.everyRoutine.PM.length > 0;
   const hasRetinoid = (productId: string) =>
@@ -131,6 +157,48 @@ export const Week: React.FC = () => {
           </span>
         </div>
       </div>
+
+      {/* Calendar export: runs in the browser, so the routine never leaves the device */}
+      <section aria-labelledby="calendar-export-heading" className="card-editorial p-5 space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="calendar-export-heading" className="font-editorial text-base font-semibold text-cocoa-900">
+              Add your routine to a calendar
+            </h2>
+            <p className="text-xs text-cocoa-600 max-w-md">
+              Download weekly reminders for the mornings and evenings in this plan. They repeat each week and
+              list that day&apos;s steps.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="text-xs font-medium text-cocoa-700 flex flex-col gap-1">
+              Morning at
+              <input
+                type="time"
+                value={amTime}
+                onChange={(event) => setAmTime(event.target.value)}
+                className="rounded-xl border border-cream-300 bg-white/80 px-3 py-1.5 text-xs text-cocoa-900"
+              />
+            </label>
+            <label className="text-xs font-medium text-cocoa-700 flex flex-col gap-1">
+              Evening at
+              <input
+                type="time"
+                value={pmTime}
+                onChange={(event) => setPmTime(event.target.value)}
+                className="rounded-xl border border-cream-300 bg-white/80 px-3 py-1.5 text-xs text-cocoa-900"
+              />
+            </label>
+            <button type="button" onClick={handleExportCalendar} className="btn-primary text-xs">
+              <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Download calendar file</span>
+            </button>
+          </div>
+        </div>
+        <p role="status" aria-live="polite" className="text-xs text-cocoa-700 min-h-[1rem]">
+          {exportMessage}
+        </p>
+      </section>
 
       {/* Defaults Planning Disclosure Banner */}
       <DefaultsDisclosureNotice />
