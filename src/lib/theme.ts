@@ -5,7 +5,7 @@ export type ResolvedTheme = 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'skincare_theme';
 export const LIGHT_THEME_COLOR = '#FFF1F4';
-export const DARK_THEME_COLOR = '#160E13';
+export const DARK_THEME_COLOR = '#211C26';
 
 const THEME_CHANGE_EVENT = 'skincare-theme-change';
 

@@ -204,6 +204,8 @@ body.on-dark .melli-page .nav__links a.active::after {
   font-size: clamp(13.5px, 0.95vw, 14.5px);
   letter-spacing: -0.01em;
   padding: 9px 22px;
+  white-space: nowrap;
+  flex-shrink: 0;
   background: linear-gradient(135deg, #441F2E 0%, #2D141F 100%);
   color: #FFFFFF !important;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -241,7 +243,7 @@ body.on-dark .melli-page .nav__links a.active::after {
   transform: translateY(-1px);
 }
 
-.melli-page .nav__theme + .nav__demo {
+.melli-page .nav__theme+.nav__demo {
   margin-left: 0;
 }
 
@@ -312,6 +314,7 @@ body.on-dark .nav {
   pointer-events: none;
   opacity: 1;
   transition: opacity 0.4s ease, filter 0.4s ease;
+  filter: drop-shadow(0 22px 34px rgba(61, 38, 48, 0.16));
 }
 
 #bee.ready {
@@ -322,7 +325,7 @@ body[data-active-section="science"] #bee {
   z-index: 15 !important;
   opacity: 1 !important;
   pointer-events: none !important;
-  filter: drop-shadow(0 18px 40px rgba(216, 143, 166, 0.35));
+  filter: drop-shadow(0 24px 36px rgba(61, 38, 48, 0.22));
 }
 
 /* SECTIONS */
@@ -2787,33 +2790,6 @@ body.at-foot #bee {
 
 /* Header buttons stay on one line when the bar is narrow (e.g. 390px phones) */
 .melli-page .nav__cta,
-.melli-page .nav__theme {
-  margin-left: auto;
-  margin-right: 10px;
-  width: 34px;
-  height: 34px;
-  border-radius: 9999px;
-  border: 1px solid rgba(185, 111, 135, 0.35);
-  background: rgba(255, 255, 255, 0.72);
-  color: inherit;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
-}
-
-.melli-page .nav__theme:hover {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(185, 111, 135, 0.6);
-  transform: translateY(-1px);
-}
-
-.melli-page .nav__theme + .nav__demo {
-  margin-left: 0;
-}
-
 .melli-page .nav__demo {
   white-space: nowrap;
   flex-shrink: 0;
@@ -2835,245 +2811,309 @@ body.at-foot #bee {
 
 /* ============================================================================
    DARK MODE FOR LANDING PAGE (.melli-page)
+   Palette: Main #211C26 | Secondary #302733 | Primary #FAF4F7
+            Secondary #D4C3CF | Accent #C45D83 | CTA #A23D63
    ============================================================================ */
 html.dark .melli-page {
-  --ink: #FAF0F4;
-  --muted: #BFA6B1;
-  --lilac: #160E13;
-  --hero-bg: #160E13;
-  --light-pink: #22151C;
-  --dusty-rose: #DE95AC;
-  --num: rgba(232, 162, 185, 0.72);
-  --violet: #DE95AC;
-  color: var(--ink);
-  background: var(--lilac);
+  --ink: #FAF4F7;
+  --muted: #D4C3CF;
+  --lilac: #211C26;
+  --hero-bg: #211C26;
+  --light-pink: #302733;
+  --dusty-rose: #C45D83;
+  --num: #C45D83;
+  --violet: #C45D83;
+  color: #FAF4F7;
+  background: #211C26;
 }
 
 html.dark .loader {
-  background: #160E13;
-  color: #FAF0F4;
+  background: #211C26;
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .nav {
-  color: #FAF0F4;
+  color: #FAF4F7;
 }
 
 html.dark body.scrolled .melli-page .nav {
-  background: rgba(24, 15, 20, 0.88);
-  border-bottom-color: rgba(216, 143, 166, 0.2);
-  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
+  background: rgba(33, 28, 38, 0.9);
+  border-bottom-color: rgba(196, 93, 131, 0.28);
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.42);
 }
 
-html.dark .melli-page .nav__theme {
-  background: rgba(42, 26, 34, 0.86);
-  border-color: rgba(216, 143, 166, 0.34);
-  color: #F7D4E0;
-}
-
-html.dark .melli-page .nav__theme:hover {
-  background: rgba(58, 36, 48, 0.96);
-  border-color: rgba(232, 162, 185, 0.58);
+html.dark .melli-page .nav__links a {
+  color: #D4C3CF;
 }
 
 html.dark .melli-page .nav__links a:hover,
 html.dark .melli-page .nav__links a.active {
-  background: rgba(44, 27, 36, 0.82);
-  border-color: rgba(216, 143, 166, 0.3);
-  color: #FAF0F4;
+  background: #302733;
+  border-color: rgba(196, 93, 131, 0.48);
+  color: #FAF4F7;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+html.dark .melli-page .nav__links a::after {
+  background: #C45D83;
+}
+
+html.dark .melli-page .nav__demo {
+  color: #FAF4F7;
+  text-decoration-color: rgba(196, 93, 131, 0.85);
+}
+
+html.dark .melli-page .nav__demo:hover {
+  color: #FFFFFF;
+  text-decoration-color: #C45D83;
+}
+
+html.dark .melli-page .nav__theme {
+  background: #302733;
+  border-color: rgba(196, 93, 131, 0.42);
+  color: #FAF4F7;
+}
+
+html.dark .melli-page .nav__theme:hover {
+  background: #3B3040;
+  border-color: #C45D83;
 }
 
 html.dark .melli-page .nav__cta,
 html.dark .melli-page .hero__cta-btn,
 html.dark .melli-page .cta .cta__btn,
 html.dark .melli-page .foot__cta-btn {
-  background: linear-gradient(135deg, #9E4E68 0%, #7C374F 100%);
-  color: #FFFFFF !important;
-  border-color: rgba(255, 212, 226, 0.26);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(135deg, #B64972 0%, #A23D63 100%);
+  color: #FAF4F7 !important;
+  border: 1px solid rgba(196, 93, 131, 0.5);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
 }
 
 html.dark .melli-page .nav__cta:hover,
 html.dark .melli-page .hero__cta-btn:hover,
 html.dark .melli-page .cta .cta__btn:hover,
 html.dark .melli-page .foot__cta-btn:hover {
-  background: linear-gradient(135deg, #B25B77 0%, #8C405A 100%);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(135deg, #C45D83 0%, #AE456D 100%);
+  border-color: rgba(250, 244, 247, 0.35);
+  box-shadow: 0 12px 28px rgba(162, 61, 99, 0.38);
 }
 
 html.dark .melli-page .hero {
-  background:
-    linear-gradient(180deg, rgba(22, 14, 19, 0.86) 0%, rgba(28, 17, 23, 0.84) 70%, rgba(22, 14, 19, 0.96) 100%),
-    url("https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261016_130303_301c35dd-e2d1-4b40-a396-2b53f884d787.png") center/cover no-repeat;
+  background: radial-gradient(ellipse 68% 58% at 50% 44%, #302733 0%, #261F2B 58%, #211C26 100%);
+}
+
+html.dark #bee {
+  filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.58));
+}
+
+html.dark .melli-page .hero h1 {
+  color: #FAF4F7;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.4);
+}
+
+html.dark .melli-page .hero__tagline {
+  color: #FAF4F7 !important;
+}
+
+html.dark .melli-page .hero__side p,
+html.dark .melli-page .hero__desc {
+  color: #D4C3CF !important;
+}
+
+html.dark .melli-page .hero__cta-sub {
+  color: #D4C3CF !important;
 }
 
 html.dark .melli-page .pearl-decor {
-  background: radial-gradient(circle at 32% 28%, rgba(255, 212, 226, 0.35) 0%, rgba(216, 143, 166, 0.22) 45%, rgba(68, 31, 46, 0.35) 100%);
-  opacity: 0.45;
+  background: radial-gradient(circle at 32% 28%,
+      rgba(250, 244, 247, 0.42) 0%,
+      rgba(196, 93, 131, 0.38) 48%,
+      rgba(48, 39, 51, 0.9) 100%);
+  box-shadow:
+    inset -2px -2px 6px rgba(33, 28, 38, 0.65),
+    inset 1.5px 1.5px 4px rgba(250, 244, 247, 0.35),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+  opacity: 0.65;
+}
+
+html.dark .melli-page .flower-wrap .flower {
+  filter: brightness(0.76) saturate(0.88) contrast(1.06) drop-shadow(0 20px 36px rgba(0, 0, 0, 0.42));
+  opacity: 0.85;
 }
 
 html.dark .melli-page .section-01,
 html.dark .melli-page .s1 {
-  background: linear-gradient(180deg, #160E13 0%, #1D1218 100%);
+  background: linear-gradient(180deg, #211C26 0%, #27202D 100%);
 }
 
 html.dark .melli-page .section-02,
 html.dark .melli-page .s2 {
-  background: linear-gradient(180deg, #1D1218 0%, #22151C 100%);
+  background: linear-gradient(180deg, #27202D 0%, #302733 100%);
 }
 
 html.dark .melli-page .section-03,
 html.dark .melli-page .s3 {
-  background: linear-gradient(180deg, #22151C 0%, #1C1117 100%);
+  background: linear-gradient(180deg, #302733 0%, #261F2B 100%);
 }
 
 html.dark .melli-page .science-section {
-  background: linear-gradient(180deg, #1C1117 0%, #24161E 50%, #1B1016 100%);
+  background: linear-gradient(180deg, #261F2B 0%, #302733 50%, #211C26 100%);
+}
+
+html.dark .melli-page .section-heading,
+html.dark .melli-page .science-title {
+  color: #FAF4F7;
+}
+
+html.dark .melli-page .section-explanation {
+  color: #D4C3CF;
 }
 
 html.dark .melli-page .step-progress-pill {
-  background: rgba(42, 26, 34, 0.88);
-  color: #EAD8E0;
-  border-color: rgba(216, 143, 166, 0.34);
+  background: #302733;
+  color: #D4C3CF;
+  border-color: rgba(196, 93, 131, 0.38);
 }
 
 html.dark .melli-page .step-progress-pill.is-active {
-  background: #9E4E68;
-  color: #FFFFFF;
-  border-color: #B25B77;
+  background: #A23D63;
+  color: #FAF4F7;
+  border-color: #C45D83;
 }
 
 html.dark .melli-page .step-progress-pill.is-done {
-  background: rgba(158, 78, 104, 0.28);
-  color: #F7D4E0;
-  border-color: rgba(216, 143, 166, 0.45);
+  background: rgba(196, 93, 131, 0.24);
+  color: #FAF4F7;
+  border-color: rgba(196, 93, 131, 0.5);
 }
 
 html.dark .melli-page .step-eyebrow,
 html.dark .melli-page .science-eyebrow,
 html.dark .melli-page .preview-title,
 html.dark .melli-page .step-order-badge {
-  color: #F2B5C8;
+  color: #E287A8;
 }
 
 html.dark .melli-page .step-large-num {
-  color: #DE95AC;
+  color: #C45D83;
 }
 
 html.dark .melli-page .step-sequence-connector {
-  background: rgba(42, 26, 34, 0.92);
-  color: #FAF0F4;
-  border-color: rgba(216, 143, 166, 0.4);
+  background: #302733;
+  color: #FAF4F7;
+  border-color: rgba(196, 93, 131, 0.45);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 html.dark .melli-page .step-sequence-connector:hover {
-  background: #9E4E68;
-  color: #FFFFFF;
-  border-color: #B25B77;
+  background: #A23D63;
+  color: #FAF4F7;
+  border-color: #C45D83;
 }
 
 html.dark .melli-page .benefit-item {
-  color: #EAD8E0;
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .benefit-icon {
-  background: rgba(216, 143, 166, 0.2);
-  color: #F2B5C8;
+  background: rgba(196, 93, 131, 0.22);
+  color: #E896B4;
 }
 
 html.dark .melli-page .section-preview,
 html.dark .melli-page .science-card,
 html.dark .melli-page .science-credibility {
-  background: rgba(34, 21, 28, 0.88);
-  border-color: rgba(216, 143, 166, 0.22);
-  box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.45);
+  background: #302733;
+  border-color: rgba(196, 93, 131, 0.28);
+  box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.42);
 }
 
 html.dark .melli-page .preview-badge-status {
-  background: rgba(158, 78, 104, 0.3);
-  color: #F7D4E0;
+  background: rgba(196, 93, 131, 0.26);
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .preview-chip,
 html.dark .melli-page .step-order-card {
-  background: rgba(48, 30, 39, 0.88);
-  color: #FAF0F4;
-  border-color: rgba(216, 143, 166, 0.25);
+  background: #211C26;
+  color: #FAF4F7;
+  border-color: rgba(196, 93, 131, 0.28);
 }
 
 html.dark .melli-page .preview-routine-row,
 html.dark .melli-page .step-order-name {
-  color: #FAF0F4;
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .routine-tag {
-  background: rgba(158, 78, 104, 0.42);
-  color: #FFE4ED;
+  background: rgba(162, 61, 99, 0.42);
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .routine-flow span {
-  background: rgba(48, 30, 39, 0.85);
-  border-color: rgba(216, 143, 166, 0.28);
-  color: #F1E1E8;
+  background: #211C26;
+  border-color: rgba(196, 93, 131, 0.32);
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .step-order-meta,
 html.dark .melli-page .science-subtitle,
 html.dark .melli-page .science-card__desc,
 html.dark .melli-page .science-credibility__text {
-  color: #C7B0BB;
+  color: #D4C3CF;
 }
 
 html.dark .melli-page .science-card__icon-wrap {
-  background: rgba(216, 143, 166, 0.16);
-  color: #F2B5C8;
+  background: rgba(196, 93, 131, 0.2);
+  color: #E896B4;
 }
 
 html.dark .melli-page .science-card__num {
-  background: rgba(216, 143, 166, 0.18);
-  color: #F7D4E0;
+  background: rgba(196, 93, 131, 0.22);
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .science-card__title,
 html.dark .melli-page .science-credibility__title {
-  color: #FAF0F4;
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .science-card__pill {
-  background: rgba(158, 78, 104, 0.26);
-  color: #F7D4E0;
+  background: rgba(162, 61, 99, 0.28);
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .foot {
-  background: #1B1016;
+  background: #211C26;
 }
 
 html.dark .melli-page .foot__nav {
-  border-top-color: rgba(216, 143, 166, 0.18);
+  border-top-color: rgba(196, 93, 131, 0.24);
+}
+
+html.dark .melli-page .foot .cta .title,
+html.dark .melli-page .foot__col--brand .brand strong,
+html.dark .melli-page .foot__col--brand .brand strong.brand__name {
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .foot .cta__sub,
 html.dark .melli-page .foot__col--brand .brand__desc,
 html.dark .melli-page .foot__disclaimer {
-  color: #D2BCC6;
+  color: #D4C3CF;
 }
 
 html.dark .melli-page .foot__col-title,
 html.dark .melli-page .foot__copyright {
-  color: #B496A4;
-}
-
-html.dark .melli-page .foot__col--brand .brand strong,
-html.dark .melli-page .foot__col--brand .brand strong.brand__name {
-  color: #FAF0F4;
+  color: #D4C3CF;
 }
 
 html.dark .melli-page .foot__links a {
-  color: #E2CFD8;
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .foot__links a:not(.foot__github-link)::after {
-  background: #F2B5C8;
+  background: #C45D83;
 }
 
 html.dark .melli-page .foot__links a:not(.foot__github-link):hover {
@@ -3081,39 +3121,40 @@ html.dark .melli-page .foot__links a:not(.foot__github-link):hover {
 }
 
 html.dark .melli-page .foot__github-link {
-  background: rgba(42, 26, 34, 0.88);
-  border-color: rgba(216, 143, 166, 0.32);
-  color: #FAF0F4 !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  background: #302733;
+  border-color: rgba(196, 93, 131, 0.4);
+  color: #FAF4F7 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
 }
 
 html.dark .melli-page .foot__github-icon {
-  color: #FAF0F4;
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .foot__github-link:hover {
-  background: rgba(58, 36, 48, 0.96);
-  border-color: rgba(232, 162, 185, 0.55);
+  background: #3C3140;
+  border-color: #C45D83;
 }
 
 html.dark .melli-page .foot__link-cta {
-  color: #F2B5C8;
+  color: #E896B4;
 }
 
 html.dark .melli-page .foot__link-cta:hover {
-  color: #FFFFFF;
+  color: #FAF4F7;
 }
 
 html.dark .melli-page .foot__bottom {
-  border-top-color: rgba(216, 143, 166, 0.16);
+  border-top-color: rgba(196, 93, 131, 0.22);
 }
 
 @media (max-width: 767px) {
   html.dark .melli-page .hero::after {
-    background: linear-gradient(180deg, rgba(22, 14, 19, 0.9) 0%, rgba(28, 17, 23, 0.92) 100%);
+    background: linear-gradient(180deg, rgba(33, 28, 38, 0.9) 0%, rgba(48, 39, 51, 0.92) 100%);
   }
 
+  html.dark .melli-page .hero__desc,
   html.dark .melli-page .benefit-item {
-    color: #EAD8E0;
+    color: #D4C3CF !important;
   }
 }

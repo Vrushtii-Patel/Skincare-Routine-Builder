@@ -53,7 +53,7 @@ export const Navbar: React.FC = () => {
                 to={item.to}
                 className={({ isActive }) =>
                   `px-5 py-1.5 rounded-full text-[13.5px] whitespace-nowrap transition-all duration-200 ${focusRing} ${isActive
-                    ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] dark:from-[#9E4E68] dark:to-[#7C374F] text-white shadow-xs font-semibold'
+                    ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] dark:from-[#C45D83] dark:to-[#A23D63] text-white shadow-xs font-semibold'
                     : 'text-cocoa-600 hover:text-cocoa-900 hover:bg-white/60 font-medium'
                   }`
                 }
@@ -104,7 +104,7 @@ export const Navbar: React.FC = () => {
             aria-label={item.label}
             className={({ isActive }) =>
               `flex-1 min-w-0 px-1 py-1.5 rounded-2xl text-[11px] text-center whitespace-nowrap transition-all ${focusRing} ${isActive
-                ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] dark:from-[#9E4E68] dark:to-[#7C374F] text-white font-semibold shadow-2xs'
+                ? 'bg-gradient-to-r from-[#441F2E] to-[#2D141F] dark:from-[#C45D83] dark:to-[#A23D63] text-white font-semibold shadow-2xs'
                 : 'text-cocoa-600 hover:text-cocoa-900 font-medium'
               }`
             }

@@ -2,9 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Moon, ShieldCheck, Sun } from 'lucide-react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useStore } from '../store/useStore';
-import { createSerumBottle } from '../components/skincare/SerumBottle3D';
+import { createSerumBottle, createSkincareStudioEnv } from '../components/skincare/SerumBottle3D';
 import { logError } from '../lib/safeLog';
 import { friendlySignInError, isCancelledSignIn } from '../lib/signInErrors';
 import { useTheme } from '../lib/theme';
@@ -370,10 +369,9 @@ export const Welcome: React.FC = () => {
 
       const scene = new THREE.Scene();
 
-      // Environment lighting
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      pmrem.dispose();
+      // Studio softbox reflection environment for crystal glass & rose-gold collar
+      const studioEnv = createSkincareStudioEnv(renderer);
+      scene.environment = studioEnv;
 
       const camera = new THREE.PerspectiveCamera(
         30,
@@ -383,25 +381,25 @@ export const Welcome: React.FC = () => {
       );
       camera.position.set(0, 0, 10);
 
-      // Studio Skincare Lights - Balanced for crystal glass & crisp label
-      const hemiLight = new THREE.HemisphereLight(0xfff1f4, 0xb96f87, 1.0);
+      // Studio Skincare Lights - Crisp specular highlights & warm label contrast
+      const hemiLight = new THREE.HemisphereLight(0xfffaf9, 0xa86b7d, 0.95);
       scene.add(hemiLight);
 
-      const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.6);
-      dirLight1.position.set(3, 5, 6);
+      const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.85);
+      dirLight1.position.set(3.5, 5.5, 6);
       scene.add(dirLight1);
 
-      const dirLight2 = new THREE.DirectionalLight(0xffdbe5, 1.2);
-      dirLight2.position.set(-5, 2, -4);
+      const dirLight2 = new THREE.DirectionalLight(0xffdce6, 1.35);
+      dirLight2.position.set(-5.5, 2.5, -3.5);
       scene.add(dirLight2);
 
-      const frontKey = new THREE.DirectionalLight(0xfff8fa, 1.0);
-      frontKey.position.set(0, 1, 8);
+      const frontKey = new THREE.DirectionalLight(0xfff8fa, 0.9);
+      frontKey.position.set(0.5, 1.2, 8);
       scene.add(frontKey);
 
-      const pointLight = new THREE.PointLight(0xffffff, 0.8, 12);
-      pointLight.position.set(0, 0, 4);
-      scene.add(pointLight);
+      const rimLight = new THREE.PointLight(0xffe6ef, 1.1, 14);
+      rimLight.position.set(-2.5, 1.5, 4);
+      scene.add(rimLight);
 
       // Group Hierarchy: scene > flight (position, scale, yaw) > objectRoot (roll/pitch) > serumBottle
       const flight = new THREE.Group();
@@ -410,7 +408,7 @@ export const Welcome: React.FC = () => {
       const objectRoot = new THREE.Group();
       flight.add(objectRoot);
 
-      const bottleModel = createSerumBottle();
+      const bottleModel = createSerumBottle(renderer.capabilities.getMaxAnisotropy());
       objectRoot.add(bottleModel);
 
       // Mouse tracking in NDC (-1..1)
@@ -577,6 +575,7 @@ export const Welcome: React.FC = () => {
         observer?.disconnect();
         document.body.classList.remove('loaded', 'on-dark', 'scrolled', 'at-foot');
         if (renderer) {
+          studioEnv.dispose();
           renderer.dispose();
         }
       };
