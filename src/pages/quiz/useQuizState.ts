@@ -10,6 +10,7 @@ import { TREATMENT_OPTIONS } from '../../lib/carePolicy';
 import { loadReferenceData } from '../../lib/loadData';
 import { logError } from '../../lib/safeLog';
 import { friendlySignInError, isCancelledSignIn } from '../../lib/signInErrors';
+import { readLastUid, writeLastUid } from '../../lib/lastUid';
 import { type ExclusionKind, MAX_EXCLUSIONS, getAvoidIds, getPreferNotIds, isCustomId, resolveIngredientInput, unionExcluded } from '../../lib/ingredientExclusions';
 
 export function useQuizState() {
@@ -205,6 +206,13 @@ export function useQuizState() {
             // Firebase is loaded only when the visitor actually signs in.
             const { signInWithGoogleService } = await import('../../services/auth');
             const userSession = await signInWithGoogleService();
+            const store = useStore.getState();
+            const lastUid = readLastUid();
+            // Drop any leftover guest sample data or previous user's shelf before applying new quiz answers.
+            if (store.isGuest || (lastUid && lastUid !== userSession.uid)) {
+                store.resetLocalState();
+            }
+            writeLastUid(userSession.uid);
             setUser(userSession);
             updateProfile({
                 skinType: skinType ?? undefined,

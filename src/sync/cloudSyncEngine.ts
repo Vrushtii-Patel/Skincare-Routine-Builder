@@ -11,6 +11,7 @@
 
 import { useStore } from '../store/useStore';
 import { logError } from '../lib/safeLog';
+import { clearLastUid, readLastUid, writeLastUid } from '../lib/lastUid';
 import { mergeRemoteData } from '../lib/mergeRemote';
 import { getChanges, hasChanges, sameValue } from '../lib/syncDiff';
 import {
@@ -21,33 +22,9 @@ import {
     type UserDataPayload,
 } from '../services/db';
 
+export { clearLastUid };
+
 const DEBOUNCE_MS = 1000;
-const LAST_UID_KEY = 'skincare-last-uid';
-
-function readLastUid(): string | null {
-    try {
-        return window.localStorage.getItem(LAST_UID_KEY);
-    } catch {
-        return null;
-    }
-}
-
-/** Forget which account this browser last synced (used when that account is deleted). */
-export function clearLastUid(): void {
-    try {
-        window.localStorage.removeItem(LAST_UID_KEY);
-    } catch {
-        /* storage unavailable: nothing was stored */
-    }
-}
-
-function writeLastUid(uid: string): void {
-    try {
-        window.localStorage.setItem(LAST_UID_KEY, uid);
-    } catch {
-        /* storage unavailable: the guard below just won't have a last uid */
-    }
-}
 
 function pickData(state: ReturnType<typeof useStore.getState>): UserDataPayload {
     return {
@@ -77,6 +54,8 @@ export function startCloudSync(uid: string, previousUid: string | null): () => v
     let initialized = false;
     let initializing: Promise<void> | null = null;
     let flushing: Promise<void> | null = null;
+    let flushPending = false;
+    let remoteVersion = 0;
     let applyingRemote = false;
     let initialLocal: UserDataPayload;
 
@@ -125,14 +104,19 @@ export function startCloudSync(uid: string, previousUid: string | null): () => v
             checkInDeletions: merged.checkInDeletions,
         });
         applyingRemote = false;
+        remoteVersion += 1;
         last = remote;
 
         if (hasChanges(getChanges(remote, merged))) {
             setStatus(isOnline() ? 'syncing' : 'offline');
-            if (timer) clearTimeout(timer);
-            if (isOnline()) timer = setTimeout(() => void flush(), 0);
+            if (flushing) {
+                flushPending = true;
+            } else {
+                if (timer) clearTimeout(timer);
+                if (isOnline()) timer = setTimeout(() => void flush(), 0);
+            }
         } else {
-            setSynced();
+            if (!flushing) setSynced();
         }
     };
 
@@ -205,7 +189,10 @@ export function startCloudSync(uid: string, previousUid: string | null): () => v
             await initialize();
             return;
         }
-        if (flushing) return flushing;
+        if (flushing) {
+            flushPending = true;
+            return flushing;
+        }
 
         const next = pickData(useStore.getState());
         const changes = getChanges(last, next);
@@ -215,17 +202,35 @@ export function startCloudSync(uid: string, previousUid: string | null): () => v
             return;
         }
 
+        const flushRemoteVersion = remoteVersion;
+        let hadError = false;
         setStatus('syncing');
         flushing = pushUserDataChanges(uid, changes)
             .then(() => {
                 if (cancelled) return;
-                last = next;
+                // Only advance `last` if no remote snapshot superseded it while this write was in flight.
+                if (remoteVersion === flushRemoteVersion) {
+                    last = next;
+                }
                 startRemoteListener();
-                setSynced();
+                if (last && hasChanges(getChanges(last, pickData(useStore.getState())))) {
+                    flushPending = true;
+                    setStatus(isOnline() ? 'syncing' : 'offline');
+                } else if (!flushPending) {
+                    setSynced();
+                }
             })
-            .catch(handleError)
+            .catch((err) => {
+                hadError = true;
+                handleError(err);
+            })
             .finally(() => {
                 flushing = null;
+                const shouldFlushAgain = !hadError && flushPending && !cancelled && !isPaused() && isOnline();
+                flushPending = false;
+                if (shouldFlushAgain) {
+                    void flush();
+                }
             });
         return flushing;
     };

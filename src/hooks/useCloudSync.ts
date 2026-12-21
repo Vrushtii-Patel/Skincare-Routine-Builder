@@ -39,6 +39,7 @@ export function useCloudSync(): void {
   // 2. Sync for the signed-in account
   useEffect(() => {
     if (!uid) {
+      activeUid.current = null;
       useStore.setState({ cloudSyncStatus: 'idle', cloudSyncError: null });
       return;
     }

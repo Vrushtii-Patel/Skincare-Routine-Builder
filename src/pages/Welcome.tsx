@@ -6,6 +6,7 @@ import { useStore } from '../store/useStore';
 import { createSerumBottle, createSkincareStudioEnv } from '../components/skincare/SerumBottle3D';
 import { logError } from '../lib/safeLog';
 import { friendlySignInError, isCancelledSignIn } from '../lib/signInErrors';
+import { writeLastUid, readLastUid } from '../lib/lastUid';
 import { useTheme } from '../lib/theme';
 import '../styles/melli.css';
 
@@ -186,6 +187,7 @@ export const Welcome: React.FC = () => {
       const remote = await fetchUserDataFromRemote(session.uid);
       if (remote?.profile.isOnboarded) {
         // Returning account: load the saved routine instead of asking the quiz again.
+        writeLastUid(session.uid);
         useStore.setState({
           user: session,
           isGuest: false,
@@ -198,8 +200,12 @@ export const Welcome: React.FC = () => {
         });
         navigate('/today');
       } else {
-        // New account: remove any demo data so it is not uploaded to this account, then run the quiz.
-        if (useStore.getState().isGuest) useStore.getState().resetLocalState();
+        // New account: remove any demo or prior user's local data so it is not uploaded to this account, then run the quiz.
+        const prevLastUid = readLastUid();
+        if (useStore.getState().isGuest || (prevLastUid && prevLastUid !== session.uid)) {
+          useStore.getState().resetLocalState();
+        }
+        writeLastUid(session.uid);
         useStore.getState().setUser(session);
         navigate('/quiz');
       }

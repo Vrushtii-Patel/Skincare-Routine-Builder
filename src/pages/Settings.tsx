@@ -258,7 +258,16 @@ export const Settings: React.FC = () => {
               </p>
             )}
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={loginWithGoogle} disabled={loading} className="btn-outline text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  void loginWithGoogle().then((dest) => {
+                    if (dest === 'quiz') navigate('/quiz');
+                  });
+                }}
+                disabled={loading}
+                className="btn-outline text-xs"
+              >
                 Continue with Google
               </button>
               {isGuest && (
