@@ -575,5 +575,91 @@ describe('Scheduling Engine Suite (buildWeeklyPlan)', () => {
     const easilyNights = Object.values(planEasily.grid.PM).filter((slot) => slot.includes('retinol-test')).length;
     expect(easilyNights).toBe(1);
   });
+
+  it('does not stack two products containing the exact same retinoid on the same nights', () => {
+    const twoIdenticalRetinols: Product[] = [
+      {
+        id: 'p-ret-a',
+        name: 'Retinol A',
+        type: 'serum',
+        ingredients: ['retinol'],
+        productForm: 'leave-on',
+        openedOn: '2026-10-01',
+        monthsValid: 6,
+        bottle: 'dropper',
+        color: '#C496A1',
+        isCombinationProduct: false,
+        directions: { source: 'label', nightsPerWeek: 2, time: 'PM' },
+      },
+      {
+        id: 'p-ret-b',
+        name: 'Retinol B',
+        type: 'serum',
+        ingredients: ['retinol'],
+        productForm: 'leave-on',
+        openedOn: '2026-10-01',
+        monthsValid: 6,
+        bottle: 'dropper',
+        color: '#8E88A3',
+        isCombinationProduct: false,
+        directions: { source: 'label', nightsPerWeek: 1, time: 'PM' },
+      },
+    ];
+
+    const profile: Profile = {
+      skinType: 'normal',
+      concerns: ['aging'],
+      sensitive: false,
+      excludedIngredients: [],
+      isOnboarded: true,
+    };
+
+    const plan = buildWeeklyPlan(twoIdenticalRetinols, profile, data);
+    const sameNightStacking = Object.values(plan.grid.PM).some(
+      (ids) => ids.includes('p-ret-a') && ids.includes('p-ret-b')
+    );
+    expect(sameNightStacking).toBe(false);
+    expect(plan.warnings.some((w) => w.code === 'SAME_NIGHT_RETINOID_WARNING')).toBe(false);
+  });
+
+  it('requires valid nightsPerWeek or clinician fixedDays for user-directed prescriptions instead of scheduling 0 nights', () => {
+    const labelFixedTretinoin: Product[] = [
+      {
+        id: 'p-tret-invalid-fixed',
+        name: 'Tretinoin Cream',
+        type: 'treatment',
+        ingredients: ['tretinoin'],
+        productForm: 'leave-on',
+        openedOn: '2026-10-01',
+        monthsValid: 6,
+        bottle: 'tube',
+        color: '#C496A1',
+        isCombinationProduct: false,
+        directions: {
+          source: 'label',
+          fixedDays: ['mon', 'thu'],
+          time: 'PM',
+        },
+      },
+    ];
+
+    const plan = buildWeeklyPlan(
+      labelFixedTretinoin,
+      {
+        skinType: 'normal',
+        concerns: ['acne'],
+        sensitive: false,
+        excludedIngredients: [],
+        isOnboarded: true,
+      },
+      data
+    );
+
+    expect(plan.status).toBe('needs-decision');
+    expect(plan.decisions[0]).toMatchObject({
+      code: 'NEEDS_CLINICIAN_DIRECTIONS',
+      productId: 'p-tret-invalid-fixed',
+    });
+  });
 });
 

@@ -139,7 +139,21 @@ export function findExclusionMatches(
             return;
         }
         if (id === FRAGRANCE_ID) {
-            if (product.fragranceFree === false) matches.push({ id, kind, via: 'ingredient' });
+            if (product.fragranceFree === false) {
+                matches.push({ id, kind, via: 'ingredient' });
+            } else if (product.fragranceFree !== true) {
+                const withoutNegated = haystack.replace(
+                    /\b(?:fragrance free|no fragrance|without fragrance|free of fragrance)\b/g,
+                    ' '
+                );
+                if (
+                    withoutNegated.includes(' fragrance ') ||
+                    withoutNegated.includes(' parfum ') ||
+                    withoutNegated.includes(' perfume ')
+                ) {
+                    matches.push({ id, kind, via: 'text' });
+                }
+            }
             return;
         }
         if (isCustomId(id)) {

@@ -99,7 +99,12 @@ export function buildWeeklyPlan(
     // 1.1 Excluded ingredients check (Hard constraint 2)
     const productExcluded = prod.ingredients.filter((id) => excludedSet.has(id));
     const exclusionMatches = findExclusionMatches(
-      { ingredients: prod.ingredients, name: prod.name, text: prod.notes },
+      {
+        ingredients: prod.ingredients,
+        name: prod.name,
+        text: prod.notes,
+        fragranceFree: prod.fragranceFree,
+      },
       profile,
       profile.customIngredientLabels
     );
@@ -242,10 +247,14 @@ export function buildWeeklyPlan(
 
     // 1.3 Prescription / user-directed check (e.g. tretinoin, tazarotene)
     if (userDirectedIngs.length > 0) {
-      const hasDirections =
-        prod.directions &&
-        ((prod.directions.fixedDays && prod.directions.fixedDays.length > 0) ||
-          (typeof prod.directions.nightsPerWeek === 'number' && prod.directions.nightsPerWeek > 0));
+      const hasClinicianFixedDays =
+        prod.directions?.source === 'clinician' &&
+        Array.isArray(prod.directions.fixedDays) &&
+        prod.directions.fixedDays.length > 0;
+      const hasNightsPerWeek =
+        typeof prod.directions?.nightsPerWeek === 'number' &&
+        prod.directions.nightsPerWeek > 0;
+      const hasDirections = hasClinicianFixedDays || hasNightsPerWeek;
 
       if (!hasDirections) {
         decisions.push({
@@ -439,8 +448,29 @@ export function buildWeeklyPlan(
 
       for (const ingA of uA.scheduledIngredients) {
         for (const ingB of uB.scheduledIngredients) {
-          if (ingA === ingB) continue;
-          const rule = findRuleForIngredientPair(ingA, ingB, data);
+          let rule: ConflictRule | null = null;
+          if (ingA === ingB) {
+            if (!isClinicianSuppressed) {
+              const ingName = ingredientMap.get(ingA)?.name || ingA;
+              rule = {
+                id: 'duplicate-same-active',
+                a: ingA,
+                b: ingB,
+                kind: 'duplicate-active',
+                severity: 'notice',
+                enforcement: 'soft',
+                resolutionOrder: ['night'],
+                excludeWhen: ['clinician-directed-together'],
+                evidence: 'insufficient',
+                title: `Duplicate ${ingName}`,
+                explanation: `Both products contain ${ingName}.`,
+                tip: 'Space duplicate actives onto different nights unless your clinician directed otherwise.',
+                sourceIds: [],
+              };
+            }
+          } else {
+            rule = findRuleForIngredientPair(ingA, ingB, data);
+          }
           if (!rule || rule.enforcement !== 'soft') continue;
 
           if (
@@ -577,7 +607,7 @@ export function buildWeeklyPlan(
             });
           };
 
-          if (hasRetinoidOnDay(prevDay) || hasRetinoidOnDay(nextDay)) {
+          if (hasRetinoidOnDay(day) || hasRetinoidOnDay(prevDay) || hasRetinoidOnDay(nextDay)) {
             penalty += W.consecutiveRetinoid ?? 3;
           }
         }
@@ -628,15 +658,30 @@ export function buildWeeklyPlan(
     });
   }
 
-  // 7.2 Check for accidental consecutive retinoids in final grid
+  // 7.2 Check for accidental same-night or consecutive retinoids in final grid
   for (let i = 0; i < 7; i++) {
     const day = DAYS_OF_WEEK[i];
     const nextDay = DAYS_OF_WEEK[(i + 1) % 7];
 
-    const dayHasRetinoid = grid.PM[day].some((pId) => {
+    const dayRetinoidIds = grid.PM[day].filter((pId) => {
       const u = candidateUnits.find((cu) => cu.id === pId);
       return u?.hasRetinoid;
     });
+
+    if (
+      dayRetinoidIds.length > 1 &&
+      !warnings.some((w) => w.code === 'SAME_NIGHT_RETINOID_WARNING')
+    ) {
+      warnings.push({
+        code: 'SAME_NIGHT_RETINOID_WARNING',
+        severity: 'caution',
+        productIds: Array.from(new Set(dayRetinoidIds)),
+        message: `Multiple retinoid products are scheduled on the same night (${day.toUpperCase()}).`,
+        tip: 'Using more than one retinoid on the same night increases dryness and irritation risk. Consider using one at a time unless your prescriber directed otherwise.',
+      });
+    }
+
+    const dayHasRetinoid = dayRetinoidIds.length > 0;
 
     const nextDayHasRetinoid = grid.PM[nextDay].some((pId) => {
       const u = candidateUnits.find((cu) => cu.id === pId);

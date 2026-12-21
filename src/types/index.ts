@@ -145,6 +145,7 @@ export interface Product {
   bottle: BottleShape;
   color: string;
   isCombinationProduct: boolean;
+  fragranceFree?: boolean;
   directions?: ProductDirections;
   notes?: string;
   isArchived?: boolean;

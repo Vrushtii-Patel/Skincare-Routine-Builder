@@ -58,6 +58,7 @@ export function catalogProductToNewProduct(
     bottle: catalogProduct.bottle,
     color: catalogProduct.color,
     isCombinationProduct: catalogProduct.isCombinationProduct,
+    fragranceFree: catalogProduct.fragranceFree,
     directions: catalogProduct.directions,
     notes: catalogProduct.summary,
     imageUrl: catalogProduct.imageUrl,
@@ -147,21 +148,43 @@ export function recommendProducts(
     const isOnShelf = ownedNames.has(item.name.trim().toLowerCase());
     if (excludeOnShelf && isOnShelf) continue;
 
-    // 3. Check ingredient compatibility with existing active shelf products
+    // 3. Check ingredient compatibility with existing active shelf products,
+    // keeping the highest-severity conflict per shelf product so lower notices don't mask cautions.
+    const CONFLICT_SEVERITY_RANK: Record<ConflictSeverity, number> = {
+      info: 0,
+      notice: 1,
+      caution: 2,
+    };
     const shelfConflicts: { productName: string; severity: ConflictSeverity; tip: string }[] = [];
     if (!isOnShelf) {
       for (const shelfProd of activeShelf) {
+        let bestConflict: { productName: string; severity: ConflictSeverity; tip: string } | null = null;
         for (const candIng of item.ingredients) {
           for (const shelfIng of shelfProd.ingredients) {
             if (candIng === shelfIng) continue;
             const rule = findRuleForIngredientPair(candIng, shelfIng, data);
-            if (rule && !shelfConflicts.some((c) => c.productName === shelfProd.name)) {
-              shelfConflicts.push({
+            if (
+              rule &&
+              (!bestConflict ||
+                CONFLICT_SEVERITY_RANK[rule.severity] > CONFLICT_SEVERITY_RANK[bestConflict.severity])
+            ) {
+              bestConflict = {
                 productName: shelfProd.name,
                 severity: rule.severity,
                 tip: rule.tip,
-              });
+              };
             }
+          }
+        }
+        if (bestConflict) {
+          const existingIdx = shelfConflicts.findIndex((c) => c.productName === shelfProd.name);
+          if (existingIdx === -1) {
+            shelfConflicts.push(bestConflict);
+          } else if (
+            CONFLICT_SEVERITY_RANK[bestConflict.severity] >
+            CONFLICT_SEVERITY_RANK[shelfConflicts[existingIdx].severity]
+          ) {
+            shelfConflicts[existingIdx] = bestConflict;
           }
         }
       }

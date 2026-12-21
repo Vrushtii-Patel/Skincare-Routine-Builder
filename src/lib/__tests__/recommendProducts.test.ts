@@ -184,4 +184,63 @@ describe('Product Catalog & Recommendation Engine', () => {
     expect(oilyMoisturizers.some((r) => r.catalogProduct.id === 'cat-cetaphil-moisturising-cream')).toBe(false);
     expect(oilyMoisturizers.some((r) => r.catalogProduct.id === 'cat-minimalist-ceramides-madecassoside')).toBe(true);
   });
+
+  it('keeps the highest-severity conflict per shelf product so notice rules never shadow caution rules', () => {
+    const shelfCombo: Product = {
+      id: 'shelf-multi',
+      name: 'Multi Active Wash',
+      type: 'treatment',
+      // glycolic-acid vs retinol => notice (c04); benzoyl-peroxide vs retinol => caution (c01)
+      ingredients: ['glycolic-acid', 'benzoyl-peroxide'],
+      productForm: 'leave-on',
+      openedOn: '2026-10-01',
+      monthsValid: 12,
+      bottle: 'tube',
+      color: '#C496A1',
+      isCombinationProduct: false,
+    };
+
+    const customCatalog = [
+      {
+        ...catalog[0],
+        id: 'cat-custom-retinol',
+        name: 'Pure Retinol 0.3%',
+        type: 'serum' as const,
+        ingredients: ['retinol'],
+        skinTypes: ['normal' as const],
+        targetConcerns: ['aging' as const],
+        gentleSuitable: true,
+        ultraGentleSuitable: true,
+        beginnerFriendly: true,
+        fragranceFree: true,
+      },
+    ];
+
+    const recs = recommendProducts(
+      {
+        skinType: 'normal',
+        concerns: ['aging'],
+        sensitive: false,
+        excludedIngredients: [],
+        isOnboarded: true,
+      },
+      [shelfCombo],
+      data,
+      { catalog: customCatalog }
+    );
+
+    expect(recs).toHaveLength(1);
+    expect(recs[0].shelfConflicts).toHaveLength(1);
+    expect(recs[0].shelfConflicts[0].severity).toBe('caution');
+  });
+
+  it('preserves fragranceFree when converting a catalog product for the shelf', () => {
+    const fragranced = catalog.find((item) => item.fragranceFree === false);
+    const fragranceFree = catalog.find((item) => item.fragranceFree === true);
+    expect(fragranced).toBeDefined();
+    expect(fragranceFree).toBeDefined();
+
+    expect(catalogProductToNewProduct(fragranced!, '2026-12-01').fragranceFree).toBe(false);
+    expect(catalogProductToNewProduct(fragranceFree!, '2026-12-01').fragranceFree).toBe(true);
+  });
 });

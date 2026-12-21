@@ -160,6 +160,7 @@ export function validateProduct(raw: unknown): Product | null {
     }
     if (typeof raw.notes === 'string') product.notes = raw.notes;
     if (typeof raw.isArchived === 'boolean') product.isArchived = raw.isArchived;
+    if (typeof raw.fragranceFree === 'boolean') product.fragranceFree = raw.fragranceFree;
     const imageUrl = safeHttpUrl(raw.imageUrl);
     if (imageUrl) product.imageUrl = imageUrl;
     const productUrl = safeHttpUrl(raw.productUrl);

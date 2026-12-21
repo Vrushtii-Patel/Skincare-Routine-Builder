@@ -89,6 +89,44 @@ describe('allergy vs preference', () => {
         expect(hits).toEqual([{ id: 'custom:tea-tree-oil', kind: 'avoid', via: 'text' }]);
     });
 
+    it('matches fragrance and parfum text on shelf products without false-matching fragrance-free descriptions', () => {
+        const profile = { avoidIngredients: ['fragrance'], excludedIngredients: ['fragrance'] };
+
+        expect(
+            findExclusionMatches(
+                { ingredients: [], name: 'Scented Rose Mist', text: 'Contains parfum and botanicals' },
+                profile
+            )
+        ).toEqual([{ id: 'fragrance', kind: 'avoid', via: 'text' }]);
+
+        expect(
+            findExclusionMatches(
+                { ingredients: [], name: 'Gentle Cream', text: 'Fragrance-free barrier cream' },
+                profile
+            )
+        ).toEqual([]);
+
+        // Shelf products carried from catalog with fragranceFree: false are blocked in weekly plan
+        const fragrancedShelfProduct: Product = {
+            id: 'p-fragranced',
+            name: 'Daily Mist',
+            type: 'toner',
+            ingredients: ['glycerin'],
+            productForm: 'leave-on',
+            openedOn: '2026-10-01',
+            monthsValid: 12,
+            bottle: 'pump',
+            color: '#C496A1',
+            isCombinationProduct: false,
+            fragranceFree: false,
+        };
+        const plan = buildWeeklyPlan([fragrancedShelfProduct], { ...base, ...profile }, data);
+        expect(plan.decisions[0]).toMatchObject({
+            code: 'ALLERGY_INGREDIENT',
+            productId: 'p-fragranced',
+        });
+    });
+
     it('planner flags allergy products with a distinct, non-overridable decision', () => {
         const shelf: Product[] = [
             {
