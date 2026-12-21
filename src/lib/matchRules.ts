@@ -234,7 +234,6 @@ export function matchProductConflicts(
 
         const rule = findRuleForIngredientPair(ingAId, ingBId, data);
         if (!rule) continue;
-        if (rule.excludeWhen.includes('combination-product')) continue;
 
         const dedupKey = `${rule.id}__${prod.id}:${prod.id}__${[ingAId, ingBId].sort().join(':')}`;
         if (seenPairKeys.has(dedupKey)) continue;

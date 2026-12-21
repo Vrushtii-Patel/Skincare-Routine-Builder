@@ -167,5 +167,27 @@ describe('Match Rules Compatibility Engine', () => {
     const conflicts = matchProductConflicts([comboProduct], data);
     expect(conflicts.filter((c) => c.ruleId === 'c08')).toHaveLength(0);
   });
+
+  it('flags intra-product conflicts for custom non-combination products even when rules exclude commercial combination products', () => {
+    const customProduct: Product = {
+      id: 'p-custom-mix',
+      name: 'Custom Active Mix',
+      type: 'treatment',
+      ingredients: ['retinol', 'benzoyl-peroxide', 'glycolic-acid', 'lactic-acid'],
+      productForm: 'leave-on',
+      openedOn: '2026-10-01',
+      monthsValid: 6,
+      bottle: 'pump',
+      color: '#C496A1',
+      isCombinationProduct: false,
+    };
+
+    const conflicts = matchProductConflicts([customProduct], data);
+    const ruleIds = new Set(conflicts.map((c) => c.ruleId));
+    expect(ruleIds.has('c01')).toBe(true); // retinol + benzoyl-peroxide
+    expect(ruleIds.has('c08')).toBe(true); // glycolic-acid + lactic-acid
+    expect(ruleIds.has('c09')).toBe(true); // benzoyl-peroxide + exfoliant
+    expect(conflicts.every((c) => c.productAId === 'p-custom-mix' && c.productBId === 'p-custom-mix')).toBe(true);
+  });
 });
 

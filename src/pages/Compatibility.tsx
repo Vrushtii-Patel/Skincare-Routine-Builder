@@ -112,7 +112,25 @@ export const Compatibility: React.FC = () => {
                       </h3>
 
                       <p className="text-xs text-cocoa-600 mt-0.5">
-                        Between <span className="font-semibold text-cocoa-900">{prodA?.name || conflict.aIngredientId}</span> and <span className="font-semibold text-cocoa-900">{prodB?.name || conflict.bIngredientId}</span>
+                        {conflict.productAId === conflict.productBId ? (
+                          <>
+                            Within{' '}
+                            <span className="font-semibold text-cocoa-900">
+                              {prodA?.name || conflict.productAId}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            Between{' '}
+                            <span className="font-semibold text-cocoa-900">
+                              {prodA?.name || conflict.aIngredientId}
+                            </span>{' '}
+                            and{' '}
+                            <span className="font-semibold text-cocoa-900">
+                              {prodB?.name || conflict.bIngredientId}
+                            </span>
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>

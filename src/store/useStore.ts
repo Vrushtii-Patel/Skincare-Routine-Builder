@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { format, subDays } from 'date-fns';
 import { Product, Profile, CheckInRecord } from '../types';
-import { validateImport, validateProduct, validateCheckIn, validateProfile } from '../lib/validateImport';
+import { validateImport, validateProduct, validateCheckIn, validateProfile, isValidFirestoreDocId } from '../lib/validateImport';
 import { normalizeSelection, hasActiveStatus } from '../lib/reproductivePolicy';
 
 export const CURRENT_SCHEMA_VERSION = 1;
@@ -253,13 +253,15 @@ export function mergePersistedState(persistedState: unknown, currentState: AppSt
   const productDeletions: Record<string, string> = {};
   if (persisted.productDeletions && typeof persisted.productDeletions === 'object') {
     for (const [id, deletedAt] of Object.entries(persisted.productDeletions)) {
-      if (typeof deletedAt === 'string') productDeletions[id] = deletedAt;
+      if (isValidFirestoreDocId(id) && typeof deletedAt === 'string') productDeletions[id] = deletedAt;
     }
   }
   const checkInDeletions: Record<string, string> = {};
   if (persisted.checkInDeletions && typeof persisted.checkInDeletions === 'object') {
     for (const [date, deletedAt] of Object.entries(persisted.checkInDeletions)) {
-      if (typeof deletedAt === 'string') checkInDeletions[date] = deletedAt;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date) && typeof deletedAt === 'string') {
+        checkInDeletions[date] = deletedAt;
+      }
     }
   }
   const profile: Profile = {
@@ -322,10 +324,18 @@ export const useStore = create<AppState>()(
       updateProfile: (updates) =>
         set((state) => {
           const next = { ...updates };
-          // Keep the derived flag in step with the pregnancy / breastfeeding answer
+          // Keep the derived flag and list in step with the pregnancy / breastfeeding answer
           if (updates.reproductiveStatus !== undefined) {
             next.reproductiveStatus = normalizeSelection(updates.reproductiveStatus);
             next.pregnancyOrNursing = hasActiveStatus(next.reproductiveStatus);
+          } else if (updates.pregnancyOrNursing !== undefined) {
+            if (updates.pregnancyOrNursing) {
+              if (!hasActiveStatus(state.profile.reproductiveStatus)) {
+                next.reproductiveStatus = ['pregnant'];
+              }
+            } else {
+              next.reproductiveStatus = [];
+            }
           }
           return { profile: { ...state.profile, ...next } };
         }),
@@ -337,18 +347,27 @@ export const useStore = create<AppState>()(
 
       addProduct: (productData) => {
         const id = `prod_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-        const newProduct: Product = { ...productData, id, updatedAt: new Date().toISOString() };
+        const candidate: Product = { ...productData, id, updatedAt: new Date().toISOString() };
+        const valid = validateProduct(candidate);
+        if (!valid) return '';
         set((state) => ({
-          products: [...state.products, newProduct],
+          products: [...state.products, valid],
         }));
-        return id;
+        return valid.id;
       },
 
       updateProduct: (id, updates) =>
         set((state) => ({
-          products: state.products.map((p) =>
-            p.id === id ? { ...p, ...updates, updatedAt: new Date().toISOString() } : p
-          ),
+          products: state.products.map((p) => {
+            if (p.id !== id) return p;
+            const candidate: Product = {
+              ...p,
+              ...updates,
+              id: p.id,
+              updatedAt: new Date().toISOString(),
+            };
+            return validateProduct(candidate) ?? p;
+          }),
         })),
 
       deleteProduct: (id) =>
@@ -390,7 +409,7 @@ export const useStore = create<AppState>()(
               ...state.checkIns,
               [date]: {
                 ...current,
-                skinFeel: feel,
+                ...(feel !== undefined ? { skinFeel: feel } : {}),
                 notes: notes ?? current.notes,
                 updatedAt: new Date().toISOString(),
               },
@@ -436,27 +455,76 @@ export const useStore = create<AppState>()(
         // Everything merges: imported records win on a matching id/date, nothing already
         // on the shelf is deleted (a deletion would also sync to the cloud account).
         set((state) => {
+          const now = new Date().toISOString();
           let products = state.products;
+          let productDeletions = state.productDeletions;
           if (valid.products) {
             const byId = new Map(state.products.map((p) => [p.id, p]));
-            const now = new Date().toISOString();
-            valid.products.forEach((p) => byId.set(p.id, { ...p, updatedAt: p.updatedAt ?? now }));
+            const importedIds = new Set<string>();
+            valid.products.forEach((p) => {
+              importedIds.add(p.id);
+              const deletedAt = state.productDeletions[p.id];
+              const updatedAt =
+                p.updatedAt && (!deletedAt || p.updatedAt > deletedAt) ? p.updatedAt : now;
+              byId.set(p.id, { ...p, updatedAt });
+            });
             products = Array.from(byId.values());
+            productDeletions = withoutKeys(state.productDeletions, importedIds);
           }
-          return {
-            profile: valid.profile ? { ...state.profile, ...valid.profile } : state.profile,
-            products,
-            checkIns: valid.checkIns
-              ? {
-                ...state.checkIns,
-                ...Object.fromEntries(
-                  Object.entries(valid.checkIns).map(([date, c]) => [
-                    date,
-                    { ...c, updatedAt: c.updatedAt ?? new Date().toISOString() },
-                  ])
-                ),
+
+          let checkIns = state.checkIns;
+          let checkInDeletions = state.checkInDeletions;
+          if (valid.checkIns) {
+            const importedDates = new Set<string>();
+            const nextCheckIns: Record<string, CheckInRecord> = { ...state.checkIns };
+            for (const [date, c] of Object.entries(valid.checkIns)) {
+              importedDates.add(date);
+              const deletedAt = state.checkInDeletions[date];
+              const updatedAt =
+                c.updatedAt && (!deletedAt || c.updatedAt > deletedAt) ? c.updatedAt : now;
+              nextCheckIns[date] = { ...c, updatedAt };
+            }
+            checkIns = nextCheckIns;
+            checkInDeletions = withoutKeys(state.checkInDeletions, importedDates);
+          }
+
+          let profile = state.profile;
+          if (valid.profile) {
+            const nextProfile: Partial<Profile> = { ...valid.profile };
+            if (valid.profile.reproductiveStatus !== undefined) {
+              nextProfile.reproductiveStatus = normalizeSelection(valid.profile.reproductiveStatus);
+              nextProfile.pregnancyOrNursing = hasActiveStatus(nextProfile.reproductiveStatus);
+            } else if (valid.profile.pregnancyOrNursing !== undefined) {
+              if (valid.profile.pregnancyOrNursing) {
+                if (!hasActiveStatus(state.profile.reproductiveStatus)) {
+                  nextProfile.reproductiveStatus = ['pregnant'];
+                }
+              } else {
+                nextProfile.reproductiveStatus = [];
               }
-              : state.checkIns,
+            }
+            profile = { ...state.profile, ...nextProfile };
+            if (
+              valid.profile.avoidIngredients !== undefined ||
+              valid.profile.preferNotIngredients !== undefined ||
+              valid.profile.excludedIngredients !== undefined
+            ) {
+              profile.excludedIngredients = Array.from(
+                new Set([
+                  ...(profile.excludedIngredients ?? []),
+                  ...(profile.avoidIngredients ?? []),
+                  ...(profile.preferNotIngredients ?? []),
+                ])
+              );
+            }
+          }
+
+          return {
+            profile,
+            products,
+            checkIns,
+            productDeletions,
+            checkInDeletions,
           };
         });
 

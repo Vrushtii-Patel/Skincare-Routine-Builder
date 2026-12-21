@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { validateImport, validateProduct } from '../validateImport';
+import { validateImport, validateProduct, validateProfile } from '../validateImport';
+import { getActiveStatuses } from '../reproductivePolicy';
+import { mergeRemoteData } from '../mergeRemote';
 import { useStore } from '../../store/useStore';
 
 const goodProduct = {
@@ -27,6 +29,9 @@ describe('validateProduct', () => {
         ['ingredients not strings', { ...goodProduct, ingredients: [1, 2] }],
         ['unknown type', { ...goodProduct, type: 'potion' }],
         ['blank name', { ...goodProduct, name: '  ' }],
+        ['slash in id', { ...goodProduct, id: 'folder/product' }],
+        ['dot id', { ...goodProduct, id: '.' }],
+        ['double-dot id', { ...goodProduct, id: '..' }],
     ])('rejects %s', (_label, raw) => {
         expect(validateProduct(raw)).toBeNull();
     });
@@ -129,5 +134,141 @@ describe('store.importData', () => {
 
     it('returns a clean error for invalid JSON', () => {
         expect(useStore.getState().importData('{nope').success).toBe(false);
+    });
+
+    it('unions preferNotIngredients into excludedIngredients in validateProfile', () => {
+        const p = validateProfile({
+            preferNotIngredients: ['fragrance', 'alcohol'],
+            excludedIngredients: [],
+        });
+        expect(p?.excludedIngredients).toEqual(['fragrance', 'alcohol']);
+    });
+
+    it('clears matching deletion tombstones when restoring deleted items from an older backup', () => {
+        useStore.setState({
+            products: [],
+            checkIns: {},
+            productDeletions: { [goodProduct.id]: '2026-12-10T00:00:00.000Z', 'other-id': '2026-12-10T00:00:00.000Z' },
+            checkInDeletions: { '2026-12-01': '2026-12-10T00:00:00.000Z' },
+        });
+
+        const res = useStore.getState().importData(
+            JSON.stringify({
+                products: [{ ...goodProduct, updatedAt: '2026-11-01T00:00:00.000Z' }],
+                checkIns: { '2026-12-01': { am: true, pm: true, updatedAt: '2026-11-01T00:00:00.000Z' } },
+            })
+        );
+        expect(res.success).toBe(true);
+
+        const state = useStore.getState();
+        expect(state.productDeletions[goodProduct.id]).toBeUndefined();
+        expect(state.productDeletions['other-id']).toBe('2026-12-10T00:00:00.000Z');
+        expect(state.checkInDeletions['2026-12-01']).toBeUndefined();
+
+        // Next sync merge against cloud still holding the older tombstone keeps the restored items
+        const merged = mergeRemoteData(
+            {
+                profile: state.profile,
+                products: [],
+                checkIns: {},
+                productDeletions: { [goodProduct.id]: '2026-12-10T00:00:00.000Z' },
+                checkInDeletions: { '2026-12-01': '2026-12-10T00:00:00.000Z' },
+            },
+            {
+                upsertProducts: state.products,
+                upsertDeletions: {},
+                deleteProductIds: [],
+                removeDeletionIds: [goodProduct.id],
+                upsertCheckIns: state.checkIns,
+                upsertCheckInDeletions: {},
+                deleteCheckInDates: [],
+                removeCheckInDeletionIds: ['2026-12-01'],
+            }
+        );
+        expect(merged.products.map((p) => p.id)).toContain(goodProduct.id);
+        expect(merged.checkIns['2026-12-01']).toBeDefined();
+    });
+
+    it('keeps reproductiveStatus and pregnancyOrNursing consistent when importing legacy backups', () => {
+        useStore.setState({
+            profile: {
+                concerns: [],
+                sensitive: false,
+                excludedIngredients: [],
+                reproductiveStatus: ['none'],
+                pregnancyOrNursing: false,
+                isOnboarded: true,
+            },
+        });
+
+        // Legacy backup with pregnancyOrNursing: true and no reproductiveStatus
+        useStore.getState().importData(JSON.stringify({ profile: { pregnancyOrNursing: true } }));
+        let profile = useStore.getState().profile;
+        expect(getActiveStatuses(profile)).toEqual(['pregnant']);
+        expect(profile.pregnancyOrNursing).toBe(true);
+
+        // Legacy backup with pregnancyOrNursing: false clears active reproductiveStatus
+        useStore.getState().importData(JSON.stringify({ profile: { pregnancyOrNursing: false } }));
+        profile = useStore.getState().profile;
+        expect(getActiveStatuses(profile)).toEqual([]);
+        expect(profile.pregnancyOrNursing).toBe(false);
+    });
+
+    it('keeps excludedIngredients unioned across avoid and preferNot on importData', () => {
+        useStore.getState().importData(
+            JSON.stringify({
+                profile: {
+                    avoidIngredients: ['salicylic-acid'],
+                    preferNotIngredients: ['fragrance'],
+                    excludedIngredients: [],
+                },
+            })
+        );
+        const profile = useStore.getState().profile;
+        expect(profile.excludedIngredients).toContain('salicylic-acid');
+        expect(profile.excludedIngredients).toContain('fragrance');
+    });
+
+    it('rejects invalid addProduct and updateProduct payloads so valid shelf items are never dropped on reload', () => {
+        const validId = useStore.getState().addProduct({
+            name: 'Night Serum',
+            type: 'serum',
+            ingredients: ['retinol'],
+            productForm: 'leave-on',
+            openedOn: '2026-10-01',
+            monthsValid: 6,
+            bottle: 'dropper',
+            color: '#C496A1',
+            isCombinationProduct: false,
+            directions: { source: 'label', nightsPerWeek: 3 },
+        });
+        expect(validId).not.toBe('');
+
+        // Invalid addProduct with blank name is rejected cleanly
+        const rejectedId = useStore.getState().addProduct({
+            name: '   ',
+            type: 'serum',
+            ingredients: ['retinol'],
+            productForm: 'leave-on',
+            openedOn: '2026-10-01',
+            monthsValid: 6,
+            bottle: 'dropper',
+            color: '#C496A1',
+            isCombinationProduct: false,
+        });
+        expect(rejectedId).toBe('');
+        expect(useStore.getState().products).toHaveLength(1);
+
+        // Invalid updateProduct (e.g. cleared nightsPerWeek = 0 or non-clinician fixedDays) leaves existing item intact
+        useStore.getState().updateProduct(validId, {
+            directions: { source: 'label', nightsPerWeek: 0 },
+        });
+        useStore.getState().updateProduct(validId, {
+            directions: { source: 'label', fixedDays: ['mon'] },
+        });
+
+        const stored = useStore.getState().products[0];
+        expect(stored.directions).toEqual({ source: 'label', nightsPerWeek: 3 });
+        expect(validateProduct(stored)).not.toBeNull();
     });
 });

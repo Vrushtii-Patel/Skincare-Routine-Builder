@@ -79,20 +79,21 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       if (initialProduct.directions) {
         setHasCustomDirections(true);
         setDirectionSource(initialProduct.directions.source);
-        if (typeof initialProduct.directions.nightsPerWeek === 'number') {
-          setNightsPerWeek(initialProduct.directions.nightsPerWeek);
-        }
-        if (initialProduct.directions.time) {
-          setPreferredTime(initialProduct.directions.time);
-        }
-        if (initialProduct.directions.fixedDays) {
-          setFixedDays(initialProduct.directions.fixedDays);
-        }
-        if (initialProduct.directions.directedTogetherWith) {
-          setDirectedTogetherWith(initialProduct.directions.directedTogetherWith);
-        }
+        setNightsPerWeek(
+          typeof initialProduct.directions.nightsPerWeek === 'number'
+            ? initialProduct.directions.nightsPerWeek
+            : 3
+        );
+        setPreferredTime(initialProduct.directions.time ?? 'PM');
+        setFixedDays(initialProduct.directions.fixedDays ?? []);
+        setDirectedTogetherWith(initialProduct.directions.directedTogetherWith ?? []);
       } else {
         setHasCustomDirections(false);
+        setDirectionSource('label');
+        setNightsPerWeek(3);
+        setPreferredTime('PM');
+        setFixedDays([]);
+        setDirectedTogetherWith([]);
       }
     } else {
       // Defaults for new product
@@ -159,6 +160,16 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       return;
     }
 
+    const activeFixedDays = directionSource === 'clinician' ? fixedDays : [];
+    if (
+      hasCustomDirections &&
+      activeFixedDays.length === 0 &&
+      (!Number.isInteger(nightsPerWeek) || nightsPerWeek < 1 || nightsPerWeek > 7)
+    ) {
+      setError('Frequency must be a whole number between 1 and 7 nights per week.');
+      return;
+    }
+
     const payload: Omit<Product, 'id'> = {
       name: name.trim(),
       type,
@@ -172,8 +183,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       directions: hasCustomDirections
         ? {
           source: directionSource,
-          nightsPerWeek: fixedDays.length > 0 ? fixedDays.length : nightsPerWeek,
-          fixedDays: directionSource === 'clinician' && fixedDays.length > 0 ? fixedDays : undefined,
+          nightsPerWeek: activeFixedDays.length > 0 ? activeFixedDays.length : nightsPerWeek,
+          fixedDays: activeFixedDays.length > 0 ? activeFixedDays : undefined,
           time: preferredTime,
           directedTogetherWith:
             directionSource === 'clinician' && directedTogetherWith.length > 0

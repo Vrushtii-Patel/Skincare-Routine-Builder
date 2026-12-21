@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import {
@@ -49,7 +49,7 @@ export const Settings: React.FC = () => {
   const removeSensitiveAnswers = useStore((state) => state.removeSensitiveAnswers);
   const { user, loading, error, loginWithGoogle, logout } = useAuth();
 
-  const [skinType, setSkinType] = useState<SkinType>(profile.skinType || 'combination');
+  const [skinType, setSkinType] = useState<SkinType | ''>(profile.skinType ?? '');
   const [skinReactivity, setSkinReactivity] = useState<SkinReactivity>(
     profile.skinReactivity || (profile.sensitive ? 'sometimes' : 'rarely')
   );
@@ -73,6 +73,17 @@ export const Settings: React.FC = () => {
 
   const [care, setCare] = useState<CareAnswers>(() => pickCareAnswers(profile));
 
+  useEffect(() => {
+    setSkinType(profile.skinType ?? '');
+    setSkinReactivity(profile.skinReactivity || (profile.sensitive ? 'sometimes' : 'rarely'));
+    setReproductiveStatus(
+      normalizeSelection(profile.reproductiveStatus ?? getActiveStatuses(profile))
+    );
+    setAgeInput(profile.age ? String(profile.age) : '');
+    setGender(profile.gender ?? '');
+    setCare(pickCareAnswers(profile));
+  }, [profile]);
+
   const handleLoadSampleData = () => {
     const state = useStore.getState();
     if (state.isGuest && !state.user) state.loadSampleData();
@@ -87,7 +98,7 @@ export const Settings: React.FC = () => {
     e.preventDefault();
     if (isAgeInvalid) return;
     updateProfile({
-      skinType,
+      skinType: skinType === '' ? undefined : skinType,
       sensitive: skinReactivity !== 'rarely',
       skinReactivity,
       reproductiveStatus,
@@ -354,9 +365,10 @@ export const Settings: React.FC = () => {
               <select
                 aria-label="Skin type"
                 value={skinType}
-                onChange={(e) => setSkinType(e.target.value as SkinType)}
+                onChange={(e) => setSkinType(e.target.value as SkinType | '')}
                 className="w-full px-4 py-2.5 rounded-2xl border border-cream-200 bg-white text-xs sm:text-sm text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-rose-400"
               >
+                <option value="">Not sure yet</option>
                 <option value="normal">Normal / Balanced</option>
                 <option value="dry">Dry</option>
                 <option value="oily">Oily</option>

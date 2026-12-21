@@ -119,10 +119,14 @@ function validateProductDirections(raw: unknown): ProductDirections | null {
     return directions;
 }
 
+export function isValidFirestoreDocId(id: string): boolean {
+    return id.trim().length > 0 && !id.includes('/') && id !== '.' && id !== '..';
+}
+
 export function validateProduct(raw: unknown): Product | null {
     if (!isRecord(raw)) return null;
     const { id, name, type, ingredients } = raw;
-    if (typeof id !== 'string' || !id.trim()) return null;
+    if (typeof id !== 'string' || !isValidFirestoreDocId(id)) return null;
     if (typeof name !== 'string' || !name.trim()) return null;
     if (!isOneOf(PRODUCT_TYPES, type)) return null;
     if (!isStringArray(ingredients)) return null;
@@ -190,9 +194,15 @@ export function validateProfile(raw: unknown): Partial<Profile> | undefined {
         }
         p.customIngredientLabels = labels;
     }
-    // An allergy entry must always be part of the excluded union, even in hand-edited files
-    if (p.avoidIngredients?.length) {
-        p.excludedIngredients = Array.from(new Set([...(p.excludedIngredients ?? []), ...p.avoidIngredients]));
+    // Allergies and preference exclusions must always be part of the excluded union, even in hand-edited files
+    if (p.avoidIngredients?.length || p.preferNotIngredients?.length) {
+        p.excludedIngredients = Array.from(
+            new Set([
+                ...(p.excludedIngredients ?? []),
+                ...(p.avoidIngredients ?? []),
+                ...(p.preferNotIngredients ?? []),
+            ])
+        );
     }
     if (isOneOf(EXPERIENCE, raw.experienceLevel)) p.experienceLevel = raw.experienceLevel;
     if (typeof raw.pregnancyOrNursing === 'boolean') p.pregnancyOrNursing = raw.pregnancyOrNursing;

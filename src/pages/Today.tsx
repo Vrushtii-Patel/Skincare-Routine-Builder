@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Sun,
@@ -64,6 +64,11 @@ export const Today: React.FC = () => {
   const [reactionNotes, setReactionNotes] = useState(todayRecord.notes || '');
   const [announcement, setAnnouncement] = useState('');
 
+  useEffect(() => {
+    setSelectedFeel(todayRecord.skinFeel || undefined);
+    setReactionNotes(todayRecord.notes || '');
+  }, [todayDate, todayRecord.skinFeel, todayRecord.notes]);
+
   // Products expiring soon or expired
   const expiringProducts = products
     .map((p) => ({ product: p, expiry: calculateProductExpiry(p, todayDate) }))
@@ -97,9 +102,10 @@ export const Today: React.FC = () => {
   };
 
   const handleNotesBlur = () => {
-    if (selectedFeel) {
-      recordSkinReaction(todayDate, selectedFeel, reactionNotes);
-    }
+    const savedNotes = todayRecord.notes || '';
+    if (reactionNotes === savedNotes) return;
+    if (!reactionNotes.trim() && !todayRecord.notes && !selectedFeel) return;
+    recordSkinReaction(todayDate, selectedFeel, reactionNotes);
   };
 
   const currentHour = new Date().getHours();
